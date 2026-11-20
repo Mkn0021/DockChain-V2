@@ -5,6 +5,7 @@ import {
   createContext,
   useContext,
   useMemo,
+  useRef,
   useState,
   type Dispatch,
   type FC,
@@ -74,6 +75,7 @@ interface StepperProps {
   current: number;
   setCurrent: (step: number) => void;
   children: ReactNode;
+  onFinalNext?: () => Promise<boolean>;
 }
 
 function StepIndicator({
@@ -169,6 +171,7 @@ export const StepperLayout: FC<StepperProps> = ({
   current,
   setCurrent,
   children,
+  onFinalNext,
 }) => {
   const {
     canGoToNextStep,
@@ -178,22 +181,31 @@ export const StepperLayout: FC<StepperProps> = ({
     middleContent,
   } = useStepper();
   const [isLoading, setIsLoading] = useState(false);
+  const isSubmitting = useRef(false);
 
   const handleNext = async () => {
-    if (!canGoToNextStep) {
+    if (!canGoToNextStep || isSubmitting.current) {
       return;
     }
+    isSubmitting.current = true;
     setIsLoading(true);
-    const fn = onNext;
-    setOnNext(null);
     try {
-      const ok = typeof fn === "function" ? await fn() : true;
+      const isFinalStep = current === steps.length - 1;
+      const finalAction =
+        onFinalNext ??
+        (isFinalStep && typeof onNext === "function" ? onNext : null);
+      const ok = isFinalStep && finalAction ? await finalAction() : true;
       if (ok) {
-        setCurrent(Math.min(current + 1, steps.length - 1));
-      } else {
-        setCanGoToNextStep(false);
+        if (isFinalStep) {
+          setOnNext(null);
+          setCanGoToNextStep(false);
+        } else {
+          setOnNext(null);
+          setCurrent(Math.min(current + 1, steps.length - 1));
+        }
       }
     } finally {
+      isSubmitting.current = false;
       setIsLoading(false);
     }
   };
@@ -203,8 +215,6 @@ export const StepperLayout: FC<StepperProps> = ({
   let nextLabel: string;
   if (isLoading) {
     nextLabel = "Processing..";
-  } else if (isFinal) {
-    nextLabel = "Issue";
   } else {
     nextLabel = steps[current].nextButtonText ?? "Next";
   }

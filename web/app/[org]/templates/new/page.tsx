@@ -2,7 +2,7 @@
 
 import { useOrg } from "@/components/dashboard/org-provider";
 import { AccessDenied } from "@/components/settings/access-denied";
-import { NewTemplateForm } from "@/components/templates/new-template-form";
+import { TemplateWizard } from "@/components/templates/template-wizard";
 import { can } from "@/lib/auth/permissions";
 
 export default function NewTemplatePage() {
@@ -13,7 +13,7 @@ export default function NewTemplatePage() {
   }
 
   return (
-    <NewTemplateForm
+    <TemplateWizard
       organizationId={organization.id}
       organizationSlug={organization.slug}
     />

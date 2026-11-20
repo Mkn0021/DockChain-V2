@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { useStepper } from "@/components/documents/stepper";
+import { useStepper } from "@/components/dashboard/stepper";
 
 import type { BulkRow, IssueMode } from "@/components/documents/issue-wizard";
 import type { DocumentFieldDef } from "@/lib/schemas/parse-field";
@@ -19,7 +19,6 @@ interface ConfirmStepProps {
   csvRowCount: number;
   expiresAt: string;
   externalRef: string;
-  onIssue: () => Promise<boolean>;
 }
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -53,17 +52,12 @@ export default function ConfirmStep({
   csvRowCount,
   expiresAt,
   externalRef,
-  onIssue,
 }: ConfirmStepProps) {
-  const { setCanGoToNextStep, setOnNext } = useStepper();
+  const { setCanGoToNextStep } = useStepper();
 
   useEffect(() => {
     setCanGoToNextStep(true);
   }, [setCanGoToNextStep]);
-
-  useEffect(() => {
-    setOnNext(onIssue);
-  }, [setOnNext, onIssue]);
 
   const count = resolveCount(mode, bulkRows.length, csvRowCount);
 

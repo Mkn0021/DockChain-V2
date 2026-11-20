@@ -6,6 +6,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   inputTypeForField,
+  labelFor,
   type DocumentFieldDef,
 } from "@/lib/schemas/parse-field";
 
@@ -19,13 +20,6 @@ interface SingleBodyProps {
   recipientName: string;
   recipientEmail: string;
   onChangeRecipient: (name: string, email: string) => void;
-}
-
-function labelFor(field: DocumentFieldDef): string {
-  return (
-    field.label ||
-    field.key.replaceAll("_", " ").replaceAll(/\b\w/g, (c) => c.toUpperCase())
-  );
 }
 
 export default function SingleBody({
