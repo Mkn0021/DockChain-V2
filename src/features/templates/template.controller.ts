@@ -46,6 +46,7 @@ export const templateController = new Elysia({
         400: ErrorResponse,
         401: ErrorResponse,
         403: ErrorResponse,
+        409: ErrorResponse,
         422: ErrorResponse,
       },
     }
