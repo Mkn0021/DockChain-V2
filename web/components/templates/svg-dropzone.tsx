@@ -3,21 +3,17 @@
 import { cn } from "cn";
 import {
   useRef,
+  useState,
   type ChangeEvent,
   type DragEvent,
   type MouseEvent,
 } from "react";
 import { IoCloudUploadOutline, IoClose } from "react-icons/io5";
 
-const PLACEHOLDER_RE = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
+import { Spinner } from "@/components/ui/spinner";
+import { extractPlaceholders } from "@/lib/schemas/parse-layout";
 
-export function extractPlaceholders(svg: string): string[] {
-  const seen = new Set<string>();
-  for (const match of svg.matchAll(PLACEHOLDER_RE)) {
-    seen.add(match[1]);
-  }
-  return [...seen];
-}
+const FILE_LOADING_MINIMUM_MS = 300;
 
 export function SvgDropzone({
   value,
@@ -29,13 +25,28 @@ export function SvgDropzone({
   invalid: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   async function readFile(file: File | undefined) {
     if (!file || file.type !== "image/svg+xml") {
       return;
     }
-    const text = await file.text();
-    onChange(text, extractPlaceholders(text));
+
+    setIsLoading(true);
+
+    try {
+      const [text] = await Promise.all([
+        file.text(),
+        // eslint-disable-next-line promise/avoid-new
+        new Promise<void>((resolve) => {
+          setTimeout(() => resolve(), FILE_LOADING_MINIMUM_MS);
+        }),
+      ]);
+
+      onChange(text, extractPlaceholders(text));
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   function handleSelect(event: ChangeEvent<HTMLInputElement>) {
@@ -49,7 +60,13 @@ export function SvgDropzone({
 
   function handleClear(event: MouseEvent) {
     event.stopPropagation();
+
+    if (isLoading) {
+      return;
+    }
+
     onChange("", []);
+
     if (inputRef.current) {
       inputRef.current.value = "";
     }
@@ -61,15 +78,24 @@ export function SvgDropzone({
     <div
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
+      aria-busy={isLoading}
       className={cn(
-        "relative flex h-96 flex-col items-center justify-center rounded-3xl",
+        "relative flex h-80 flex-col items-center justify-center rounded-3xl",
         hasFile
           ? ""
           : "cursor-pointer border-2 border-dashed border-border hover:border-muted-foreground",
-        invalid && !hasFile && "border-destructive hover:border-destructive"
+        invalid && !hasFile && "border-destructive hover:border-destructive",
+        isLoading && "pointer-events-none"
       )}
     >
-      {hasFile ? (
+      {isLoading && (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-3">
+          <Spinner className="size-10" />
+          <p className="text-sm font-medium">Loading Template...</p>
+        </div>
+      )}
+
+      {!isLoading && hasFile && (
         <div className="flex w-full flex-col items-center gap-4">
           <button
             type="button"
@@ -79,7 +105,8 @@ export function SvgDropzone({
           >
             <IoClose size={20} />
           </button>
-          <div className="h-96 w-full overflow-hidden rounded-lg border border-border bg-muted/30 p-2">
+
+          <div className="h-80 w-full overflow-hidden rounded-lg border border-border bg-muted/30 p-2">
             <div
               className="flex h-full w-full items-center justify-center [&_svg]:h-auto [&_svg]:max-h-full [&_svg]:w-auto [&_svg]:max-w-full"
               // eslint-disable-next-line react/no-danger
@@ -87,7 +114,9 @@ export function SvgDropzone({
             />
           </div>
         </div>
-      ) : (
+      )}
+
+      {!isLoading && !hasFile && (
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
@@ -100,6 +129,7 @@ export function SvgDropzone({
           </p>
         </button>
       )}
+
       <input
         ref={inputRef}
         type="file"

@@ -155,3 +155,143 @@ export function usePreviewTemplateVersion(orgId: string) {
       } as PreviewBody),
   });
 }
+
+// ---- Update template (name/description) --------------------------------
+
+type UpdateTemplatePath =
+  "/organizations/{organizationId}/templates/{templateId}";
+type UpdateTemplateBody = RequestBodyOf<UpdateTemplatePath, "patch">;
+type UpdateTemplateResult = ResponseOf<UpdateTemplatePath, "patch">;
+
+function updateTemplate(
+  orgId: string,
+  templateId: string,
+  body: UpdateTemplateBody
+): Promise<UpdateTemplateResult> {
+  return apiFetch<UpdateTemplateResult>(
+    `/organizations/${orgId}/templates/${templateId}`,
+    { method: "PATCH", body }
+  );
+}
+
+export function useUpdateTemplate(orgId: string, templateId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: UpdateTemplateBody) =>
+      updateTemplate(orgId, templateId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: templateDetailKeys.detail(orgId, templateId),
+      });
+      queryClient.invalidateQueries({ queryKey: templatesKeys.all(orgId) });
+    },
+  });
+}
+
+// ---- Template versions ---------------------------------------------------
+
+type VersionCreatePath =
+  "/organizations/{organizationId}/templates/{templateId}/versions";
+type VersionCreateBody = RequestBodyOf<VersionCreatePath, "post">;
+type VersionCreateResult = ResponseOf<VersionCreatePath, "post">;
+
+type VersionUpdatePath =
+  "/organizations/{organizationId}/templates/{templateId}/versions/{versionId}";
+type VersionUpdateBody = RequestBodyOf<VersionUpdatePath, "patch">;
+type VersionUpdateResult = ResponseOf<VersionUpdatePath, "patch">;
+
+type VersionPublishPath =
+  "/organizations/{organizationId}/templates/{templateId}/versions/{versionId}/publish";
+type VersionPublishResult = ResponseOf<VersionPublishPath, "post">;
+
+function createTemplateVersion(
+  orgId: string,
+  templateId: string,
+  body: VersionCreateBody
+): Promise<VersionCreateResult> {
+  return apiFetch<VersionCreateResult>(
+    `/organizations/${orgId}/templates/${templateId}/versions`,
+    { method: "POST", body }
+  );
+}
+
+function updateTemplateVersion(
+  orgId: string,
+  templateId: string,
+  versionId: string,
+  body: VersionUpdateBody
+): Promise<VersionUpdateResult> {
+  return apiFetch<VersionUpdateResult>(
+    `/organizations/${orgId}/templates/${templateId}/versions/${versionId}`,
+    { method: "PATCH", body }
+  );
+}
+
+function publishTemplateVersion(
+  orgId: string,
+  templateId: string,
+  versionId: string
+): Promise<VersionPublishResult> {
+  return apiFetch<VersionPublishResult>(
+    `/organizations/${orgId}/templates/${templateId}/versions/${versionId}/publish`,
+    { method: "POST" }
+  );
+}
+
+function invalidateTemplateVersions(
+  queryClient: ReturnType<typeof useQueryClient>,
+  orgId: string,
+  templateId: string
+) {
+  queryClient.invalidateQueries({
+    queryKey: templateDetailKeys.detail(orgId, templateId),
+  });
+  queryClient.invalidateQueries({ queryKey: templatesKeys.all(orgId) });
+}
+
+export function useCreateTemplateVersion(orgId: string, templateId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: VersionCreateBody) =>
+      createTemplateVersion(orgId, templateId, body),
+    onSuccess: () => invalidateTemplateVersions(queryClient, orgId, templateId),
+  });
+}
+
+export function useUpdateTemplateVersion(orgId: string, templateId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      versionId,
+      body,
+    }: {
+      versionId: string;
+      body: VersionUpdateBody;
+    }) => updateTemplateVersion(orgId, templateId, versionId, body),
+    onSuccess: () => invalidateTemplateVersions(queryClient, orgId, templateId),
+  });
+}
+
+export function usePublishTemplateVersion(orgId: string, templateId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (versionId: string) =>
+      publishTemplateVersion(orgId, templateId, versionId),
+    onSuccess: () => invalidateTemplateVersions(queryClient, orgId, templateId),
+  });
+}
+
+export function selectDraftVersion(
+  versions: TemplateVersionRow[]
+): TemplateVersionRow | null {
+  let best: TemplateVersionRow | null = null;
+  for (const version of versions) {
+    if (version.status !== "draft") {
+      continue;
+    }
+    if (!best || version.version > best.version) {
+      best = version;
+    }
+  }
+  return best;
+}
