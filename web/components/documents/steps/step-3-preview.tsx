@@ -2,26 +2,11 @@
 
 import { useEffect, useMemo } from "react";
 
-import { useStepper } from "@/components/documents/stepper";
+import { useStepper } from "@/components/dashboard/stepper";
+import { labelFor, type DocumentFieldDef } from "@/lib/schemas/parse-field";
+import { renderTemplate } from "@/lib/schemas/parse-layout";
 
 import type { BulkRow, IssueMode } from "@/components/documents/issue-wizard";
-import type { DocumentFieldDef } from "@/lib/schemas/parse-field";
-
-const PLACEHOLDER_RE = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
-
-function renderTemplate(template: string, values: Record<string, string>) {
-  return template.replace(PLACEHOLDER_RE, (_, key: string) => {
-    const value = values[key];
-    return value === undefined || value === null ? "" : String(value);
-  });
-}
-
-function labelFor(field: DocumentFieldDef): string {
-  return (
-    field.label ||
-    field.key.replaceAll("_", " ").replaceAll(/\b\w/g, (c) => c.toUpperCase())
-  );
-}
 
 interface PreviewStepProps {
   mode: IssueMode;

@@ -2,10 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { StepperLayout, StepperProvider } from "@/components/documents/stepper";
+import { StepperLayout, StepperProvider } from "@/components/dashboard/stepper";
 import SelectionStep from "@/components/documents/steps/step-1-template";
 import DetailsStep from "@/components/documents/steps/step-2-details";
 import PreviewStep from "@/components/documents/steps/step-3-preview";
@@ -57,6 +57,7 @@ interface IssueWizardProps {
 
 export function IssueWizard({ organizationId }: IssueWizardProps) {
   const router = useRouter();
+  const isIssuing = useRef(false);
 
   const [current, setCurrent] = useState(0);
   const [templateId, setTemplateId] = useState<string | null>(null);
@@ -206,6 +207,10 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
   }, [organizationId, versionId, csvFile]);
 
   const handleIssue = useCallback(async () => {
+    if (isIssuing.current) {
+      return false;
+    }
+    isIssuing.current = true;
     try {
       if (mode === "single") {
         const doc = await issueSingle();
@@ -239,6 +244,8 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
     } catch (error) {
       toast.error(`Issue failed: ${(error as Error).message}`);
       return false;
+    } finally {
+      isIssuing.current = false;
     }
   }, [mode, issueSingle, issueBulk, issueCsv, router]);
 
@@ -261,6 +268,7 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
       <StepperLayout
         steps={STEPS}
         current={current}
+        onFinalNext={handleIssue}
         setCurrent={(next) => {
           if (next >= STEPS.length) {
             return;
@@ -329,7 +337,6 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
             csvRowCount={csvRowCount}
             expiresAt={expiresAt}
             externalRef={externalRef}
-            onIssue={handleIssue}
           />
         ) : null}
       </StepperLayout>

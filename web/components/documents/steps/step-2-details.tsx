@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { FileSpreadsheet, Layers, User } from "lucide-react";
 import { useEffect } from "react";
 
-import { useStepper } from "@/components/documents/stepper";
+import { useStepper } from "@/components/dashboard/stepper";
 import BulkBody from "@/components/documents/steps/step-2-bulk";
 import CsvBody from "@/components/documents/steps/step-2-csv";
 import SingleBody from "@/components/documents/steps/step-2-single";

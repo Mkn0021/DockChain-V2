@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
-import { useStepper } from "@/components/documents/stepper";
+import { useStepper } from "@/components/dashboard/stepper";
 import { toast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
 import { CarouselViewport, useCarousel } from "@/components/ui/carousel";

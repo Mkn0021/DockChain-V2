@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   inputTypeForField,
+  labelFor,
   type DocumentFieldDef,
 } from "@/lib/schemas/parse-field";
 
@@ -27,13 +28,6 @@ interface BulkBodyProps {
   schemaFields: DocumentFieldDef[];
   rows: BulkRow[];
   onChangeRows: (rows: BulkRow[]) => void;
-}
-
-function labelFor(field: DocumentFieldDef): string {
-  return (
-    field.label ||
-    field.key.replaceAll("_", " ").replaceAll(/\b\w/g, (c) => c.toUpperCase())
-  );
 }
 
 export default function BulkBody({
