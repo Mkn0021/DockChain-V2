@@ -1,14 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 
 import { StepperLayout, StepperProvider } from "@/components/dashboard/stepper";
 import { toast } from "@/components/providers/toast-provider";
 import UploadStep from "@/components/templates/steps/step-1-upload";
-import FieldsStep from "@/components/templates/steps/step-2-fields";
+import FieldsStep, {
+  FieldsStepAction,
+} from "@/components/templates/steps/step-2-fields";
 import FinalizeStep from "@/components/templates/steps/step-3-finalize";
-import { useCreateTemplate } from "@/lib/api/queries/templates";
 import { mergeExtractedKeys } from "@/lib/schemas/parse-field";
 import {
   templateFieldSchemaObject,
@@ -28,83 +28,99 @@ const STEPS = [
   },
   {
     title: "Finalize",
-    description: "Review the preview and create the template.",
-    nextButtonText: "Create template",
+    description: "Review the preview and save the template.",
+    nextButtonText: "Save",
   },
 ];
 
+export interface TemplateWizardPayload {
+  name: string;
+  description: string | null;
+  layout: string;
+  fieldSchema: { fields: TemplateField[] };
+}
+
 interface TemplateWizardProps {
-  organizationId: string;
-  organizationSlug: string;
+  initialValues?: {
+    name?: string;
+    description?: string;
+    layout?: string;
+    fields?: TemplateField[];
+  };
+  onSubmit: (payload: TemplateWizardPayload) => Promise<boolean>;
+  submitLabel?: string;
+  startStep?: number;
 }
 
 export function TemplateWizard({
-  organizationId,
-  organizationSlug,
+  initialValues,
+  onSubmit,
+  submitLabel,
+  startStep = 0,
 }: TemplateWizardProps) {
-  const router = useRouter();
-  const [current, setCurrent] = useState(0);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [layout, setLayout] = useState("");
-  const [fields, setFields] = useState<TemplateField[]>([]);
+  const [current, setCurrent] = useState(() =>
+    Math.min(Math.max(startStep, 0), STEPS.length - 1)
+  );
+  const [name, setName] = useState(initialValues?.name ?? "");
+  const [description, setDescription] = useState(
+    initialValues?.description ?? ""
+  );
+  const [layout, setLayout] = useState(initialValues?.layout ?? "");
+  const [fields, setFields] = useState<TemplateField[]>(
+    initialValues?.fields ?? []
+  );
+  const isSubmitting = useRef(false);
 
-  const mutation = useCreateTemplate(organizationId);
-  const mutateCreate = mutation.mutateAsync;
-  const isCreating = useRef(false);
+  const steps = submitLabel
+    ? STEPS.map((step, i) =>
+        i === STEPS.length - 1 ? { ...step, nextButtonText: submitLabel } : step
+      )
+    : STEPS;
 
-  const handleCreate = useCallback(async () => {
-    if (isCreating.current) {
+  const handleSubmit = useCallback(async () => {
+    if (isSubmitting.current) {
       return false;
     }
-    isCreating.current = true;
+    isSubmitting.current = true;
     const parsed = templateFieldSchemaObject.safeParse({ fields });
     if (!parsed.success) {
-      toast.error("Fix the field schema before creating.");
-      isCreating.current = false;
+      toast.error("Fix the field schema before saving.");
+      isSubmitting.current = false;
       return false;
     }
     try {
-      const created = await mutateCreate({
+      return await onSubmit({
         name: name.trim(),
         description: description || null,
         layout,
         fieldSchema: parsed.data,
       });
-      toast.success("Template created.");
-      router.replace(`/${organizationSlug}/templates/${created.id}`);
-      return true;
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to create template."
-      );
+    } catch {
       return false;
     } finally {
-      isCreating.current = false;
+      isSubmitting.current = false;
     }
-  }, [
-    mutateCreate,
-    fields,
-    name,
-    description,
-    layout,
-    organizationSlug,
-    router,
-  ]);
+  }, [onSubmit, fields, name, description, layout]);
 
   function handleLayoutChange(next: string, keys: string[]) {
     setLayout(next);
     setFields((prev) => mergeExtractedKeys(prev, keys));
   }
 
+  const headerAction =
+    current === 1 ? (
+      <FieldsStepAction fields={fields} onFieldsChange={setFields} />
+    ) : null;
+
   return (
     <StepperProvider>
       <StepperLayout
-        steps={STEPS}
+        steps={steps}
         current={current}
-        onFinalNext={handleCreate}
+        onFinalNext={handleSubmit}
+        headerAction={headerAction}
         setCurrent={(next) => {
-          if (next >= STEPS.length) {
+          if (next >= steps.length) {
             return;
           }
           setCurrent(next);
