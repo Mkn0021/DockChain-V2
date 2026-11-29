@@ -12,33 +12,44 @@ import {
 import { MenuItem } from "@/components/ui/menu-item";
 import { Pagination } from "@/components/ui/pagination";
 
+import { useDataTableContext } from "./provider";
+
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 
-interface DataTablePaginationProps {
+export interface PaginationState {
   first: number;
   last: number;
   total: number;
   pageSize: number;
-  handlePageSizeChange: (size: number) => void;
+  onPageSizeChange: (size: number) => void;
   currentPage: number;
   totalPages: number;
-  handlePageChange: (page: number) => void;
-  disabled?: boolean;
+  onPageChange: (page: number) => void;
+}
+
+interface DataTablePaginationProps {
+  pagination: PaginationState;
   unit?: string;
+  disabled?: boolean;
 }
 
 export function DataTablePagination({
-  first,
-  last,
-  total,
-  pageSize,
-  handlePageSizeChange,
-  currentPage,
-  totalPages,
-  handlePageChange,
-  disabled = false,
+  pagination: {
+    first,
+    last,
+    total,
+    pageSize,
+    onPageSizeChange,
+    currentPage,
+    totalPages,
+    onPageChange,
+  },
   unit = "",
+  disabled,
 }: DataTablePaginationProps) {
+  const ctx = useDataTableContext();
+  const isDisabled = disabled ?? ctx.isPending;
+
   return (
     <div className="flex items-center justify-between gap-3 px-6 text-xs text-muted-foreground">
       <div className="flex items-center gap-3">
@@ -67,7 +78,7 @@ export function DataTablePagination({
                 size="sm"
                 label={`${size} / page`}
                 isActive={pageSize === size}
-                onClick={() => handlePageSizeChange(size)}
+                onClick={() => onPageSizeChange(size)}
               />
             ))}
           </DropdownMenuContent>
@@ -78,8 +89,8 @@ export function DataTablePagination({
         className="-mr-4"
         currentPage={currentPage}
         totalPages={totalPages}
-        onPageChange={handlePageChange}
-        disabled={disabled}
+        onPageChange={onPageChange}
+        disabled={isDisabled}
       />
     </div>
   );

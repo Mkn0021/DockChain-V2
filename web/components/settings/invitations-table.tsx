@@ -6,10 +6,14 @@ import { useState } from "react";
 import {
   DataTable,
   DataTableColumnHeader,
+  DataTableCount,
+  DataTablePagination,
+  DataTableProvider,
+  DataTableSearch,
+  DataTableToolbar,
 } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
-import { PageError } from "@/components/settings/page-states";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -198,48 +202,53 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
     },
   ];
 
-  if (query.isError) {
-    return (
-      <PageError
-        title="Failed to load invitations"
-        message={query.error instanceof Error ? query.error.message : undefined}
-      />
-    );
-  }
-
   return (
-    <DataTable
-      data={rows}
-      columns={columns as never}
-      isPending={query.isPending}
-      emptyMessage={
-        search.trim()
-          ? "No invitations match your search."
-          : "No pending invitations."
-      }
-      skeletonRows={Math.min(pageSize, 10)}
-      skeletonWidths={["w-40", "w-16", "w-20", "w-20", "w-8"]}
-      searchValue={search}
+    <DataTableProvider
+      search={search}
       onSearchChange={(value) => {
         setSearch(value);
         setPage(1);
       }}
-      searchPlaceholder="Search by email, role, or status…"
-      unit="invitations"
-      pagination={{
-        first: firstRow,
-        last: lastRow,
-        total,
-        pageSize,
-        onPageSizeChange: (size) => {
-          setPageSize(size);
-          setPage(1);
-        },
-        currentPage: page,
-        totalPages,
-        onPageChange: setPage,
-        disabled: query.isPending,
-      }}
-    />
+      isPending={query.isPending}
+    >
+      <DataTableToolbar>
+        <DataTableSearch placeholder="Search by email, role, or status…" />
+        <DataTableCount total={total} unit="invitations" />
+      </DataTableToolbar>
+
+      <DataTable
+        data={rows}
+        columns={columns as never}
+        isError={query.isError}
+        errorTitle="Failed to load invitations"
+        errorMessage={
+          query.error instanceof Error ? query.error.message : undefined
+        }
+        emptyMessage={
+          search.trim()
+            ? "No invitations match your search."
+            : "No pending invitations."
+        }
+        skeletonRows={Math.min(pageSize, 10)}
+        skeletonWidths={["w-40", "w-16", "w-20", "w-20", "w-8"]}
+      />
+
+      <DataTablePagination
+        pagination={{
+          first: firstRow,
+          last: lastRow,
+          total,
+          pageSize,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setPage(1);
+          },
+          currentPage: page,
+          totalPages,
+          onPageChange: setPage,
+        }}
+        unit="invitations"
+      />
+    </DataTableProvider>
   );
 }

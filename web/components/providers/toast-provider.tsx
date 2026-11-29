@@ -158,7 +158,7 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
       animate="center"
       exit="exit"
       style={{ willChange: "transform, opacity" }}
-      className={`relative flex items-center gap-3 overflow-hidden rounded-lg border bg-white px-6 py-4 font-satoshi text-base shadow-[0_2px_4px_rgba(0,0,0,0.1)] ${styles.container}`}
+      className={`relative flex items-center gap-3 overflow-hidden rounded-lg border bg-white px-6 py-4 font-sans text-base shadow-[0_2px_4px_rgba(0,0,0,0.1)] ${styles.container}`}
       onMouseEnter={handlePause}
       onMouseLeave={handleResume}
       role="alert"
