@@ -6,9 +6,13 @@ import { useMemo, useState } from "react";
 import {
   DataTable,
   DataTableColumnHeader,
+  DataTableCount,
+  DataTablePagination,
+  DataTableProvider,
+  DataTableSearch,
+  DataTableToolbar,
 } from "@/components/dashboard/data-table";
 import { toast } from "@/components/providers/toast-provider";
-import { PageError } from "@/components/settings/page-states";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -239,44 +243,49 @@ export function WalletsTable({ organizationId }: { organizationId: string }) {
     [defaultWalletId, organizationId]
   );
 
-  if (query.isError) {
-    return (
-      <PageError
-        title="Failed to load wallets"
-        message={query.error instanceof Error ? query.error.message : undefined}
-      />
-    );
-  }
-
   return (
-    <DataTable
-      data={rows}
-      columns={columns as never}
-      isPending={query.isPending}
-      emptyMessage="No wallets yet. Connect one to start issuing."
-      skeletonRows={Math.min(pageSize, 10)}
-      skeletonWidths={["w-32", "w-24", "w-16", "w-12", "w-24", "w-12", "w-8"]}
-      searchValue={search}
+    <DataTableProvider
+      search={search}
       onSearchChange={(value) => {
         setSearch(value);
         setPage(1);
       }}
-      searchPlaceholder="Search by label or address…"
-      unit="wallets"
-      pagination={{
-        first: firstRow,
-        last: lastRow,
-        total,
-        pageSize,
-        onPageSizeChange: (size) => {
-          setPageSize(size);
-          setPage(1);
-        },
-        currentPage: page,
-        totalPages,
-        onPageChange: setPage,
-        disabled: query.isPending,
-      }}
-    />
+      isPending={query.isPending}
+    >
+      <DataTableToolbar>
+        <DataTableSearch placeholder="Search by label or address…" />
+        <DataTableCount total={total} unit="wallets" />
+      </DataTableToolbar>
+
+      <DataTable
+        data={rows}
+        columns={columns as never}
+        isError={query.isError}
+        errorTitle="Failed to load wallets"
+        errorMessage={
+          query.error instanceof Error ? query.error.message : undefined
+        }
+        emptyMessage="No wallets yet. Connect one to start issuing."
+        skeletonRows={Math.min(pageSize, 10)}
+        skeletonWidths={["w-32", "w-24", "w-16", "w-12", "w-24", "w-12", "w-8"]}
+      />
+
+      <DataTablePagination
+        pagination={{
+          first: firstRow,
+          last: lastRow,
+          total,
+          pageSize,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setPage(1);
+          },
+          currentPage: page,
+          totalPages,
+          onPageChange: setPage,
+        }}
+        unit="wallets"
+      />
+    </DataTableProvider>
   );
 }

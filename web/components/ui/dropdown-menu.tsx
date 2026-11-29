@@ -286,7 +286,7 @@ function DropdownMenuContent({
             visibility: position ? "visible" : "hidden",
           }}
           className={cn(
-            "z-50 transform-gpu rounded-3xl border border-border bg-background p-2 text-popover-foreground shadow-large outline-none [&>*:last-child]:rounded-b-2xl",
+            "shadow-large z-50 transform-gpu rounded-3xl border border-border bg-background p-2 text-popover-foreground outline-none [&>*:last-child]:rounded-b-2xl",
             className
           )}
           {...props}

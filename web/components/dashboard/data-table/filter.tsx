@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import { ChevronDown } from "lucide-react";
+import { useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -33,8 +34,10 @@ export function DataTableFilter({
   matchTriggerWidth = true,
   align = "start",
 }: DataTableFilterProps) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         className={cn(
           buttonVariants({ variant: "outline" }),
@@ -55,7 +58,10 @@ export function DataTableFilter({
             size="sm"
             label={opt.label}
             isActive={value === opt.value}
-            onClick={() => onChange(opt.value)}
+            onClick={() => {
+              onChange(opt.value);
+              setOpen(false);
+            }}
           />
         ))}
       </DropdownMenuContent>

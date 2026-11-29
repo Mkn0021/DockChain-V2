@@ -6,10 +6,14 @@ import { useState } from "react";
 import {
   DataTable,
   DataTableColumnHeader,
+  DataTableCount,
+  DataTablePagination,
+  DataTableProvider,
+  DataTableSearch,
+  DataTableToolbar,
 } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
-import { PageError } from "@/components/settings/page-states";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -236,46 +240,51 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
     },
   ];
 
-  if (query.isError) {
-    return (
-      <PageError
-        title="Failed to load members"
-        message={query.error instanceof Error ? query.error.message : undefined}
-      />
-    );
-  }
-
   return (
-    <DataTable
-      data={rows}
-      columns={columns as never}
-      isPending={query.isPending}
-      emptyMessage="No members match."
-      skeletonRows={Math.min(pageSize, 10)}
-      skeletonWidths={["w-24", "w-32", "w-16", "w-8"]}
-      searchValue={search}
+    <DataTableProvider
+      search={search}
       onSearchChange={(value) => {
         setSearch(value);
         setPage(1);
       }}
-      searchPlaceholder="Search by name or email…"
-      unit="members"
-      pagination={{
-        first: firstRow,
-        last: lastRow,
-        total,
-        pageSize,
-        onPageSizeChange: (size) => {
-          setPageSize(size);
-          setPage(1);
-        },
-        currentPage: page,
-        totalPages,
-        onPageChange: setPage,
-        disabled: query.isPending,
-      }}
-      dimWhenRefetching
-      isRefetching={query.isFetching && !query.isPending}
-    />
+      isPending={query.isPending}
+    >
+      <DataTableToolbar>
+        <DataTableSearch placeholder="Search by name or email…" />
+        <DataTableCount total={total} unit="members" />
+      </DataTableToolbar>
+
+      <DataTable
+        data={rows}
+        columns={columns as never}
+        isError={query.isError}
+        errorTitle="Failed to load members"
+        errorMessage={
+          query.error instanceof Error ? query.error.message : undefined
+        }
+        emptyMessage="No members match."
+        skeletonRows={Math.min(pageSize, 10)}
+        skeletonWidths={["w-24", "w-32", "w-16", "w-8"]}
+        dimWhenRefetching
+        isRefetching={query.isFetching && !query.isPending}
+      />
+
+      <DataTablePagination
+        pagination={{
+          first: firstRow,
+          last: lastRow,
+          total,
+          pageSize,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setPage(1);
+          },
+          currentPage: page,
+          totalPages,
+          onPageChange: setPage,
+        }}
+        unit="members"
+      />
+    </DataTableProvider>
   );
 }

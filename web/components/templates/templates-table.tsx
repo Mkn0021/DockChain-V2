@@ -1,19 +1,24 @@
 "use client";
 
-import { MoreHorizontal, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import {
   DataTable,
   DataTableColumnHeader,
+  DataTableCount,
+  DataTablePagination,
+  DataTableProvider,
+  DataTableSearch,
+  DataTableToolbar,
 } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
-import { PageError } from "@/components/settings/page-states";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MenuItem } from "@/components/ui/menu-item";
@@ -34,19 +39,25 @@ interface TemplateRow {
 
 function TemplateActionsMenu({
   template,
+  organizationSlug,
+  canUpdate,
   canArchive,
   isPending,
   onArchive,
 }: {
   template: TemplateRow;
+  organizationSlug: string;
+  canUpdate: boolean;
   canArchive: boolean;
   isPending: boolean;
   onArchive: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const isArchived = template.archivedAt !== null;
+  const showEdit = canUpdate && !isArchived;
+  const showArchive = canArchive && !isArchived;
 
-  if (!canArchive || isArchived) {
+  if (!showEdit && !showArchive) {
     return null;
   }
 
@@ -58,18 +69,36 @@ function TemplateActionsMenu({
       >
         <MoreHorizontal className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-fit">
-        <MenuItem
-          size="sm"
-          icon={Trash2}
-          label="Archive template"
-          disabled={isPending}
-          onClick={() => {
-            onArchive(template.id);
-            setOpen(false);
-          }}
-          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-        />
+      <DropdownMenuContent
+        align="end"
+        className="w-fit [&>*:first-child]:rounded-t-2xl"
+      >
+        {showEdit ? (
+          <MenuItem
+            as="link"
+            href={`/${organizationSlug}/templates/${template.id}/edit`}
+            onClick={() => setOpen(false)}
+            size="sm"
+            icon={Pencil}
+            label="Edit template"
+          />
+        ) : null}
+        {showEdit && showArchive ? (
+          <DropdownMenuSeparator className="-mx-2 my-1" />
+        ) : null}
+        {showArchive ? (
+          <MenuItem
+            size="sm"
+            icon={Trash2}
+            label="Archive template"
+            disabled={isPending}
+            onClick={() => {
+              onArchive(template.id);
+              setOpen(false);
+            }}
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+          />
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -91,6 +120,7 @@ export function TemplatesTable({
   const query = useTemplates(organizationId, pageSize, offset);
   const archiveMutation = useArchiveTemplate(organizationId);
 
+  const canUpdate = can(role, "template", "update");
   const canArchive = can(role, "template", "delete");
 
   function handleArchive(id: string) {
@@ -149,6 +179,8 @@ export function TemplatesTable({
         cell: ({ row }: { row: { original: TemplateRow } }) => (
           <TemplateActionsMenu
             template={row.original}
+            organizationSlug={organizationSlug}
+            canUpdate={canUpdate}
             canArchive={canArchive}
             isPending={archiveMutation.isPending}
             onArchive={handleArchive}
@@ -157,49 +189,54 @@ export function TemplatesTable({
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [organizationSlug, canArchive, archiveMutation.isPending]
+    [organizationSlug, canUpdate, canArchive, archiveMutation.isPending]
   );
 
-  if (query.isError) {
-    return (
-      <PageError
-        title="Failed to load templates"
-        message={query.error instanceof Error ? query.error.message : undefined}
-      />
-    );
-  }
-
   return (
-    <DataTable
-      data={rows}
-      columns={columns as never}
-      isPending={query.isPending}
-      emptyMessage="No templates yet."
-      skeletonRows={Math.min(pageSize, 10)}
-      skeletonWidths={["w-32", "w-24", "w-8"]}
-      searchValue={search}
+    <DataTableProvider
+      search={search}
       onSearchChange={(value) => {
         setSearch(value);
         setPage(1);
       }}
-      searchPlaceholder="Search templates…"
-      unit="templates"
-      pagination={{
-        first: firstRow,
-        last: lastRow,
-        total,
-        pageSize,
-        onPageSizeChange: (size) => {
-          setPageSize(size);
-          setPage(1);
-        },
-        currentPage: page,
-        totalPages,
-        onPageChange: setPage,
-        disabled: query.isPending,
-      }}
-      dimWhenRefetching
-      isRefetching={query.isFetching && !query.isPending}
-    />
+      isPending={query.isPending}
+    >
+      <DataTableToolbar>
+        <DataTableSearch placeholder="Search templates…" />
+        <DataTableCount total={total} unit="templates" />
+      </DataTableToolbar>
+
+      <DataTable
+        data={rows}
+        columns={columns as never}
+        isError={query.isError}
+        errorTitle="Failed to load templates"
+        errorMessage={
+          query.error instanceof Error ? query.error.message : undefined
+        }
+        emptyMessage="No templates yet."
+        skeletonRows={Math.min(pageSize, 10)}
+        skeletonWidths={["w-32", "w-24", "w-8"]}
+        dimWhenRefetching
+        isRefetching={query.isFetching && !query.isPending}
+      />
+
+      <DataTablePagination
+        pagination={{
+          first: firstRow,
+          last: lastRow,
+          total,
+          pageSize,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setPage(1);
+          },
+          currentPage: page,
+          totalPages,
+          onPageChange: setPage,
+        }}
+        unit="templates"
+      />
+    </DataTableProvider>
   );
 }

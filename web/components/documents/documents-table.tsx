@@ -1,16 +1,19 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 
 import {
   DataTable,
   DataTableColumnHeader,
+  DataTableCount,
   DataTableFilter,
+  DataTablePagination,
+  DataTableProvider,
+  DataTableSearch,
+  DataTableToolbar,
 } from "@/components/dashboard/data-table";
 import { StatusBadge, type BadgeTone } from "@/components/ui/status-badge";
-import { TableBody } from "@/components/ui/table";
 import {
   useDocuments,
   type DocumentListRow,
@@ -33,22 +36,6 @@ const STATUS_TONE: Record<DocumentListRow["status"], BadgeTone> = {
   issued: "success",
   revoked: "danger",
 };
-
-const bodyVariants = {
-  enter: { opacity: 0, filter: "blur(6px)" },
-  center: {
-    opacity: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] as const },
-  },
-  exit: {
-    opacity: 0,
-    filter: "blur(4px)",
-    transition: { duration: 0.12 },
-  },
-};
-
-const MotionTableBody = motion.create(TableBody);
 
 export function DocumentsTable({
   organizationId,
@@ -138,11 +125,31 @@ export function DocumentsTable({
   ];
 
   return (
-    <AnimatePresence mode="wait" initial={false} key={`${status}-${page}`}>
+    <DataTableProvider
+      search={search}
+      onSearchChange={(value) => {
+        setSearch(value);
+        setPage(1);
+      }}
+      isPending={query.isPending}
+    >
+      <DataTableToolbar>
+        <DataTableSearch placeholder="Search documents…" />
+        <DataTableFilter
+          label={activeStatusLabel}
+          options={STATUS_OPTIONS}
+          value={status}
+          onChange={(next) => {
+            setStatus(next);
+            setPage(1);
+          }}
+        />
+        <DataTableCount total={total} unit="documents" />
+      </DataTableToolbar>
+
       <DataTable
         data={rows}
         columns={columns as never}
-        isPending={query.isPending}
         isError={query.isError}
         errorTitle="Failed to load documents"
         errorMessage={
@@ -151,21 +158,12 @@ export function DocumentsTable({
         emptyMessage="No documents yet."
         skeletonRows={Math.min(10, pageSize)}
         skeletonWidths={["w-20", "w-16", "w-16", "w-20"]}
-        searchValue={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Search documents…"
-        filters={
-          <DataTableFilter
-            label={activeStatusLabel}
-            options={STATUS_OPTIONS}
-            value={status}
-            onChange={(next) => {
-              setStatus(next);
-              setPage(1);
-            }}
-          />
-        }
-        unit="documents"
+        bodyKey={`${status}-${page}`}
+        dimWhenRefetching
+        isRefetching={query.isFetching && !query.isPending}
+      />
+
+      <DataTablePagination
         pagination={{
           first: firstRow,
           last: lastRow,
@@ -178,23 +176,9 @@ export function DocumentsTable({
           currentPage: page,
           totalPages,
           onPageChange: setPage,
-          disabled: query.isPending,
         }}
-        renderBody={(children, key) => (
-          <MotionTableBody
-            key={key}
-            variants={bodyVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-          >
-            {children}
-          </MotionTableBody>
-        )}
-        bodyKey={`${status}-${page}`}
-        dimWhenRefetching
-        isRefetching={query.isFetching && !query.isPending}
+        unit="documents"
       />
-    </AnimatePresence>
+    </DataTableProvider>
   );
 }
