@@ -76,6 +76,7 @@ interface StepperProps {
   setCurrent: (step: number) => void;
   children: ReactNode;
   onFinalNext?: () => Promise<boolean>;
+  headerAction?: ReactNode;
 }
 
 function StepIndicator({
@@ -172,6 +173,7 @@ export const StepperLayout: FC<StepperProps> = ({
   setCurrent,
   children,
   onFinalNext,
+  headerAction,
 }) => {
   const {
     canGoToNextStep,
@@ -233,9 +235,14 @@ export const StepperLayout: FC<StepperProps> = ({
         ))}
       </div>
 
-      <div className="shrink-0 py-6">
-        <h3 className="text-left text-lg md:text-xl">{steps[current].title}</h3>
-        <p className="text-muted-foreground">{steps[current].description}</p>
+      <div className="flex shrink-0 items-start justify-between gap-4 py-6">
+        <div>
+          <h3 className="text-left text-lg md:text-xl">
+            {steps[current].title}
+          </h3>
+          <p className="text-muted-foreground">{steps[current].description}</p>
+        </div>
+        {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
       </div>
 
       <div className="flex-1">
