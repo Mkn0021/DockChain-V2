@@ -20,10 +20,7 @@ export default function TemplatesPage() {
       headerAction={
         canCreate ? (
           <Link
-            className={cn(
-              buttonVariants(),
-              "flex items-center justify-center hover:translate-y-0"
-            )}
+            className={cn(buttonVariants())}
             href={`/${organization.slug}/templates/new`}
           >
             <PlusIcon className="size-5" />

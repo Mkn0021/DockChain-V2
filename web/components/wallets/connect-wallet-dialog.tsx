@@ -108,7 +108,7 @@ export function ConnectWalletDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger className={cn(buttonVariants(), "hover:translate-y-0")}>
+      <DialogTrigger className={cn(buttonVariants())}>
         Connect wallet
       </DialogTrigger>
       <DialogContent>

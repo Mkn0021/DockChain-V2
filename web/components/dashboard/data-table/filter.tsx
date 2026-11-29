@@ -39,10 +39,7 @@ export function DataTableFilter({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
-        className={cn(
-          buttonVariants({ variant: "outline" }),
-          "h-11 hover:translate-y-0"
-        )}
+        className={cn(buttonVariants({ variant: "outline" }), "h-11")}
       >
         <span>{label}</span>
         <ChevronDown className="size-4 opacity-50" />

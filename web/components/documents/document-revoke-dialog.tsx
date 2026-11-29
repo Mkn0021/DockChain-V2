@@ -139,12 +139,7 @@ export function DocumentRevokeDialog({
         }
       }}
     >
-      <DialogTrigger
-        className={cn(
-          buttonVariants({ variant: "destructive" }),
-          "hover:translate-y-0"
-        )}
-      >
+      <DialogTrigger className={cn(buttonVariants({ variant: "destructive" }))}>
         <XCircle className="size-4" />
         Revoke
       </DialogTrigger>
