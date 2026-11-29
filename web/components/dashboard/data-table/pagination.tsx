@@ -59,10 +59,7 @@ export function DataTablePagination({
         </span>
         <DropdownMenu>
           <DropdownMenuTrigger
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              "hover:translate-y-0"
-            )}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
           >
             <span>{pageSize} / page</span>
             <ChevronDown className="size-3.5 opacity-50" />

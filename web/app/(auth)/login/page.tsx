@@ -31,7 +31,7 @@ export default async function LoginPage({
 
   return (
     <div className="relative min-h-dvh w-full overflow-hidden">
-      <GradientBackground className="before:pointer-events-none before:absolute before:inset-0 before:bg-linear-to-r before:from-black before:to-transparent before:content-['']" />
+      <GradientBackground />
       <Navbar className="absolute top-2 left-0 z-20 w-full" />
 
       <main className="relative z-10 mx-auto grid min-h-dvh w-full max-w-7xl grid-cols-1 md:grid-cols-2">

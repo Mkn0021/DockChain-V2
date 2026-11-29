@@ -69,13 +69,7 @@ export function InviteMemberDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        disabled={atCapacity}
-        className={cn(
-          buttonVariants(),
-          "flex items-center justify-center hover:translate-y-0"
-        )}
-      >
+      <DialogTrigger disabled={atCapacity} className={cn(buttonVariants())}>
         {!atCapacity && <PlusIcon className="size-5" />}
         {atCapacity ? "Member limit reached" : "Invite member"}
       </DialogTrigger>

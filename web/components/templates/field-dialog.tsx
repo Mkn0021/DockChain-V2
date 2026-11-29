@@ -185,7 +185,7 @@ export function FieldDialog({
                   id="field-type"
                   className={cn(
                     buttonVariants({ variant: "outline" }),
-                    "h-11 w-full justify-between hover:translate-y-0"
+                    "h-11 w-full"
                   )}
                 >
                   <span>{typeLabel}</span>

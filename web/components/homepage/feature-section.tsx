@@ -24,16 +24,33 @@ export function FeatureSection() {
   return (
     <Section>
       <SectionHeader>Three steps to trusted documents</SectionHeader>
-      <div className="grid w-full grid-cols-1 gap-4 overflow-hidden lg:grid-cols-3 lg:rounded-4xl">
-        {FEATURES.map((feature) => (
+      <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
+        {FEATURES.map((feature, i) => (
           <FeatureCard
             key={feature.title}
             title={feature.title}
             description={feature.description}
+            className={cn(
+              "rounded-md",
+              i === 0 && "lg:rounded-l-4xl",
+              i === FEATURES.length - 1 && "lg:rounded-r-4xl"
+            )}
           />
         ))}
       </div>
     </Section>
+  );
+}
+
+export function GradientNoise() {
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 opacity-[0.15] mix-blend-soft-light"
+      style={{
+        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+        backgroundSize: "128px 128px",
+      }}
+    />
   );
 }
 
@@ -50,13 +67,21 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
   description,
   className,
 }) => (
-  <div className="flex aspect-8/11 w-full flex-col overflow-hidden rounded-md bg-linear-to-t from-black from-10% via-[#081E83] to-[#0F2CB7] p-6">
-    <div className={cn("mb-auto aspect-square h-auto w-full", className)}>
-      {children}
-    </div>
-    <div className="dark mt-2 h-full">
-      <h3 className="mb-2 text-2xl font-medium text-foreground">{title}</h3>
-      <p className="text-balance text-muted-foreground">{description}</p>
+  <div
+    className={cn(
+      "relative flex aspect-8/11 w-full flex-col overflow-hidden p-6",
+      "bg-[linear-gradient(to_top_in_oklch,#050505_10%,#020617_30%,#081E83_60%,#0F2CB7_100%)]",
+      "shadow-[inset_0_3px_0_rgba(255,255,255,0.4),0_0_15px_rgba(255,255,255,0.05)]",
+      className
+    )}
+  >
+    <GradientNoise />
+    <div className="relative z-10 flex h-full flex-col">
+      <div className="mb-auto aspect-square h-auto w-full">{children}</div>
+      <div className="dark mt-2 h-full">
+        <h3 className="mb-2 text-2xl font-medium text-foreground">{title}</h3>
+        <p className="text-balance text-muted-foreground">{description}</p>
+      </div>
     </div>
   </div>
 );
