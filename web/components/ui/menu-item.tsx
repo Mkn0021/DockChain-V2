@@ -43,7 +43,7 @@ export function MenuItem(props: MenuItemProps) {
     "flex w-full items-center rounded-md text-left font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-50",
     size === "sm" ? "gap-2 px-3 py-2 text-sm" : "gap-4 px-6 py-4 text-base",
     isActive
-      ? "bg-primary/10 text-primary"
+      ? "bg-primary/10 text-primary shadow-bevel"
       : "text-foreground/80 hover:bg-muted hover:text-foreground",
     className
   );

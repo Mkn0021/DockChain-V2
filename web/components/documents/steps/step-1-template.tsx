@@ -64,58 +64,68 @@ function TemplateCard({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={cn(
-        "group relative h-auto w-full overflow-hidden rounded-lg border bg-muted p-2 shadow-md",
+        "group relative h-auto w-full rounded-lg border bg-muted p-2",
+        "dark:border-[#ccc] dark:bg-white",
         selected ? "border-2 border-primary" : "border-border"
       )}
     >
-      <motion.div
-        animate={{
-          filter: hovered ? "blur(6px)" : "blur(0px)",
-          opacity: hovered ? 0.35 : 1,
-        }}
-        transition={{ duration: 0.25, ease: EASE }}
-        style={{ willChange: "filter, opacity" }}
-        className="block h-full w-full [&_svg]:h-full [&_svg]:w-full [&_svg]:rounded-lg [&_svg]:object-contain"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={layout ? { __html: layout } : { __html: "" }}
-      />
+      <div
+        className={cn(
+          "relative h-full w-full overflow-hidden rounded-lg border border-border bg-background",
+          "dark:border-[#ccc] dark:bg-white",
+          "shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_1px_0_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.08),inset_-1px_0_0_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.08)]",
+          "dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_1px_0_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.3),inset_-1px_0_0_rgba(0,0,0,0.2),0_1px_2px_rgba(0,0,0,0.2),0_2px_4px_-1px_rgba(0,0,0,0.25)]"
+        )}
+      >
+        <motion.div
+          animate={{
+            filter: hovered ? "blur(6px)" : "blur(0px)",
+            opacity: hovered ? 0.35 : 1,
+          }}
+          transition={{ duration: 0.25, ease: EASE }}
+          style={{ willChange: "filter, opacity" }}
+          className="block h-full w-full [&_svg]:h-full [&_svg]:w-full [&_svg]:rounded-lg [&_svg]:object-contain"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={layout ? { __html: layout } : { __html: "" }}
+        />
 
-      <AnimatePresence>
-        {hovered ? (
-          <motion.div
-            key="overlay"
-            initial={{ opacity: 0, filter: "blur(6px)" }}
-            animate={{ opacity: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, filter: "blur(6px)" }}
-            transition={{ duration: 0.25, ease: EASE }}
-            style={{ willChange: "filter, opacity" }}
-            className="absolute inset-2 flex flex-col items-center justify-center gap-4 rounded-lg px-2 text-center"
-          >
-            <div className="flex flex-col items-center">
-              <h3 className="text-lg md:text-xl">{name}</h3>
-              <p className="text-sm text-balance text-muted-foreground">
-                {description || "No description provided."}
-              </p>
-            </div>
-            <Button
-              className="mt-4 w-full"
-              onClick={() => {
-                if (published) {
-                  onSelect(
-                    published.id,
-                    layout ?? "",
-                    published.fieldSchema,
-                    name
-                  );
-                }
-              }}
-              disabled={!layout || !published}
+        <AnimatePresence>
+          {hovered ? (
+            <motion.div
+              key="overlay"
+              initial={{ opacity: 0, filter: "blur(6px)" }}
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, filter: "blur(6px)" }}
+              transition={{ duration: 0.25, ease: EASE }}
+              style={{ willChange: "filter, opacity" }}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 text-center"
             >
-              Use This
-            </Button>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+              <div className="flex flex-col items-center">
+                <h3 className="mb-2 text-lg md:text-xl">{name}</h3>
+                <p className="text-sm text-balance text-muted-foreground">
+                  {description || "No description provided."}
+                </p>
+              </div>
+              <Button
+                className="mt-4 w-full"
+                onClick={() => {
+                  if (published) {
+                    onSelect(
+                      published.id,
+                      layout ?? "",
+                      published.fieldSchema,
+                      name
+                    );
+                  }
+                }}
+                disabled={!layout || !published}
+              >
+                Use This
+              </Button>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

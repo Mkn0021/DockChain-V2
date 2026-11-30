@@ -44,7 +44,7 @@ export function Pagination({
             className={cn(
               "rounded-sm px-3 py-1 text-sm transition-colors",
               isActive
-                ? "bg-primary text-primary-foreground"
+                ? "bg-primary text-primary-foreground shadow-bevel"
                 : "text-muted-foreground hover:bg-muted"
             )}
           >

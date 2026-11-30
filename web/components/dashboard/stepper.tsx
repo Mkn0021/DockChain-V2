@@ -100,10 +100,10 @@ function StepIndicator({
       }`}
     >
       <div
-        className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 transition-colors duration-300 ${
+        className={`relative flex size-8 items-center justify-center rounded-full transition-colors duration-300 ${
           isCompleted || isActive
-            ? "bg-primary text-primary-foreground"
-            : "bg-muted text-muted-foreground"
+            ? "border-0 bg-primary text-primary-foreground shadow-bevel"
+            : "border-2 bg-muted text-muted-foreground"
         }`}
       >
         <AnimatePresence initial={false}>
