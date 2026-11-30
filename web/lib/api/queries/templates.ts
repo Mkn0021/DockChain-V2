@@ -272,12 +272,18 @@ export function useUpdateTemplateVersion(orgId: string, templateId: string) {
   });
 }
 
-export function usePublishTemplateVersion(orgId: string, templateId: string) {
+export function usePublishTemplateVersion(orgId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (versionId: string) =>
-      publishTemplateVersion(orgId, templateId, versionId),
-    onSuccess: () => invalidateTemplateVersions(queryClient, orgId, templateId),
+    mutationFn: ({
+      templateId,
+      versionId,
+    }: {
+      templateId: string;
+      versionId: string;
+    }) => publishTemplateVersion(orgId, templateId, versionId),
+    onSuccess: (_result, { templateId }) =>
+      invalidateTemplateVersions(queryClient, orgId, templateId),
   });
 }
 

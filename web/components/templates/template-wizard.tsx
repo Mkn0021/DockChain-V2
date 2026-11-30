@@ -28,8 +28,26 @@ const STEPS = [
   },
   {
     title: "Finalize",
-    description: "Review the preview and save the template.",
-    nextButtonText: "Save",
+    description: "Review your template and publish this version.",
+    nextButtonText: "Publish version",
+  },
+];
+
+const EDIT_STEPS = [
+  {
+    title: "Details",
+    description: "Update the template name, description, or SVG layout.",
+    nextButtonText: "Next",
+  },
+  {
+    title: "Fields",
+    description: "Review and adjust the fields for this version.",
+    nextButtonText: "Next",
+  },
+  {
+    title: "Review",
+    description: "Double-check your changes before publishing a new version.",
+    nextButtonText: "Publish changes",
   },
 ];
 
@@ -41,6 +59,7 @@ export interface TemplateWizardPayload {
 }
 
 interface TemplateWizardProps {
+  mode?: "create" | "edit";
   initialValues?: {
     name?: string;
     description?: string;
@@ -50,16 +69,21 @@ interface TemplateWizardProps {
   onSubmit: (payload: TemplateWizardPayload) => Promise<boolean>;
   submitLabel?: string;
   startStep?: number;
+  versionNumber?: number;
 }
 
 export function TemplateWizard({
+  mode = "create",
   initialValues,
   onSubmit,
   submitLabel,
   startStep = 0,
+  versionNumber = 1,
 }: TemplateWizardProps) {
+  const stepDefinitions = mode === "edit" ? EDIT_STEPS : STEPS;
+
   const [current, setCurrent] = useState(() =>
-    Math.min(Math.max(startStep, 0), STEPS.length - 1)
+    Math.min(Math.max(startStep, 0), stepDefinitions.length - 1)
   );
   const [name, setName] = useState(initialValues?.name ?? "");
   const [description, setDescription] = useState(
@@ -72,10 +96,12 @@ export function TemplateWizard({
   const isSubmitting = useRef(false);
 
   const steps = submitLabel
-    ? STEPS.map((step, i) =>
-        i === STEPS.length - 1 ? { ...step, nextButtonText: submitLabel } : step
+    ? stepDefinitions.map((step, i) =>
+        i === stepDefinitions.length - 1
+          ? { ...step, nextButtonText: submitLabel }
+          : step
       )
-    : STEPS;
+    : stepDefinitions;
 
   const handleSubmit = useCallback(async () => {
     if (isSubmitting.current) {
@@ -95,7 +121,12 @@ export function TemplateWizard({
         layout,
         fieldSchema: parsed.data,
       });
-    } catch {
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not save the template. Please try again."
+      );
       return false;
     } finally {
       isSubmitting.current = false;
@@ -147,6 +178,7 @@ export function TemplateWizard({
             description={description}
             layout={layout}
             fields={fields}
+            version={versionNumber}
           />
         ) : null}
       </StepperLayout>
