@@ -51,12 +51,12 @@ export function DataTableSearch({
 
   return (
     <div className={className ?? "relative w-full max-w-sm"}>
-      <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground transition-colors duration-300 peer-focus-visible:text-foreground" />
       <Input
         placeholder={placeholder}
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="border border-foreground/40 bg-background pl-9 shadow-sm"
+        className="peer rounded-md pl-9 transition-[border-color,box-shadow,background-color,transform] duration-300 ease-out hover:border-input hover:shadow-md focus-visible:shadow-md"
       />
     </div>
   );
