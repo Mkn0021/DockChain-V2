@@ -149,19 +149,31 @@ export function TemplatesTable({
         }: {
           column: Parameters<typeof DataTableColumnHeader>[0]["column"];
         }) => <DataTableColumnHeader column={column} title="Template" />,
-        cell: ({ row }: { row: { original: TemplateRow } }) => (
-          <Link
-            href={`/${organizationSlug}/templates/${row.original.id}`}
-            className="flex flex-col hover:underline"
-          >
-            <span className="text-sm font-medium">{row.original.name}</span>
-            {row.original.description ? (
-              <span className="line-clamp-1 text-xs text-muted-foreground">
-                {row.original.description}
-              </span>
-            ) : null}
-          </Link>
-        ),
+        cell: ({ row }: { row: { original: TemplateRow } }) => {
+          const template = row.original;
+          const content = (
+            <>
+              <span className="text-sm font-medium">{template.name}</span>
+              {template.description ? (
+                <span className="line-clamp-1 text-xs text-muted-foreground">
+                  {template.description}
+                </span>
+              ) : null}
+            </>
+          );
+          const canEdit = canUpdate && template.archivedAt === null;
+
+          return canEdit ? (
+            <Link
+              href={`/${organizationSlug}/templates/${template.id}/edit`}
+              className="flex flex-col hover:underline"
+            >
+              {content}
+            </Link>
+          ) : (
+            <div className="flex flex-col">{content}</div>
+          );
+        },
       },
       {
         id: "createdAt",
