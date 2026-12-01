@@ -9,6 +9,18 @@
 
   --shadow-bevel:
     inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.32);
+
+  --spacing-dashboard-header: 10rem;
+  --spacing-dashboard-content: calc(100dvh - var(--spacing-dashboard-header));
+
+  --spacing-stepper-header: 3rem;
+  --spacing-stepper-title: 6rem;
+  --spacing-stepper-footer: 5.625rem;
+
+  --spacing-stepper-viewport: calc(
+    100dvh - var(--spacing-dashboard-header) - var(--spacing-stepper-header) -
+      var(--spacing-stepper-title) - var(--spacing-stepper-footer)
+  );
 }
 
 @layer base {

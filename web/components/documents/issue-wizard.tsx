@@ -6,10 +6,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { StepperLayout, StepperProvider } from "@/components/dashboard/stepper";
-import SelectionStep from "@/components/documents/steps/step-1-template";
-import DetailsStep from "@/components/documents/steps/step-2-details";
-import PreviewStep from "@/components/documents/steps/step-3-preview";
-import ConfirmStep from "@/components/documents/steps/step-4-confirm";
 import { toast } from "@/components/providers/toast-provider";
 import { apiFetch } from "@/lib/api/client";
 import { useCreateDocument } from "@/lib/api/queries/documents";
@@ -18,6 +14,10 @@ import {
   parseFieldSchema,
   type DocumentFieldValues,
 } from "@/lib/schemas/parse-field";
+
+import SelectionStep from "./steps/step-1-template";
+import DetailsStep from "./steps/step-2-details";
+import ReviewStep from "./steps/step-3-review";
 
 export type IssueMode = "single" | "bulk" | "csv";
 
@@ -40,22 +40,21 @@ const STEPS = [
     nextButtonText: "Next",
   },
   {
-    title: "Preview",
-    description: "Confirm what will be issued.",
-    nextButtonText: "Next",
-  },
-  {
-    title: "Confirm",
-    description: "Issue the document(s).",
+    title: "Review",
+    description: "Review and confirm the document(s) to issue.",
     nextButtonText: "Issue",
   },
 ];
 
 interface IssueWizardProps {
   organizationId: string;
+  organizationSlug: string;
 }
 
-export function IssueWizard({ organizationId }: IssueWizardProps) {
+export function IssueWizard({
+  organizationId,
+  organizationSlug,
+}: IssueWizardProps) {
   const router = useRouter();
   const isIssuing = useRef(false);
 
@@ -216,7 +215,7 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
         const doc = await issueSingle();
         if (doc?.id) {
           toast.success("Document created.");
-          router.push("/documents");
+          router.push(`/${organizationSlug}/documents`);
           return true;
         }
         return false;
@@ -227,7 +226,7 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
           toast.success(
             `Created ${result.created} document${result.created === 1 ? "" : "s"}.`
           );
-          router.push("/documents");
+          router.push(`/${organizationSlug}/documents`);
           return true;
         }
         return false;
@@ -237,7 +236,7 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
         toast.success(
           `Imported ${result.created} document${result.created === 1 ? "" : "s"}.`
         );
-        router.push("/documents");
+        router.push(`/${organizationSlug}/documents`);
         return true;
       }
       return false;
@@ -247,7 +246,7 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
     } finally {
       isIssuing.current = false;
     }
-  }, [mode, issueSingle, issueBulk, issueCsv, router]);
+  }, [mode, issueSingle, issueBulk, issueCsv, organizationSlug, router]);
 
   function handleSelectTemplate(
     nextTemplateId: string,
@@ -311,8 +310,9 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
         ) : null}
 
         {current === 2 ? (
-          <PreviewStep
+          <ReviewStep
             mode={mode}
+            templateName={templateName}
             layout={layout}
             formValues={form.getValues()}
             recipientName={recipientName}
@@ -321,20 +321,6 @@ export function IssueWizard({ organizationId }: IssueWizardProps) {
             csvFile={csvFile}
             csvRowCount={csvRowCount}
             schemaFields={schemaFields}
-          />
-        ) : null}
-
-        {current === 3 ? (
-          <ConfirmStep
-            mode={mode}
-            templateName={templateName}
-            fieldValues={form.getValues()}
-            schemaFields={schemaFields}
-            recipientName={recipientName}
-            recipientEmail={recipientEmail}
-            bulkRows={bulkRows}
-            csvFile={csvFile}
-            csvRowCount={csvRowCount}
             expiresAt={expiresAt}
             externalRef={externalRef}
           />

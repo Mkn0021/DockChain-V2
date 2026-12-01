@@ -120,7 +120,7 @@ export const documentController = new Elysia({
       auth: true,
       detail: {
         description:
-          "Returns decrypted fields and recipient, never salt or holder key.",
+          "Returns document fields, recipient, and rendered template preview, never salt or holder key.",
         summary: "Get a document",
         tags: ["Documents"],
       },

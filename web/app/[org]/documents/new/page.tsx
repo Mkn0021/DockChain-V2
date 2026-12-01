@@ -14,7 +14,10 @@ export default function NewDocumentPage() {
 
   return (
     <main>
-      <IssueWizard organizationId={organization.id} />
+      <IssueWizard
+        organizationId={organization.id}
+        organizationSlug={organization.slug}
+      />
     </main>
   );
 }

@@ -1,0 +1,53 @@
+import { cn } from "cn";
+
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+
+interface DetailItemProps {
+  icon: LucideIcon;
+  label: string;
+  value: ReactNode;
+  className?: string;
+}
+
+export function DetailItem({
+  icon: Icon,
+  label,
+  value,
+  className,
+}: DetailItemProps) {
+  return (
+    <div
+      className={cn(
+        "group -mx-3 flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-colors select-none hover:bg-muted/70",
+        className
+      )}
+    >
+      <div className="flex size-14 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary shadow-bevel ring-2 ring-border/40">
+        <Icon className="size-8" />
+      </div>
+      <div className="flex min-w-0 flex-col">
+        <dt className="text-sm leading-tight text-muted-foreground transition-colors group-hover:text-foreground">
+          {label}
+        </dt>
+        <dd
+          className="truncate text-lg"
+          title={typeof value === "string" ? value : undefined}
+        >
+          {value}
+        </dd>
+      </div>
+    </div>
+  );
+}
+
+export function MaskedDivider({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        "mx-auto my-auto hidden h-[calc(100%-3rem)] w-px border-l-2 border-dashed border-border/60 mask-[linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)] md:block",
+        className
+      )}
+    />
+  );
+}

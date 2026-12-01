@@ -222,8 +222,8 @@ export const StepperLayout: FC<StepperProps> = ({
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-10rem)] flex-col">
-      <div className="flex w-full shrink-0 items-center justify-between">
+    <div className="flex min-h-dashboard-content flex-col">
+      <div className="flex h-stepper-header w-full shrink-0 items-center justify-between">
         {steps.map((step, i) => (
           <StepIndicator
             key={step.title}
@@ -235,7 +235,7 @@ export const StepperLayout: FC<StepperProps> = ({
         ))}
       </div>
 
-      <div className="flex shrink-0 items-start justify-between gap-4 py-6">
+      <div className="flex h-stepper-title shrink-0 items-start justify-between gap-4 py-6">
         <div>
           <h3 className="text-left text-lg md:text-xl">
             {steps[current].title}
@@ -245,7 +245,7 @@ export const StepperLayout: FC<StepperProps> = ({
         {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
       </div>
 
-      <div className="flex-1">
+      <div className="flex-1 pb-6">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={current}
@@ -253,7 +253,7 @@ export const StepperLayout: FC<StepperProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="flex min-h-full flex-col items-center justify-center py-2"
+            className="flex w-full flex-col items-center justify-start py-2"
           >
             {children}
           </motion.div>
