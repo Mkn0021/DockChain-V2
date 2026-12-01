@@ -6897,6 +6897,8 @@ export interface operations {
                             email: string;
                             name: string;
                         } | null;
+                        templateId: string;
+                        templatePreview: string;
                     };
                 };
             };

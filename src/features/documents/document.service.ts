@@ -18,6 +18,7 @@ import { computeLeaf, randomHolderKey, randomSalt } from "../../shared/crypto";
 import { fromUnixSeconds, toDate, toUnixSeconds } from "../../shared/db/date";
 import { AppError, isPgUniqueViolation } from "../../shared/errors";
 import { AuditService } from "../audit/audit.service";
+import { renderLayout } from "../templates/template.layout";
 import { buildBundle } from "./document.bundle";
 import { parseCsv, splitCsvRow } from "./document.import";
 import {
@@ -385,7 +386,40 @@ export const DocumentService = {
       throw AppError.notFound("Document not found");
     }
     const payload = await decryptPayload(doc.payloadEnc, doc.kekId);
-    return { ...doc, fields: payload.fields, recipient: payload.recipient };
+    const [version] = await db
+      .select({
+        layout: templateVersions.layout,
+        templateId: templateVersions.templateId,
+      })
+      .from(templateVersions)
+      .where(eq(templateVersions.id, doc.templateVersionId))
+      .limit(1);
+
+    if (!version) {
+      throw AppError.internal("Template version not found");
+    }
+
+    const templateData: Record<string, string | number | boolean | null> = {};
+    for (const [key, value] of Object.entries(payload.fields)) {
+      templateData[key] =
+        value === null ||
+        typeof value === "string" ||
+        typeof value === "number" ||
+        typeof value === "boolean"
+          ? value
+          : String(value);
+    }
+    if (payload.recipient) {
+      templateData.recipient_name = payload.recipient.name;
+    }
+
+    return {
+      ...doc,
+      fields: payload.fields,
+      recipient: payload.recipient,
+      templateId: version.templateId,
+      templatePreview: renderLayout(version.layout, templateData),
+    };
   },
 
   async getPdfUrl(

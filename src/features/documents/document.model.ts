@@ -25,6 +25,8 @@ export const DocumentDetailResponseSchema = t.Composite([
   t.Object({
     fields: t.Record(t.String(), t.Any()),
     recipient: t.Union([RecipientObjectSchema, t.Null()]),
+    templateId: t.String(),
+    templatePreview: t.String(),
   }),
 ]);
 
