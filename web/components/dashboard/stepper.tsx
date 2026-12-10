@@ -79,19 +79,40 @@ interface StepperProps {
   headerAction?: ReactNode;
 }
 
-function StepIndicator({
+export function StepIndicator({
   step,
   index,
   current,
   isLast,
+  isFailed,
 }: {
   step: Step;
   index: number;
   current: number;
   isLast: boolean;
+  isFailed?: boolean;
 }) {
   const isCompleted = index < current;
   const isActive = index === current;
+  const isError = isFailed && isActive;
+
+  let circleClass = "border-2 bg-muted text-muted-foreground";
+  if (isError) {
+    circleClass =
+      "border-0 bg-destructive text-primary-foreground shadow-bevel";
+  } else if (isCompleted || isActive) {
+    circleClass = "border-0 bg-primary text-primary-foreground shadow-bevel";
+  }
+
+  let iconContent = <span>{index + 1}</span>;
+  let iconKey = "num";
+  if (isError) {
+    iconKey = "error";
+    iconContent = <span className="font-bold">!</span>;
+  } else if (isCompleted) {
+    iconKey = "check";
+    iconContent = <BsCheck size={24} />;
+  }
 
   return (
     <div
@@ -100,36 +121,19 @@ function StepIndicator({
       }`}
     >
       <div
-        className={`relative flex size-8 items-center justify-center rounded-full transition-colors duration-300 ${
-          isCompleted || isActive
-            ? "border-0 bg-primary text-primary-foreground shadow-bevel"
-            : "border-2 bg-muted text-muted-foreground"
-        }`}
+        className={`relative flex size-8 items-center justify-center rounded-full transition-colors duration-300 ${circleClass}`}
       >
         <AnimatePresence initial={false}>
-          {isCompleted ? (
-            <motion.span
-              key="check"
-              initial={{ opacity: 0, filter: "blur(8px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, filter: "blur(8px)" }}
-              transition={{ duration: 0.22, ease: EASE }}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <BsCheck size={24} />
-            </motion.span>
-          ) : (
-            <motion.span
-              key="num"
-              initial={{ opacity: 0, filter: "blur(8px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, filter: "blur(8px)" }}
-              transition={{ duration: 0.22, ease: EASE }}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              {index + 1}
-            </motion.span>
-          )}
+          <motion.span
+            key={iconKey}
+            initial={{ opacity: 0, filter: "blur(8px)" }}
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, filter: "blur(8px)" }}
+            transition={{ duration: 0.22, ease: EASE }}
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            {iconContent}
+          </motion.span>
         </AnimatePresence>
       </div>
 
