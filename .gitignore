@@ -81,14 +81,10 @@ vault.json
 *secrets*
 *credential*
 *credentials*
-*apikey*
-*api_key*
-*api-key*
 *.secret
 !*.secret.example
 !webhook.secret.ts
 !src/features/**
-!apikeys.test.ts
 
 # ===================
 # DATABASE

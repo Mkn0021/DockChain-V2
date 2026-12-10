@@ -2,6 +2,7 @@ import { hashPassword } from "better-auth/crypto";
 
 import {
   accounts,
+  auditLogs,
   db,
   invitations,
   issuerWallets,
@@ -11,6 +12,7 @@ import {
   templateVersions,
   templates,
   users,
+  webhookEndpoints,
 } from "../src/db";
 
 const ORG_ID = "seed-org-0001";
@@ -338,6 +340,64 @@ async function seed() {
     defaultWalletId: WALLET_ID,
     requireVerifiedDomain: false,
   });
+
+  await db
+    .insert(webhookEndpoints)
+    .values({
+      createdAt: now,
+      createdBy: "u-owner",
+      events: ["document.issued", "batch.confirmed"],
+      id: "seed-webhook-0001",
+      organizationId: ORG_ID,
+      secretEnc: "fake_encrypted_secret_123",
+      status: "active",
+      updatedAt: now,
+      url: "https://api.example.com/webhooks/dockchain",
+    })
+    .onConflictDoNothing();
+  log("webhook upserted", {
+    url: "https://api.example.com/webhooks/dockchain",
+  });
+
+  await db
+    .insert(auditLogs)
+    .values([
+      {
+        action: "document.created",
+        actorId: "u-owner",
+        actorType: "user",
+        createdAt: now,
+        id: "seed-audit-0001",
+        metadata: { templateId: "seed-tpl-0001" },
+        organizationId: ORG_ID,
+        targetId: "doc_123",
+        targetType: "document",
+      },
+      {
+        action: "settings.updated",
+        actorId: "u-owner",
+        actorType: "user",
+        createdAt: new Date(now.getTime() - 3_600_000),
+        id: "seed-audit-0002",
+        metadata: { autoSeal: true },
+        organizationId: ORG_ID,
+        targetId: ORG_ID,
+        targetType: "settings",
+      },
+      {
+        action: "webhook.created",
+        actorId: "u-admin",
+        actorType: "user",
+        createdAt: new Date(now.getTime() - 7_200_000),
+        id: "seed-audit-0003",
+        metadata: {},
+        organizationId: ORG_ID,
+        targetId: "seed-webhook-0001",
+        targetType: "webhook",
+      },
+    ])
+    .onConflictDoNothing();
+  log("audit logs upserted", { count: 3 });
 
   const walletsCount = await db
     .select({ id: issuerWallets.id })
