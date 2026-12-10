@@ -444,11 +444,38 @@ export const DocumentService = {
       throw AppError.conflict("Document is not ready for PDF preview");
     }
 
-    const bundle = await this.getBundle(organizationId, documentId);
+    const [templateVersion] = await db
+      .select({ layout: templateVersions.layout })
+      .from(templateVersions)
+      .where(eq(templateVersions.id, doc.templateVersionId))
+      .limit(1);
+    if (!templateVersion) {
+      throw AppError.internal("Template version not found");
+    }
 
-    const cacheKey = `pdf/${documentId}.pdf`;
+    const payload = await decryptPayload(doc.payloadEnc, doc.kekId);
+    const fields: Record<string, unknown> = { ...payload.fields };
+    if (payload.recipient && fields.recipient_name === undefined) {
+      fields.recipient_name = payload.recipient.name;
+    }
+    const bundle =
+      doc.status === "issued" || doc.status === "revoked"
+        ? await this.getBundle(organizationId, documentId)
+        : undefined;
+    const renderInput = {
+      bundle,
+      fields,
+      preview,
+      templateLayout: templateVersion.layout,
+    };
+
+    const cacheKey = `pdf/${documentId}/${doc.templateVersionId}.pdf`;
+    const downloadOptions = {
+      contentDisposition: `attachment; filename="document-${documentId}.pdf"`,
+      expiresIn: env.PDF_CACHE_TTL_SECONDS,
+    };
     if (preview) {
-      const bytes = await renderPdf({ bundle, preview: true });
+      const bytes = await renderPdf(renderInput);
       return {
         bytes,
         contentType: "application/pdf",
@@ -460,13 +487,11 @@ export const DocumentService = {
       return {
         expiresIn: env.PDF_CACHE_TTL_SECONDS,
         key: cacheKey,
-        url: await s3Service.presignDownload(cacheKey, {
-          expiresIn: env.PDF_CACHE_TTL_SECONDS,
-        }),
+        url: await s3Service.presignDownload(cacheKey, downloadOptions),
       };
     }
 
-    const bytes = await renderPdf({ bundle, preview });
+    const bytes = await renderPdf(renderInput);
 
     await s3Service.upload(cacheKey, bytes, {
       contentType: "application/pdf",
@@ -475,9 +500,7 @@ export const DocumentService = {
     return {
       expiresIn: env.PDF_CACHE_TTL_SECONDS,
       key: cacheKey,
-      url: s3Service.presignDownload(cacheKey, {
-        expiresIn: env.PDF_CACHE_TTL_SECONDS,
-      }),
+      url: s3Service.presignDownload(cacheKey, downloadOptions),
     };
   },
 
