@@ -37,10 +37,10 @@ COPY --from=builder --chown=elysia:elysia /app/server ./server
 
 USER elysia
 
-EXPOSE 3000
+EXPOSE 4000
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:4000/health || exit 1
 
 CMD ["./server"]
 
@@ -53,5 +53,5 @@ CMD ["./server"]
 # WORKDIR /app
 # COPY --from=builder /app/server ./server
 # ENV NODE_ENV=production
-# EXPOSE 3000
+# EXPOSE 4000
 # CMD ["./server"]
