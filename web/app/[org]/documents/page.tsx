@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
+import { SealBatchDialog } from "@/components/batches/seal-batch-dialog";
 import { DataTablePage } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { DocumentsTable } from "@/components/documents/documents-table";
@@ -13,19 +14,27 @@ import { can } from "@/lib/auth/permissions";
 export default function DocumentsPage() {
   const { organization, role } = useOrg();
   const canCreate = can(role, "document", "create");
+  const canSeal = can(role, "batch", "seal");
 
   return (
     <DataTablePage
       canRead={can(role, "document", "read")}
       headerAction={
-        canCreate ? (
-          <Link
-            className={cn(buttonVariants())}
-            href={`/${organization.slug}/documents/new`}
-          >
-            <PlusIcon className="size-5" />
-            Issue document
-          </Link>
+        canCreate || canSeal ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {canSeal ? (
+              <SealBatchDialog organizationId={organization.id} />
+            ) : null}
+            {canCreate ? (
+              <Link
+                className={cn(buttonVariants())}
+                href={`/${organization.slug}/documents/new`}
+              >
+                <PlusIcon className="size-5" />
+                Issue document
+              </Link>
+            ) : null}
+          </div>
         ) : null
       }
     >

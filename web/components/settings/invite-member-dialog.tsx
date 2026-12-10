@@ -6,6 +6,7 @@ import { ChevronDown, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import { FormAlert } from "@/components/auth/form-alert";
 import { toast } from "@/components/providers/toast-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -51,6 +52,7 @@ export function InviteMemberDialog({
   currentMemberCount,
 }: InviteMemberDialogProps) {
   const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const mutation = useInviteMember(organizationId);
   const atCapacity = currentMemberCount >= MAX_MEMBERS;
 
@@ -62,6 +64,7 @@ export function InviteMemberDialog({
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
+    setSubmitError("");
     if (!next) {
       form.reset({ email: "", role: "issuer" });
     }
@@ -86,7 +89,8 @@ export function InviteMemberDialog({
         <form
           id="invite-member-form"
           noValidate
-          onSubmit={form.handleSubmit((values) =>
+          onSubmit={form.handleSubmit((values) => {
+            setSubmitError("");
             mutation.mutate(values, {
               onSuccess: () => {
                 toast.success("Invitation sent.");
@@ -97,10 +101,10 @@ export function InviteMemberDialog({
                   error instanceof Error
                     ? error.message
                     : "Failed to send invitation.";
-                toast.error(message);
+                setSubmitError(message);
               },
-            })
-          )}
+            });
+          })}
         >
           <FieldGroup>
             <Controller
@@ -165,6 +169,7 @@ export function InviteMemberDialog({
               )}
             />
           </FieldGroup>
+          <FormAlert message={submitError} />
         </form>
 
         <DialogFooter>

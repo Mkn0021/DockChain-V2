@@ -257,7 +257,7 @@ export const StepperLayout: FC<StepperProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="flex w-full flex-col items-center justify-start py-2"
+            className="flex w-full flex-col items-center justify-start"
           >
             {children}
           </motion.div>

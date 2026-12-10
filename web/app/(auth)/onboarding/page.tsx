@@ -24,10 +24,10 @@ export default async function OnboardingPage({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div className="relative min-h-dvh w-full overflow-hidden">
       <GradientBackground />
       <Navbar className="absolute top-2 left-0 z-20 w-full" />
-      <Section className="relative z-20 h-full items-center justify-center">
+      <Section className="relative z-20 mt-8 h-dvh items-center justify-center">
         <Suspense>
           <CreateOrganizationForm />
         </Suspense>

@@ -85,17 +85,19 @@ interface CarouselViewportProps {
   carousel: CarouselState;
   children: ReactNode;
   className?: string;
+  trackClassName?: string;
 }
 
 export function CarouselViewport({
   carousel,
   children,
   className,
+  trackClassName,
 }: CarouselViewportProps) {
   return (
     <div className={cn("overflow-hidden", className)}>
       <motion.div
-        className="flex"
+        className={cn("flex", trackClassName)}
         animate={{
           x: `-${carousel.index * (100 / carousel.visible)}%`,
         }}

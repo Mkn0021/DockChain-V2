@@ -1,11 +1,15 @@
 "use client";
 
+import { cn } from "cn";
+import { PlusIcon } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { useOrg } from "@/components/dashboard/org-provider";
 import { useStepper } from "@/components/dashboard/stepper";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
 import { toast } from "@/components/providers/toast-provider";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { CarouselViewport, useCarousel } from "@/components/ui/carousel";
 import { Pagination } from "@/components/ui/pagination";
 import {
@@ -13,6 +17,7 @@ import {
   useTemplateDetail,
   useTemplates,
 } from "@/lib/api/queries/templates";
+import { can } from "@/lib/auth/permissions";
 
 const PAGE_SIZE = 3;
 
@@ -87,6 +92,9 @@ export default function SelectionStep({
   const [currentPage, setCurrentPage] = useState(1);
   const { setCanGoToNextStep, setMiddleContent } = useStepper();
 
+  const { organization, role } = useOrg();
+  const canCreateTemplate = can(role, "template", "create");
+
   const templates = useTemplates(organizationId);
   const detail = useTemplateDetail(organizationId, selectedTemplateId);
 
@@ -132,44 +140,55 @@ export default function SelectionStep({
     );
   }
 
-  if (all.length === 0) {
+  if (all.length !== 0) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center text-center">
+      <div className="flex h-full w-full flex-col items-center justify-center pt-20 text-center">
         <h4 className="text-lg md:text-xl">No templates available.</h4>
-        <p className="text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
           Please upload a template to get started.
         </p>
+        {canCreateTemplate ? (
+          <Link
+            className={cn(buttonVariants(), "mt-6")}
+            href={`/${organization.slug}/templates/new`}
+          >
+            <PlusIcon className="size-5" />
+            Create template
+          </Link>
+        ) : null}
       </div>
     );
   }
 
   return (
-    <div className="w-full">
-      <CarouselViewport carousel={carousel} className="h-auto py-2">
-        {all.map((template) => (
-          <div
-            key={template.id}
-            className="w-full shrink-0 pr-6 last:pr-0 sm:w-1/2 lg:w-1/3"
-          >
-            <TemplateCard
-              organizationId={organizationId}
-              templateId={template.id}
-              name={template.name}
-              description={template.description}
-              selected={selectedTemplateId === template.id}
-              onSelect={(versionId, layout, fieldSchema, name) =>
-                onSelectTemplate(
-                  template.id,
-                  versionId,
-                  layout,
-                  fieldSchema,
-                  name
-                )
-              }
-            />
-          </div>
-        ))}
-      </CarouselViewport>
-    </div>
+    <CarouselViewport
+      carousel={carousel}
+      trackClassName="-mr-6"
+      className="h-auto w-full"
+    >
+      {all.map((template) => (
+        <div
+          key={template.id}
+          className="w-full shrink-0 pr-6 sm:w-1/2 lg:w-1/3"
+        >
+          <TemplateCard
+            organizationId={organizationId}
+            templateId={template.id}
+            name={template.name}
+            description={template.description}
+            selected={selectedTemplateId === template.id}
+            onSelect={(versionId, layout, fieldSchema, name) =>
+              onSelectTemplate(
+                template.id,
+                versionId,
+                layout,
+                fieldSchema,
+                name
+              )
+            }
+          />
+        </div>
+      ))}
+    </CarouselViewport>
   );
 }

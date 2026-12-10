@@ -74,9 +74,7 @@ export function DocumentsTable({
           href={`/${organizationSlug}/documents/${row.original.id}`}
           className="flex flex-col hover:underline"
         >
-          <span className="font-mono text-sm">
-            {row.original.id.slice(0, 8)}…
-          </span>
+          <span className="font-mono text-sm">{row.original.id}</span>
           {row.original.externalRef ? (
             <span className="line-clamp-1 text-xs text-muted-foreground">
               {row.original.externalRef}

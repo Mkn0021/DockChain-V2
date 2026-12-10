@@ -33,10 +33,6 @@ const WALLET_STATUS_TONE: Record<string, BadgeTone> = {
   compromised: "danger",
 };
 
-function truncateAddress(address: string): string {
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
-}
-
 function WalletActionsMenu({
   wallet,
   organizationId,
@@ -179,7 +175,7 @@ export function WalletsTable({ organizationId }: { organizationId: string }) {
         header: "Address",
         cell: ({ row }: { row: { original: WalletRow } }) => (
           <span className="font-mono text-xs text-muted-foreground">
-            {truncateAddress(row.original.address)}
+            {row.original.address}
           </span>
         ),
       },

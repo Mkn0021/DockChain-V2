@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import {
   Download,
   FileText,
@@ -9,7 +8,7 @@ import {
   User,
   Link as LinkIcon,
 } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FaChevronLeft } from "react-icons/fa";
 
@@ -17,7 +16,7 @@ import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
 import { toast } from "@/components/providers/toast-provider";
 import { PageError } from "@/components/settings/page-states";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { useDocument } from "@/lib/api/queries/documents";
 
@@ -34,14 +33,13 @@ function formatDate(value: unknown): string {
 interface DocumentDetailViewProps {
   organizationId: string;
   documentId: string;
-  orgSlug: string;
 }
 
 export function DocumentDetailView({
   organizationId,
   documentId,
-  orgSlug,
 }: DocumentDetailViewProps) {
+  const router = useRouter();
   const query = useDocument(organizationId, documentId);
   const [downloading, setDownloading] = useState(false);
 
@@ -169,13 +167,10 @@ export function DocumentDetailView({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href={`/${orgSlug}/documents`}
-          className={cn(buttonVariants({ variant: "secondary" }))}
-        >
+        <Button type="button" variant="secondary" onClick={() => router.back()}>
           <FaChevronLeft className="size-4" />
           Back
-        </Link>
+        </Button>
         <div className="flex flex-wrap items-center gap-2">
           {canRevoke ? (
             <DocumentRevokeDialog

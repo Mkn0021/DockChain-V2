@@ -1,3 +1,5 @@
+import { cn } from "cn";
+
 import {
   Card,
   CardContent,
@@ -11,6 +13,7 @@ interface AuthCardProps {
   title: string;
   description?: string;
   children: React.ReactNode;
+  className?: string;
   footer?: React.ReactNode;
 }
 
@@ -18,9 +21,10 @@ export const AuthCard = ({
   title,
   description,
   children,
+  className,
   footer,
 }: AuthCardProps) => (
-  <Card className="w-full px-8">
+  <Card className={cn("w-full px-8", className)}>
     <CardHeader className="text-center">
       <CardTitle className="text-xl">{title}</CardTitle>
       {description ? <CardDescription>{description}</CardDescription> : null}

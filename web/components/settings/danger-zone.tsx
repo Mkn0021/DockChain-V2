@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { FormAlert } from "@/components/auth/form-alert";
 import { toast } from "@/components/providers/toast-provider";
 import {
   AlertDialog,
@@ -35,11 +36,13 @@ export function DangerZone({
   const mutation = useDeleteOrganization(organizationId);
   const [confirm, setConfirm] = useState("");
   const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const confirmed = confirm.trim() === organizationName.trim();
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
+    setSubmitError("");
     if (!next) {
       setConfirm("");
     }
@@ -57,7 +60,7 @@ export function DangerZone({
           error instanceof Error
             ? error.message
             : "Failed to delete organization.";
-        toast.error(message);
+        setSubmitError(message);
       },
     });
   }
@@ -116,6 +119,8 @@ export function DangerZone({
                 />
               </Field>
             </FieldGroup>
+
+            <FormAlert message={submitError} />
 
             <AlertDialogFooter>
               <AlertDialogCancel disabled={mutation.isPending}>
