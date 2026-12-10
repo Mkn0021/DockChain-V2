@@ -140,7 +140,7 @@ export default function SelectionStep({
     );
   }
 
-  if (all.length !== 0) {
+  if (all.length === 0) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center pt-20 text-center">
         <h4 className="text-lg md:text-xl">No templates available.</h4>

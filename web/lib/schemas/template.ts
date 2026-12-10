@@ -12,7 +12,7 @@ export const templateFieldSchema = z.object({
     ),
   label: z.string().min(1, "Label is required."),
   type: z.enum(FIELD_TYPES),
-  required: z.boolean().optional(),
+  required: z.boolean().default(false),
   maxLength: z.number().int().positive().optional(),
   options: z.array(z.string().min(1)).optional(),
   pattern: z.string().optional(),

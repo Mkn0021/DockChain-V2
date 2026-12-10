@@ -19,7 +19,10 @@ export default function WalletsPage() {
         ) : null
       }
     >
-      <WalletsTable organizationId={organization.id} />
+      <WalletsTable
+        organizationId={organization.id}
+        organizationSlug={organization.slug}
+      />
     </DataTablePage>
   );
 }

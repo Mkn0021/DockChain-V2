@@ -1,10 +1,10 @@
 import { cn } from "cn";
 
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, HTMLAttributes } from "react";
 
-interface DetailItemProps {
-  icon: LucideIcon;
+interface DetailItemProps extends HTMLAttributes<HTMLDivElement> {
+  icon: LucideIcon | React.FC<{ className?: string }>;
   label: string;
   value: ReactNode;
   className?: string;
@@ -15,6 +15,7 @@ export function DetailItem({
   label,
   value,
   className,
+  ...props
 }: DetailItemProps) {
   return (
     <div
@@ -22,6 +23,7 @@ export function DetailItem({
         "group -mx-3 flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-colors select-none hover:bg-muted/70",
         className
       )}
+      {...props}
     >
       <div className="flex size-14 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary shadow-bevel ring-2 ring-border/40">
         <Icon className="size-8" />

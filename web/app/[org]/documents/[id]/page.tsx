@@ -14,7 +14,7 @@ interface DocumentDetailPageProps {
 export default function DocumentDetailPage({
   params,
 }: DocumentDetailPageProps) {
-  const { id: documentId } = use(params);
+  const { org: orgSlug, id: documentId } = use(params);
   const { role, organization } = useOrg();
 
   if (!can(role, "document", "read")) {
@@ -25,6 +25,7 @@ export default function DocumentDetailPage({
     <main>
       <DocumentDetailView
         organizationId={organization.id}
+        organizationSlug={orgSlug}
         documentId={documentId}
       />
     </main>
