@@ -120,56 +120,15 @@ export function IssueWizard({
   const importCsv = useImportDocumentsCsv(organizationId);
   const importCsvAsync = importCsv.mutateAsync;
 
-  const issueSingle = useCallback(() => {
-    if (!versionId) {
-      return Promise.resolve(null);
-    }
-    const values = form.getValues();
-
-    const fields: DocumentFieldValues = {};
-    for (const [key, value] of Object.entries(values)) {
-      if (!schemaKeys.has(key)) {
-        continue;
+  const issueSingle = useCallback(
+    (isDraft = false) => {
+      if (!versionId) {
+        return Promise.resolve(null);
       }
-      const def = schemaFields.find((f) => f.key === key);
-      if (def?.type === "number" && value !== "") {
-        fields[key] = Number(value);
-      } else {
-        fields[key] = value;
-      }
-    }
+      const values = form.getValues();
 
-    const name = recipientName.trim();
-    const email = recipientEmail.trim();
-    const recipient = name && email ? { name, email } : undefined;
-
-    return mutateCreate({
-      templateVersionId: versionId,
-      fields,
-      recipient,
-      expiresAt: expiresAt ? new Date(expiresAt).toISOString() : undefined,
-      externalRef: externalRef || undefined,
-      mode: "ready",
-    });
-  }, [
-    form,
-    mutateCreate,
-    versionId,
-    schemaKeys,
-    schemaFields,
-    expiresAt,
-    externalRef,
-    recipientName,
-    recipientEmail,
-  ]);
-
-  const issueBulk = useCallback(() => {
-    if (!versionId || bulkRows.length === 0) {
-      return Promise.resolve(null);
-    }
-    const items = bulkRows.map((row) => {
       const fields: DocumentFieldValues = {};
-      for (const [key, value] of Object.entries(row.fields)) {
+      for (const [key, value] of Object.entries(values)) {
         if (!schemaKeys.has(key)) {
           continue;
         }
@@ -180,18 +139,65 @@ export function IssueWizard({
           fields[key] = value;
         }
       }
-      const name = row.recipientName.trim();
-      const email = row.recipientEmail.trim();
-      const recipient = name && email ? { name, email } : undefined;
-      return { fields, recipient };
-    });
 
-    return bulkCreateAsync({
-      templateVersionId: versionId,
-      items,
-      mode: "ready",
-    });
-  }, [versionId, bulkRows, schemaKeys, schemaFields, bulkCreateAsync]);
+      const name = recipientName.trim();
+      const email = recipientEmail.trim();
+      const recipient = name && email ? { name, email } : undefined;
+
+      return mutateCreate({
+        templateVersionId: versionId,
+        fields,
+        recipient,
+        expiresAt: expiresAt ? new Date(expiresAt).toISOString() : undefined,
+        externalRef: externalRef || undefined,
+        mode: isDraft ? "draft" : "ready",
+      });
+    },
+    [
+      form,
+      mutateCreate,
+      versionId,
+      schemaKeys,
+      schemaFields,
+      expiresAt,
+      externalRef,
+      recipientName,
+      recipientEmail,
+    ]
+  );
+
+  const issueBulk = useCallback(
+    (isDraft = false) => {
+      if (!versionId || bulkRows.length === 0) {
+        return Promise.resolve(null);
+      }
+      const items = bulkRows.map((row) => {
+        const fields: DocumentFieldValues = {};
+        for (const [key, value] of Object.entries(row.fields)) {
+          if (!schemaKeys.has(key)) {
+            continue;
+          }
+          const def = schemaFields.find((f) => f.key === key);
+          if (def?.type === "number" && value !== "") {
+            fields[key] = Number(value);
+          } else {
+            fields[key] = value;
+          }
+        }
+        const name = row.recipientName.trim();
+        const email = row.recipientEmail.trim();
+        const recipient = name && email ? { name, email } : undefined;
+        return { fields, recipient };
+      });
+
+      return bulkCreateAsync({
+        templateVersionId: versionId,
+        items,
+        mode: isDraft ? "draft" : "ready",
+      });
+    },
+    [versionId, bulkRows, schemaKeys, schemaFields, bulkCreateAsync]
+  );
 
   const issueCsv = useCallback(() => {
     if (!versionId || !csvFile) {
@@ -245,6 +251,32 @@ export function IssueWizard({
       isIssuing.current = false;
     }
   }, [mode, issueSingle, issueBulk, issueCsv, organizationSlug, router]);
+
+  const handleSaveDraft = useCallback(async () => {
+    if (isIssuing.current) {
+      return;
+    }
+    isIssuing.current = true;
+    try {
+      if (mode === "single") {
+        const doc = await issueSingle(true);
+        if (doc?.id) {
+          toast.success("Draft saved.");
+          router.push(`/${organizationSlug}/documents/${doc.id}`);
+        }
+      } else if (mode === "bulk") {
+        const result = await issueBulk(true);
+        if (result) {
+          toast.success(`Saved ${result.created} drafts.`);
+          router.push(`/${organizationSlug}/documents`);
+        }
+      }
+    } catch (error) {
+      toast.error(`Draft save failed: ${(error as Error).message}`);
+    } finally {
+      isIssuing.current = false;
+    }
+  }, [mode, issueSingle, issueBulk, organizationSlug, router]);
 
   function handleSelectTemplate(
     nextTemplateId: string,
@@ -321,6 +353,7 @@ export function IssueWizard({
             schemaFields={schemaFields}
             expiresAt={expiresAt}
             externalRef={externalRef}
+            onSaveDraft={handleSaveDraft}
           />
         ) : null}
       </StepperLayout>

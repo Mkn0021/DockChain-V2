@@ -132,6 +132,7 @@ function fetchDocuments(
   if (query.batchId) {
     params.set("batchId", query.batchId);
   }
+
   return apiFetch<DocumentsListResult>(
     `/organizations/${orgId}/documents/?${params.toString()}`
   );
@@ -172,6 +173,105 @@ export function useDocument(
     queryKey: documentDetailKeys.detail(orgId ?? "", documentId ?? ""),
     queryFn: () => fetchDocument(orgId as string, documentId as string),
     enabled: Boolean(orgId && documentId),
+  });
+}
+
+// ---- Edit / Finalize ----------------------------------------------------
+
+type PatchDocumentPath =
+  "/organizations/{organizationId}/documents/{documentId}";
+type PatchDocumentBody = RequestBodyOf<PatchDocumentPath, "patch">;
+type PatchDocumentResult = ResponseOf<PatchDocumentPath, "patch">;
+
+function patchDocument(
+  orgId: string,
+  documentId: string,
+  body: PatchDocumentBody
+): Promise<PatchDocumentResult> {
+  return apiFetch<PatchDocumentResult>(
+    `/organizations/${orgId}/documents/${documentId}`,
+    { method: "PATCH", body }
+  );
+}
+
+export function usePatchDocument(orgId: string, documentId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: PatchDocumentBody) =>
+      patchDocument(orgId, documentId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: documentDetailKeys.detail(orgId, documentId),
+      });
+      queryClient.invalidateQueries({ queryKey: documentsKeys.all(orgId) });
+    },
+  });
+}
+
+// ---- Delete -------------------------------------------------------------
+
+function deleteDocument(orgId: string, documentId: string) {
+  return apiFetch<{ success: boolean }>(
+    `/organizations/${orgId}/documents/${documentId}`,
+    { method: "DELETE" }
+  );
+}
+
+export function useDeleteDocument(orgId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (documentId: string) => deleteDocument(orgId, documentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: documentsKeys.all(orgId) });
+    },
+  });
+}
+
+// ---- Proof Bundle -------------------------------------------------------
+
+type BundlePath =
+  "/organizations/{organizationId}/documents/{documentId}/bundle";
+export type ProofBundle = ResponseOf<BundlePath, "get">;
+
+function fetchProofBundle(
+  orgId: string,
+  documentId: string
+): Promise<ProofBundle> {
+  return apiFetch<ProofBundle>(
+    `/organizations/${orgId}/documents/${documentId}/bundle`
+  );
+}
+
+export function useProofBundle(
+  orgId: string,
+  documentId: string,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: [
+      ...documentDetailKeys.detail(orgId, documentId),
+      "bundle",
+    ] as const,
+    queryFn: () => fetchProofBundle(orgId, documentId),
+    enabled: Boolean(orgId && documentId && enabled),
+  });
+}
+
+// ---- Resend -------------------------------------------------------------
+
+type ResendPath =
+  "/organizations/{organizationId}/documents/{documentId}/resend";
+
+function resendDocument(orgId: string, documentId: string) {
+  return apiFetch<ResponseOf<ResendPath, "post">>(
+    `/organizations/${orgId}/documents/${documentId}/resend`,
+    { method: "POST" }
+  );
+}
+
+export function useResendDocument(orgId: string) {
+  return useMutation({
+    mutationFn: (documentId: string) => resendDocument(orgId, documentId),
   });
 }
 

@@ -10,6 +10,7 @@ import {
   Files,
   Table,
   type LucideIcon,
+  Save,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -23,6 +24,7 @@ import {
 import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
 import { useStepper } from "@/components/dashboard/stepper";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
+import { Button } from "@/components/ui/button";
 import { labelFor, type DocumentFieldDef } from "@/lib/schemas/parse-field";
 import { renderTemplate } from "@/lib/schemas/parse-layout";
 
@@ -41,6 +43,7 @@ interface ReviewStepProps {
   schemaFields: DocumentFieldDef[];
   expiresAt: string;
   externalRef: string;
+  onSaveDraft: () => void;
 }
 
 interface DetailRow {
@@ -68,6 +71,7 @@ export default function ReviewStep({
   schemaFields,
   expiresAt,
   externalRef,
+  onSaveDraft,
 }: ReviewStepProps) {
   const { setCanGoToNextStep } = useStepper();
   const [bulkSearch, setBulkSearch] = useState("");
@@ -251,12 +255,29 @@ export default function ReviewStep({
 
       <MaskedDivider className="h-full" />
 
-      <div className="w-full">
+      <div className="flex w-full flex-col gap-6">
         <dl className="flex flex-col gap-2">
           {details.map(({ icon, label, value }) => (
             <DetailItem key={label} icon={icon} label={label} value={value} />
           ))}
         </dl>
+
+        {mode === "csv" ? null : (
+          <div className="flex flex-col border-t border-border pt-6">
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              onClick={onSaveDraft}
+            >
+              <Save className="mr-2 size-4" />
+              Save as Draft
+            </Button>
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              Save now and finalize later.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

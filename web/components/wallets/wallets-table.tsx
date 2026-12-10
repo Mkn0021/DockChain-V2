@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, MoreHorizontal, ShieldCheck, Star } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import {
@@ -133,7 +134,13 @@ function WalletActionsMenu({
   );
 }
 
-export function WalletsTable({ organizationId }: { organizationId: string }) {
+export function WalletsTable({
+  organizationId,
+  organizationSlug,
+}: {
+  organizationId: string;
+  organizationSlug: string;
+}) {
   const query = useWallets(organizationId);
   const settings = useSettings(organizationId);
   const [search, setSearch] = useState("");
@@ -161,12 +168,15 @@ export function WalletsTable({ organizationId }: { organizationId: string }) {
           column: Parameters<typeof DataTableColumnHeader>[0]["column"];
         }) => <DataTableColumnHeader column={column} title="Label" />,
         cell: ({ row }: { row: { original: WalletRow } }) => (
-          <span className="inline-flex items-center gap-2 text-sm font-medium">
+          <Link
+            href={`/${organizationSlug}/wallets/${row.original.id}`}
+            className="inline-flex items-center gap-2 text-sm font-medium hover:underline"
+          >
             {row.original.label}
             {row.original.id === defaultWalletId ? (
               <Star className="size-3 fill-primary text-primary" />
             ) : null}
-          </span>
+          </Link>
         ),
       },
       {
@@ -236,7 +246,7 @@ export function WalletsTable({ organizationId }: { organizationId: string }) {
         ),
       },
     ],
-    [defaultWalletId, organizationId]
+    [defaultWalletId, organizationId, organizationSlug]
   );
 
   return (

@@ -165,7 +165,7 @@ export function TemplatesTable({
 
           return canEdit ? (
             <Link
-              href={`/${organizationSlug}/templates/${template.id}/edit`}
+              href={`/${organizationSlug}/templates/${template.id}`}
               className="flex flex-col hover:underline"
             >
               {content}

@@ -11,7 +11,7 @@ type WalletsList = ResponseOf<WalletsPath, "get">;
 export type WalletRow = WalletsList[number];
 
 type WalletPath = "/organizations/{organizationId}/wallets/{walletId}";
-type WalletDetail = ResponseOf<WalletPath, "get">;
+export type WalletDetail = ResponseOf<WalletPath, "get">;
 
 type ChallengePath = "/organizations/{organizationId}/wallets/challenge";
 type ChallengeBody = RequestBodyOf<ChallengePath, "post">;
@@ -22,6 +22,11 @@ type RegisterBody = RequestBodyOf<WalletsPath, "post">;
 type VerifyDomainPath =
   "/organizations/{organizationId}/wallets/{walletId}/verify-domain";
 type VerifyDomainResult = ResponseOf<VerifyDomainPath, "post">;
+
+type CompromisePreparePath =
+  "/organizations/{organizationId}/wallets/{walletId}/compromise/prepare";
+type CompromisePrepareBody = RequestBodyOf<CompromisePreparePath, "post">;
+type CompromisePrepareResult = ResponseOf<CompromisePreparePath, "post">;
 
 export const walletsKeys = {
   all: (orgId: string) => ["settings", "wallets", orgId] as const,
@@ -75,6 +80,7 @@ export function useWallet(orgId: string, walletId: string) {
   return useQuery({
     queryKey: walletsKeys.detail(orgId, walletId),
     queryFn: () => fetchWallet(orgId, walletId),
+    enabled: Boolean(orgId && walletId),
   });
 }
 
@@ -104,5 +110,28 @@ export function useVerifyWalletDomain(orgId: string) {
       });
       queryClient.invalidateQueries({ queryKey: walletsKeys.all(orgId) });
     },
+  });
+}
+
+export function useDeleteWallet(orgId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (walletId: string) =>
+      apiFetch(`/organizations/${orgId}/wallets/${walletId}`, {
+        method: "DELETE",
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: walletsKeys.all(orgId) });
+    },
+  });
+}
+
+export function usePrepareCompromise(orgId: string, walletId: string) {
+  return useMutation({
+    mutationFn: (body: CompromisePrepareBody) =>
+      apiFetch<CompromisePrepareResult>(
+        `/organizations/${orgId}/wallets/${walletId}/compromise/prepare`,
+        { method: "POST", body }
+      ),
   });
 }
