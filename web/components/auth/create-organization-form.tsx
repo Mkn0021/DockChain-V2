@@ -69,6 +69,7 @@ export const CreateOrganizationForm = () => {
 
   return (
     <AuthCard
+      className="max-w-4xl"
       description="Your workspace for templates, wallets and documents."
       footer="You can invite your team in the next step."
       title="New organization"

@@ -7,8 +7,11 @@ import { useForm } from "react-hook-form";
 
 import { StepperLayout, StepperProvider } from "@/components/dashboard/stepper";
 import { toast } from "@/components/providers/toast-provider";
-import { apiFetch } from "@/lib/api/client";
-import { useCreateDocument } from "@/lib/api/queries/documents";
+import {
+  useBulkCreateDocuments,
+  useCreateDocument,
+  useImportDocumentsCsv,
+} from "@/lib/api/queries/documents";
 import { buildIssueDocumentSchema } from "@/lib/schemas/issue-document";
 import {
   parseFieldSchema,
@@ -112,6 +115,10 @@ export function IssueWizard({
 
   const createDocument = useCreateDocument(organizationId);
   const mutateCreate = createDocument.mutateAsync;
+  const createBulk = useBulkCreateDocuments(organizationId);
+  const bulkCreateAsync = createBulk.mutateAsync;
+  const importCsv = useImportDocumentsCsv(organizationId);
+  const importCsvAsync = importCsv.mutateAsync;
 
   const issueSingle = useCallback(() => {
     if (!versionId) {
@@ -179,18 +186,12 @@ export function IssueWizard({
       return { fields, recipient };
     });
 
-    return apiFetch<{ created: number }>(
-      `/organizations/${organizationId}/documents/bulk`,
-      {
-        method: "POST",
-        body: {
-          templateVersionId: versionId,
-          items,
-          mode: "ready",
-        },
-      }
-    );
-  }, [organizationId, versionId, bulkRows, schemaKeys, schemaFields]);
+    return bulkCreateAsync({
+      templateVersionId: versionId,
+      items,
+      mode: "ready",
+    });
+  }, [versionId, bulkRows, schemaKeys, schemaFields, bulkCreateAsync]);
 
   const issueCsv = useCallback(() => {
     if (!versionId || !csvFile) {
@@ -199,11 +200,8 @@ export function IssueWizard({
     const formData = new FormData();
     formData.set("templateVersionId", versionId);
     formData.set("file", csvFile);
-    return apiFetch<{ created: number }>(
-      `/organizations/${organizationId}/documents/import`,
-      { method: "POST", body: formData }
-    );
-  }, [organizationId, versionId, csvFile]);
+    return importCsvAsync(formData);
+  }, [versionId, csvFile, importCsvAsync]);
 
   const handleIssue = useCallback(async () => {
     if (isIssuing.current) {
@@ -214,7 +212,7 @@ export function IssueWizard({
       if (mode === "single") {
         const doc = await issueSingle();
         if (doc?.id) {
-          toast.success("Document created.");
+          toast.success("Document created and ready to be batched.");
           router.push(`/${organizationSlug}/documents`);
           return true;
         }
@@ -224,7 +222,7 @@ export function IssueWizard({
         const result = await issueBulk();
         if (result) {
           toast.success(
-            `Created ${result.created} document${result.created === 1 ? "" : "s"}.`
+            `Created ${result.created} document${result.created === 1 ? "" : "s"} ready to be batched.`
           );
           router.push(`/${organizationSlug}/documents`);
           return true;
@@ -234,7 +232,7 @@ export function IssueWizard({
       const result = await issueCsv();
       if (result) {
         toast.success(
-          `Imported ${result.created} document${result.created === 1 ? "" : "s"}.`
+          `Imported ${result.created} document${result.created === 1 ? "" : "s"} ready to be batched.`
         );
         router.push(`/${organizationSlug}/documents`);
         return true;

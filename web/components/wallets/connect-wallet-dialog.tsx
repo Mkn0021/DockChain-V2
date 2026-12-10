@@ -5,13 +5,13 @@ import { cn } from "cn";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
-  useChainId,
   useConnect,
   useConnection,
   useConnectors,
   useSignMessage,
 } from "wagmi";
 
+import { FormAlert } from "@/components/auth/form-alert";
 import { toast } from "@/components/providers/toast-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -46,10 +46,10 @@ export function ConnectWalletDialog({
   organizationId: string;
 }) {
   const [open, setOpen] = useState(false);
-  const { address, isConnected } = useConnection();
+  const [submitError, setSubmitError] = useState("");
+  const { address, chainId, isConnected } = useConnection();
   const connectors = useConnectors();
   const { mutate: connect, isPending: isConnecting } = useConnect();
-  const chainId = useChainId();
   const { mutateAsync: signMessageAsync } = useSignMessage();
 
   const challengeMutation = useCreateWalletChallenge(organizationId);
@@ -65,10 +65,16 @@ export function ConnectWalletDialog({
 
   async function handleConnectAndRegister(values: WalletConnectValues) {
     if (!address) {
-      toast.error("Connect a wallet first.");
+      setSubmitError("Connect a wallet first.");
       return;
     }
 
+    if (chainId === undefined) {
+      setSubmitError("Could not determine the connected wallet's network.");
+      return;
+    }
+
+    setSubmitError("");
     try {
       const challenge = await challengeMutation.mutateAsync({
         address,
@@ -93,12 +99,13 @@ export function ConnectWalletDialog({
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Wallet registration failed.";
-      toast.error(message);
+      setSubmitError(message);
     }
   }
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
+    setSubmitError("");
     if (!next) {
       form.reset();
     }
@@ -128,6 +135,8 @@ export function ConnectWalletDialog({
             </span>
           </DialogDescription>
         </DialogHeader>
+
+        <FormAlert message={submitError} />
 
         {isConnected ? (
           <form

@@ -12,6 +12,10 @@ export class ApiError extends Error {
 interface ErrorBody {
   code?: string;
   message?: string;
+  error?: {
+    code?: string;
+    message?: string;
+  };
 }
 
 type ApiInit = Omit<RequestInit, "body"> & { body?: unknown };
@@ -45,9 +49,9 @@ export const apiFetch = async <T>(
 
   if (!response.ok) {
     throw new ApiError(
-      data?.message ?? response.statusText,
+      data?.error?.message ?? data?.message ?? response.statusText,
       response.status,
-      data?.code
+      data?.error?.code ?? data?.code
     );
   }
 
