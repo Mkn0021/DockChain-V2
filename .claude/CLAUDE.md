@@ -8,11 +8,11 @@ A backend server starter kit using **Elysia** and **Bun**.
 bun install          # Install dependencies
 bun run docker:up    # Start PostgreSQL & Redis (optional)
 bun run db:push      # Push schema to database
-bun run dev          # Start dev server with hot reload (port 3000)
+bun run dev          # Start dev server with hot reload (port 4000)
 bun test             # Run tests
 ```
 
-API docs available at http://localhost:3000/openapi
+API docs available at http://localhost:4000/openapi
 
 ---
 

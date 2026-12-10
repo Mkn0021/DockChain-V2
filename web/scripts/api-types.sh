@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-API_URL="${API_URL:-http://localhost:3000}"
+API_URL="${API_URL:-http://localhost:4000}"
 OUT="$(dirname "$0")/../types/api.d.ts"
 
 echo "Fetching OpenAPI spec from ${API_URL}/openapi/json"

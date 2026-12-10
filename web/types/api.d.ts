@@ -287,7 +287,7 @@ export interface paths {
         };
         /**
          * Get a document
-         * @description Returns decrypted fields and recipient, never salt or holder key.
+         * @description Returns document fields, recipient, and rendered template preview, never salt or holder key.
          */
         get: operations["getOrganizationsByOrganizationIdDocumentsByDocumentId"];
         put?: never;
@@ -5552,8 +5552,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 keyId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -5727,8 +5727,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 assetId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -6091,8 +6091,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 batchId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -6157,8 +6157,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 batchId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -6227,8 +6227,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 batchId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -6329,8 +6329,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 batchId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -6407,8 +6407,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 batchId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -6855,8 +6855,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 documentId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -6921,8 +6921,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 documentId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -6989,8 +6989,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 documentId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -7111,8 +7111,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 documentId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -7188,8 +7188,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                organizationId: string;
                 documentId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -7363,8 +7363,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 documentId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -7434,8 +7434,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 documentId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -7545,8 +7545,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 documentId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -7877,13 +7877,6 @@ export interface operations {
                         metadata: string | null;
                         name: string;
                         slug: string;
-                        members: {
-                            createdAt: Record<string, never>;
-                            id: string;
-                            organizationId: string;
-                            role: string;
-                            userId: string;
-                        }[];
                         invitations: {
                             createdAt: Record<string, never>;
                             email: string;
@@ -7893,6 +7886,13 @@ export interface operations {
                             organizationId: string;
                             role: string | null;
                             status: string;
+                        }[];
+                        members: {
+                            createdAt: Record<string, never>;
+                            id: string;
+                            organizationId: string;
+                            role: string;
+                            userId: string;
                         }[];
                     };
                 };
@@ -8121,10 +8121,10 @@ export interface operations {
                             role: string;
                             userId: string;
                             user: {
-                                id: string;
-                                name: string;
                                 email: string;
+                                id: string;
                                 image?: string | null;
+                                name: string;
                             };
                         }[];
                         total: number;
@@ -8867,7 +8867,7 @@ export interface operations {
                             options?: string[];
                             pattern?: string;
                             /** @default true */
-                            required?: boolean;
+                            required: boolean;
                             /** @enum {string} */
                             type: "text" | "number" | "date" | "email" | "enum";
                         }[];
@@ -8885,7 +8885,7 @@ export interface operations {
                             options?: string[];
                             pattern?: string;
                             /** @default true */
-                            required?: boolean;
+                            required: boolean;
                             /** @enum {string} */
                             type: "text" | "number" | "date" | "email" | "enum";
                         }[];
@@ -8903,7 +8903,7 @@ export interface operations {
                             options?: string[];
                             pattern?: string;
                             /** @default true */
-                            required?: boolean;
+                            required: boolean;
                             /** @enum {string} */
                             type: "text" | "number" | "date" | "email" | "enum";
                         }[];
@@ -8974,6 +8974,18 @@ export interface operations {
             };
             /** @description Response for status 403 */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        message: string;
+                    };
+                };
+            };
+            /** @description Response for status 409 */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9256,7 +9268,7 @@ export interface operations {
                             options?: string[];
                             pattern?: string;
                             /** @default true */
-                            required?: boolean;
+                            required: boolean;
                             /** @enum {string} */
                             type: "text" | "number" | "date" | "email" | "enum";
                         }[];
@@ -9272,7 +9284,7 @@ export interface operations {
                             options?: string[];
                             pattern?: string;
                             /** @default true */
-                            required?: boolean;
+                            required: boolean;
                             /** @enum {string} */
                             type: "text" | "number" | "date" | "email" | "enum";
                         }[];
@@ -9288,7 +9300,7 @@ export interface operations {
                             options?: string[];
                             pattern?: string;
                             /** @default true */
-                            required?: boolean;
+                            required: boolean;
                             /** @enum {string} */
                             type: "text" | "number" | "date" | "email" | "enum";
                         }[];
@@ -9358,7 +9370,7 @@ export interface operations {
                             options?: string[];
                             pattern?: string;
                             /** @default true */
-                            required?: boolean;
+                            required: boolean;
                             /** @enum {string} */
                             type: "text" | "number" | "date" | "email" | "enum";
                         }[];
@@ -9374,7 +9386,7 @@ export interface operations {
                             options?: string[];
                             pattern?: string;
                             /** @default true */
-                            required?: boolean;
+                            required: boolean;
                             /** @enum {string} */
                             type: "text" | "number" | "date" | "email" | "enum";
                         }[];
@@ -9390,7 +9402,7 @@ export interface operations {
                             options?: string[];
                             pattern?: string;
                             /** @default true */
-                            required?: boolean;
+                            required: boolean;
                             /** @enum {string} */
                             type: "text" | "number" | "date" | "email" | "enum";
                         }[];
@@ -10465,8 +10477,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 endpointId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -10511,8 +10523,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 endpointId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -10570,8 +10582,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 endpointId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -10652,8 +10664,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 endpointId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -10689,8 +10701,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 endpointId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -10751,8 +10763,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                organizationId: string;
                 endpointId: string;
+                organizationId: string;
             };
             cookie?: never;
         };
@@ -10808,8 +10820,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                organizationId: string;
                 deliveryId: string;
+                organizationId: string;
             };
             cookie?: never;
         };

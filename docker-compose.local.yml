@@ -5,13 +5,13 @@ services:
     environment:
       POSTGRES_USER: elysia
       POSTGRES_PASSWORD: elysia_local_pass
-      POSTGRES_DB: elysia_dev
+      POSTGRES_DB: elysia_db
     ports:
       - "5432:5432"
     volumes:
       - postgres_local_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U elysia -d elysia_dev"]
+      test: ["CMD-SHELL", "pg_isready -U elysia -d elysia_db"]
       interval: 5s
       timeout: 3s
       retries: 3
@@ -69,7 +69,7 @@ services:
     volumes:
       - .:/app
     environment:
-      DATABASE_URL: postgresql://elysia:elysia_local_pass@postgres:5432/elysia_dev
+      DATABASE_URL: postgresql://elysia:elysia_local_pass@postgres:5432/elysia_db
     depends_on:
       postgres:
         condition: service_healthy
