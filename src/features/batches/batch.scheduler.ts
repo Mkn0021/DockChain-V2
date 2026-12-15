@@ -1,12 +1,27 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { db } from "../../db";
+import { issuerWallets } from "../../db/schema/wallet.schema";
 import { AppError } from "../../shared/errors";
+import { SettingsService } from "../settings/settings.service";
 import { BatchService } from "./batch.service";
 
 export const findWalletsDueForSeal = async (): Promise<
   { issuerWalletId: string; organizationId: string }[]
 > => {
+  const activeWallets = await db
+    .select({
+      id: issuerWallets.id,
+      organizationId: issuerWallets.organizationId,
+    })
+    .from(issuerWallets)
+    .where(eq(issuerWallets.status, "active"));
+
+  const uniqueOrgs = [...new Set(activeWallets.map((w) => w.organizationId))];
+  for (const orgId of uniqueOrgs) {
+    await SettingsService.get(orgId);
+  }
+
   const rows = await db.execute<{
     issuer_wallet_id: string;
     organization_id: string;
