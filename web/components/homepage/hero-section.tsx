@@ -44,7 +44,10 @@ export function HeroSection() {
             Issue Document
           </Link>
           <Link
-            className={buttonVariants({ variant: "outline" })}
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "bg-transparent"
+            )}
             href="/verify"
           >
             Verify Document
@@ -87,7 +90,7 @@ export const HeroMobileVisual = () => (
         "shadow-[inset_0_2px_6px_rgba(0,0,0,0.7),inset_0_-1px_0_rgba(255,255,255,0.04)]"
       )}
     >
-      <div className="absolute top-3 left-1/2 h-[26px] w-[88px] -translate-x-1/2 rounded-full bg-black shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.6)]" />
+      <div className="absolute top-3 left-1/2 h-6.5 w-22 -translate-x-1/2 rounded-full bg-black shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.6)]" />
     </div>
   </div>
 );

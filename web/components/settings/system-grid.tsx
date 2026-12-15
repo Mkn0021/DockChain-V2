@@ -6,6 +6,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { CopyField } from "@/components/settings/copy-field";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useSystemHealth, type SystemHealth } from "@/lib/api/queries/system";
 
 function SystemHealthSkeleton() {
@@ -13,14 +14,14 @@ function SystemHealthSkeleton() {
     <div className="my-6 space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
         {["rpc", "indexer", "relayer"].map((item) => (
-          <div
+          <Skeleton
             key={item}
-            className="h-32 animate-pulse rounded-xl border border-border bg-muted"
+            className="h-28 rounded-2xl border border-border"
           />
         ))}
       </div>
 
-      <div className="h-36 animate-pulse rounded-xl border border-border bg-muted" />
+      <Skeleton className="h-48 rounded-xl border border-border" />
     </div>
   );
 }
@@ -93,6 +94,9 @@ type ChainHealth = NonNullable<SystemHealth["chain"]>;
 
 function ConnectedSystemHealth({ chain }: { chain: ChainHealth }) {
   const indexerStatus = chain.indexer?.status ?? "Offline";
+  const recoveryCommand =
+    chain.indexer?.recoveryCommand ??
+    chain.indexer?.haltedReason?.match(/`([^`]+)`/)?.[1];
 
   return (
     <div className="my-6 space-y-6">
@@ -100,11 +104,13 @@ function ConnectedSystemHealth({ chain }: { chain: ChainHealth }) {
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
           <AlertTitle>Indexer Halted</AlertTitle>
-          <AlertDescription>{chain.indexer.haltedReason}</AlertDescription>
+          <AlertDescription className="space-y-2">
+            <p>{chain.indexer.haltedReason}</p>
+            {recoveryCommand && <CopyField value={recoveryCommand} />}
+          </AlertDescription>
         </Alert>
       )}
 
-      {/* Primary health indicators */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <StatCard
           title="RPC Status"
@@ -121,9 +127,8 @@ function ConnectedSystemHealth({ chain }: { chain: ChainHealth }) {
         />
       </div>
 
-      {/* Registry contract */}
-      <Card className="bg-card shadow-bevel ring-1 ring-border">
-        <CardContent className="space-y-4 p-5">
+      <Card className="border border-border/40 bg-card shadow-sm ring-0">
+        <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Activity className="size-4 text-muted-foreground" />

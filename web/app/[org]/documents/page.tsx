@@ -23,7 +23,10 @@ export default function DocumentsPage() {
         canCreate || canSeal ? (
           <div className="flex flex-wrap items-center gap-2">
             {canSeal ? (
-              <SealBatchDialog organizationId={organization.id} />
+              <SealBatchDialog
+                organizationId={organization.id}
+                variant="outline"
+              />
             ) : null}
             {canCreate ? (
               <Link

@@ -47,6 +47,7 @@
     "db:check": "drizzle-kit check",
     "db:up": "drizzle-kit up",
     "db:drop": "drizzle-kit drop",
+    "chain:reindex": "bun run scripts/chain-reindex.ts",
     "db:seed": "bun scripts/seed.ts",
     "docker:up": "docker compose -f docker-compose.local.yml up -d",
     "docker:down": "docker compose -f docker-compose.local.yml down",

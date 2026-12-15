@@ -23,6 +23,38 @@
   );
 }
 
+@utility dashboard-canvas {
+  background-color: color-mix(in srgb, var(--background) 88%, #dce7ff);
+
+  background-image:
+    radial-gradient(
+      ellipse 75rem 38rem at 85% -10%,
+      rgb(91 129 255 / 12%),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45rem 35rem at 0% 45%,
+      rgb(139 92 246 / 5%),
+      transparent 70%
+    );
+}
+
+.dark .dashboard-canvas {
+  background-color: var(--background);
+
+  background-image:
+    radial-gradient(
+      ellipse 75rem 38rem at 85% -10%,
+      rgb(91 129 255 / 9%),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45rem 35rem at 0% 45%,
+      rgb(139 92 246 / 4%),
+      transparent 70%
+    );
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

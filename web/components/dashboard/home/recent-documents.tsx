@@ -4,6 +4,7 @@ import { ArrowRight, FileText } from "lucide-react";
 import Link from "next/link";
 
 import { Separator } from "@/components/ui/separator";
+import { SkeletonBadge, SkeletonText } from "@/components/ui/skeleton";
 import { StatusBadge, type BadgeTone } from "@/components/ui/status-badge";
 import { useDocuments } from "@/lib/api/queries/documents";
 import { formatDate } from "@/lib/utils";
@@ -43,8 +44,30 @@ export function RecentDocuments({
 
       <div className="flex-1">
         {query.isPending && (
-          <div className="animate-pulse px-6 py-8 text-sm text-muted-foreground">
-            Loading documents…
+          <div
+            className="m-4 mt-0 rounded-lg border border-border/70 bg-background shadow-sm"
+            role="status"
+            aria-busy="true"
+            aria-label="Loading documents"
+          >
+            <div className="grid grid-cols-[1fr_120px_100px] items-center gap-4 border-b border-border bg-muted/30 px-6 py-3">
+              <SkeletonText className="h-3 w-16" />
+              <SkeletonText className="h-3 w-12" />
+              <SkeletonText className="h-3 w-14 justify-self-end" />
+            </div>
+
+            <div className="flex flex-col">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i}>
+                  <div className="grid grid-cols-[1fr_120px_100px] items-center gap-4 px-6 py-3.5">
+                    <SkeletonText className="h-4 w-24 max-w-full" />
+                    <SkeletonBadge className="h-7 w-20" />
+                    <SkeletonText className="h-4 w-20 justify-self-end" />
+                  </div>
+                  {i !== 4 && <Separator className="bg-border/60" />}
+                </div>
+              ))}
+            </div>
           </div>
         )}
         {!query.isPending && rows.length === 0 && (

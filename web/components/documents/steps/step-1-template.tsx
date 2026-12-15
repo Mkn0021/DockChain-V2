@@ -62,7 +62,11 @@ function TemplateCard({
   const layout = published?.layout ?? null;
 
   return (
-    <TemplateCardWrapper layout={layout} selected={selected}>
+    <TemplateCardWrapper
+      layout={layout}
+      selected={selected}
+      loading={detail.isPending}
+    >
       <div className="flex flex-col items-center">
         <h3 className="mb-2 text-lg md:text-xl">{name}</h3>
         <p className="text-sm text-balance text-muted-foreground">
@@ -81,6 +85,31 @@ function TemplateCard({
         Use This
       </Button>
     </TemplateCardWrapper>
+  );
+}
+
+function TemplateCardSkeleton() {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "group relative h-auto w-full rounded-lg p-2",
+        "bg-white/55 backdrop-blur-md dark:bg-white/10",
+        "border border-black/9 dark:border-white/15",
+        "shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(0,0,0,0.04)]"
+      )}
+    >
+      <div
+        className={cn(
+          "relative h-full w-full overflow-hidden rounded-lg",
+          "bg-background dark:bg-white",
+          "border border-black/10 dark:border-white/20",
+          "shadow-[0_1px_1px_rgba(0,0,0,0.06),0_3px_8px_-1px_rgba(0,0,0,0.14)]"
+        )}
+      >
+        <div className="aspect-4/3 w-full animate-pulse bg-muted" />
+      </div>
+    </div>
   );
 }
 
@@ -134,8 +163,18 @@ export default function SelectionStep({
 
   if (templates.isPending) {
     return (
-      <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-        Loading templates…
+      <div
+        aria-busy="true"
+        aria-label="Loading templates"
+        className="h-auto w-full overflow-hidden"
+      >
+        <div className="-mr-6 flex">
+          {["a", "b", "c"].map((k) => (
+            <div key={k} className="w-full shrink-0 pr-6 sm:w-1/2 lg:w-1/3">
+              <TemplateCardSkeleton />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

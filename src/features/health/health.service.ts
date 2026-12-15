@@ -47,6 +47,7 @@ export const checkChain = async (input: {
         haltedReason: state.haltedReason,
         lag: Number(head - BigInt(state.lastBlock)),
         lastBlock: state.lastBlock,
+        recoveryCommand: state.recoveryCommand,
         status: state.status,
       };
     }

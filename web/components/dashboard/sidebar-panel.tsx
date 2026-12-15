@@ -5,14 +5,13 @@ import { FaChevronRight } from "react-icons/fa";
 
 import { MenuItem } from "../ui/menu-item";
 
-import type { NavItem, NavKey } from "./menu-config";
+import type { NavItem } from "./menu-config";
 
 interface SidebarPanelProps {
   items: NavItem[];
   pathname: string;
   slug: string;
   onNavigate: (path: string) => void;
-  onDrill: (key: NavKey) => void;
 }
 
 const listVariants = {
@@ -66,13 +65,12 @@ export function SidebarPanel({
   pathname,
   slug,
   onNavigate,
-  onDrill,
 }: SidebarPanelProps) {
   return (
     <motion.ul
       className="flex flex-col"
       variants={listVariants}
-      initial="enter"
+      initial={false}
       animate="center"
     >
       {items.map((item) => {
@@ -84,10 +82,7 @@ export function SidebarPanel({
                 icon={item.icon}
                 label={item.label}
                 isActive={isActivePath(pathname, slug, item.path, items)}
-                onClick={() => {
-                  onNavigate(item.path);
-                  onDrill(drillTo);
-                }}
+                onClick={() => onNavigate(item.path)}
                 trailing={<FaChevronRight className="size-3 shrink-0" />}
               />
             </motion.li>

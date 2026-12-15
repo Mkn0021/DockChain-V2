@@ -47,7 +47,7 @@ export function MaskedDivider({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "mx-auto my-auto hidden h-[calc(100%-3rem)] w-px border-l-2 border-dashed border-border/60 mask-[linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)] md:block",
+        "mx-auto my-auto hidden h-[calc(100%-3rem)] w-px border-l-2 border-dashed border-border/90 mask-[linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)] md:block",
         className
       )}
     />

@@ -26,7 +26,7 @@ const buttonVariants = cva(
           "active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.35),inset_0_-2px_0_rgba(0,0,0,0.12)]",
         ].join(" "),
         outline: [
-          "border-foreground/25! bg-transparent text-foreground",
+          "border-foreground/25! bg-transparent text-foreground bg-background",
           "shadow-[inset_0_2px_0_rgba(255,255,255,0.28),inset_0_-2px_0_rgba(0,0,0,0.18)]",
           "hover:shadow-[inset_0_2px_0_rgba(255,255,255,0.14),inset_0_-2px_0_rgba(0,0,0,0.28)]",
           "active:bg-foreground/5",

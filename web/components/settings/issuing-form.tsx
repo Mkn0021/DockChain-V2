@@ -22,6 +22,12 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { MenuItem } from "@/components/ui/menu-item";
+import {
+  SkeletonButton,
+  SkeletonInput,
+  SkeletonSwitch,
+  SkeletonText,
+} from "@/components/ui/skeleton";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -59,15 +65,51 @@ function toDefaults(settings: OrgSettingsRow): IssuingFormValues {
   };
 }
 
+function IssuingFormSkeleton() {
+  return (
+    <div
+      aria-hidden
+      aria-busy="true"
+      className="flex w-full flex-col gap-7 md:grid md:grid-cols-2 md:gap-8"
+    >
+      {["autoSeal", "requireVerifiedDomain"].map((k) => (
+        <div
+          key={k}
+          className="flex flex-row items-start justify-between gap-4 rounded-lg border border-border bg-background p-4 shadow-sm"
+        >
+          <div className="flex flex-col gap-1.5">
+            <SkeletonText className="h-4 w-28" />
+            <SkeletonText className="h-5 w-full max-w-56" />
+          </div>
+          <SkeletonSwitch className="mt-1" />
+        </div>
+      ))}
+
+      {["batchWindow", "expiryDays", "defaultWallet", "dataAvailability"].map(
+        (k) => (
+          <div key={k} className="flex flex-col gap-3">
+            <SkeletonText className="h-5 w-32" />
+            <SkeletonInput />
+            <SkeletonText className="h-4 w-48 max-w-full" />
+          </div>
+        )
+      )}
+
+      <div className="flex items-center gap-2 md:col-span-2">
+        <SkeletonButton className="w-28" />
+        <SkeletonButton className="w-20" />
+      </div>
+    </div>
+  );
+}
+
 export function IssuingForm({ organizationId, canEdit }: IssuingFormProps) {
   const query = useSettings(organizationId);
   const wallets = useWallets(organizationId);
   const mutation = useUpdateSettings(organizationId);
 
   if (query.isPending) {
-    return (
-      <div className="h-64 animate-pulse rounded-lg border border-border bg-muted" />
-    );
+    return <IssuingFormSkeleton />;
   }
 
   if (query.isError || !query.data) {
@@ -153,7 +195,7 @@ function IssuingFormInner({
           control={form.control}
           name="autoSeal"
           render={({ field }) => (
-            <div className="flex flex-row items-start justify-between gap-4 rounded-lg border border-border p-4 shadow-sm">
+            <div className="flex flex-row items-start justify-between gap-4 rounded-lg border border-border bg-background p-4 shadow-sm">
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="auto-seal"
@@ -180,7 +222,7 @@ function IssuingFormInner({
           control={form.control}
           name="requireVerifiedDomain"
           render={({ field }) => (
-            <div className="flex flex-row items-start justify-between gap-4 rounded-lg border border-border p-4 shadow-sm">
+            <div className="flex flex-row items-start justify-between gap-4 rounded-lg border border-border bg-background p-4 shadow-sm">
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="require-domain"

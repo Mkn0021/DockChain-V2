@@ -115,15 +115,18 @@ function getColumns(setSelectedLog: (log: AuditLogRow) => void) {
       id: "ip",
       accessorFn: (row: AuditLogRow) => row.ip,
       header: "IP",
-      cell: ({ row }: { row: { original: AuditLogRow } }) => (
-        <button
-          type="button"
-          onClick={() => setSelectedLog(row.original)}
-          className="text-left text-sm text-foreground/60 hover:underline"
-        >
-          {row.original.ip ?? "—"}
-        </button>
-      ),
+      cell: ({ row }: { row: { original: AuditLogRow } }) =>
+        row.original.ip ? (
+          <button
+            type="button"
+            onClick={() => setSelectedLog(row.original)}
+            className="text-left text-sm text-foreground/60 hover:underline"
+          >
+            {row.original.ip}
+          </button>
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        ),
     },
   ];
 }
@@ -137,7 +140,7 @@ function AuditLogDetailsDialog({
 }) {
   return (
     <Dialog open={!!selectedLog} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="w-full max-w-2xl">
         <DialogHeader>
           <DialogTitle>Audit Log Details</DialogTitle>
           <DialogDescription>
@@ -145,22 +148,26 @@ function AuditLogDetailsDialog({
             {selectedLog?.action}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
+            <div className="min-w-0">
               <span className="text-muted-foreground">Actor ID</span>
-              <p className="font-mono">{selectedLog?.actorId || "—"}</p>
+              <p className="truncate font-mono">
+                {selectedLog?.actorId || "—"}
+              </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="text-muted-foreground">Request ID</span>
-              <p className="font-mono">{selectedLog?.requestId || "—"}</p>
+              <p className="truncate font-mono">
+                {selectedLog?.requestId || "—"}
+              </p>
             </div>
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="mb-2 block text-sm text-muted-foreground">
               Metadata
             </span>
-            <pre className="max-h-64 overflow-auto rounded-lg border bg-muted p-4 font-mono text-xs">
+            <pre className="max-h-64 w-full overflow-auto rounded-lg border bg-muted p-4 font-mono text-xs wrap-break-word whitespace-pre-wrap">
               {JSON.stringify(selectedLog?.metadata, null, 2) || "{}"}
             </pre>
           </div>
@@ -169,7 +176,6 @@ function AuditLogDetailsDialog({
     </Dialog>
   );
 }
-
 export function AuditLogTable({ organizationId }: { organizationId: string }) {
   const [targetType, setTargetType] = useState("");
   const [action, setAction] = useState("");

@@ -120,23 +120,37 @@ export default function DetailsStep({
             type="button"
             onClick={() => onChangeMode(id)}
             className={cn(
-              "flex flex-col items-start gap-2 rounded-2xl border p-5 text-left transition-all",
+              "flex flex-col items-start gap-2 rounded-2xl border border-border/40 p-5 text-left transition-all",
               mode === id
-                ? "border-primary bg-primary/5"
-                : "border-border hover:bg-muted"
+                ? "bg-primary shadow-bevel"
+                : "bg-background shadow-sm"
             )}
           >
             <div
               className={cn(
                 "flex size-10 items-center justify-center rounded-full",
-                mode === id ? "bg-primary/10 text-primary" : "bg-muted"
+                mode === id ? "bg-background/20 text-background/80" : "bg-muted"
               )}
             >
               <Icon className="size-5" />
             </div>
             <div>
-              <p className="text-sm font-medium">{title}</p>
-              <p className="text-xs text-muted-foreground">{description}</p>
+              <p
+                className={cn(
+                  "text-sm font-medium",
+                  mode === id && "text-background"
+                )}
+              >
+                {title}
+              </p>
+              <p
+                className={cn(
+                  "text-xs text-muted-foreground",
+                  mode === id && "text-background/60"
+                )}
+              >
+                {description}
+              </p>
             </div>
           </button>
         ))}

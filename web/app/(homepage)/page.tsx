@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import Link from "next/link";
 
 import { FeatureSection } from "@/components/homepage/feature-section";
@@ -14,7 +15,10 @@ export default function HomePage() {
       <Navbar className="dark bg-black">
         <a
           href="#how-it-works"
-          className={buttonVariants({ variant: "outline" })}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "bg-transparent"
+          )}
         >
           How It Works?
         </a>

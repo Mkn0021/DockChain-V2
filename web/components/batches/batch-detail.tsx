@@ -11,6 +11,7 @@ import { toast } from "@/components/providers/toast-provider";
 import { PageError } from "@/components/settings/page-states";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   useBatch,
   useRetryBatch,
@@ -113,6 +114,19 @@ function BatchActionBar({
   );
 }
 
+function BatchStepperSkeleton() {
+  return (
+    <div
+      className="flex h-stepper-header w-full shrink-0 items-center justify-between"
+      aria-hidden
+    >
+      {STEPS.map((step) => (
+        <Skeleton key={step.title} className="h-8 w-24 rounded-full" />
+      ))}
+    </div>
+  );
+}
+
 export function BatchDetailView({
   organizationId,
   organizationSlug,
@@ -141,17 +155,57 @@ export function BatchDetailView({
     );
   }
 
-  if (query.isPending || !query.data) {
-    return (
-      <div
-        className="h-96 animate-pulse rounded-lg border border-border bg-muted"
-        role="status"
-        aria-label="Loading batch"
-      />
-    );
-  }
+  const isPending = query.isPending || !query.data;
 
-  const batch = query.data;
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button type="button" variant="secondary" onClick={() => router.back()}>
+          <FaChevronLeft className="size-4" />
+          Back
+        </Button>
+      </div>
+
+      {isPending ? (
+        <>
+          <BatchStepperSkeleton />
+          <Skeleton className="h-64 w-full rounded-xl" />
+        </>
+      ) : (
+        <BatchDetailContent
+          batch={query.data}
+          organizationId={organizationId}
+          organizationSlug={organizationSlug}
+          batchId={batchId}
+          canSign={canSign}
+          wallets={wallets}
+          retry={retry}
+          onRefetch={() => query.refetch()}
+        />
+      )}
+    </div>
+  );
+}
+
+function BatchDetailContent({
+  batch,
+  organizationId,
+  organizationSlug,
+  batchId,
+  canSign,
+  wallets,
+  retry,
+  onRefetch,
+}: {
+  batch: BatchDetail;
+  organizationId: string;
+  organizationSlug: string;
+  batchId: string;
+  canSign: boolean;
+  wallets: ReturnType<typeof useWallets>;
+  retry: ReturnType<typeof useRetryBatch>;
+  onRefetch: () => void;
+}) {
   const wallet = (wallets.data ?? []).find(
     (w) => w.id === batch.issuerWalletId
   );
@@ -159,6 +213,7 @@ export function BatchDetailView({
   const currentStep = stepIndexFor(batch.status);
   const isFailed = batch.status === "failed";
   const showDocuments = batch.status !== "open";
+
   function handleRetry() {
     retry.mutate(batchId, {
       onSuccess: () => toast.success("Batch requeued for submission."),
@@ -168,12 +223,8 @@ export function BatchDetailView({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="secondary" onClick={() => router.back()}>
-          <FaChevronLeft className="size-4" />
-          Back
-        </Button>
+    <>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <BatchActionBar
           batch={batch}
           txUrl={txUrl}
@@ -184,7 +235,7 @@ export function BatchDetailView({
               ? { address: wallet.address, label: wallet.label }
               : undefined
           }
-          onSigned={() => query.refetch()}
+          onSigned={onRefetch}
           onRetry={handleRetry}
           isRetrying={retry.isPending}
         />
@@ -224,6 +275,6 @@ export function BatchDetailView({
           batchId={batchId}
         />
       ) : null}
-    </div>
+    </>
   );
 }

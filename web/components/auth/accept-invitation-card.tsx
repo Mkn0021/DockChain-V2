@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth/client";
 
 interface InvitationData {
@@ -24,6 +25,25 @@ function CenteredMessage({ message }: { message: string }) {
   return (
     <Card className="w-full max-w-md p-8 text-center text-sm text-muted-foreground">
       {message}
+    </Card>
+  );
+}
+
+function InvitationCardSkeleton() {
+  return (
+    <Card
+      className="w-full max-w-md p-8"
+      role="status"
+      aria-label="Loading invitation"
+    >
+      <div className="space-y-2 text-center">
+        <Skeleton className="mx-auto h-8 w-56" />
+        <Skeleton className="mx-auto h-4 w-64" />
+      </div>
+      <div className="mt-6 flex gap-2">
+        <Skeleton className="h-14 flex-1 rounded-full" />
+        <Skeleton className="h-14 flex-1 rounded-full" />
+      </div>
     </Card>
   );
 }
@@ -98,7 +118,7 @@ export function AcceptInvitationCard({
   });
 
   if (invitationQuery.isPending) {
-    return <CenteredMessage message="Loading invitation…" />;
+    return <InvitationCardSkeleton />;
   }
 
   if (invitationQuery.isError || !invitationQuery.data) {

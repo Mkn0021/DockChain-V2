@@ -34,6 +34,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { SkeletonButton, SkeletonDetailItem } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import {
   useDeleteDocument,
@@ -144,6 +145,24 @@ function getDownloadLabel(downloading: boolean, isIssued: boolean) {
   return "Download preview";
 }
 
+function DocumentDetailSkeleton() {
+  return (
+    <div
+      className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-center"
+      role="status"
+      aria-label="Loading document"
+    >
+      <div className="aspect-4/3 w-full animate-pulse rounded-xl bg-muted" />
+      <div className="hidden h-full w-px bg-border/40 md:block" />
+      <dl className="flex flex-col gap-2">
+        {["docId", "templateId", "expires", "created", "recipient"].map((k) => (
+          <SkeletonDetailItem key={k} />
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export function DocumentDetailView({
   organizationId,
   organizationSlug,
@@ -173,27 +192,84 @@ export function DocumentDetailView({
     );
   }
 
-  if (query.isPending || !doc) {
-    return (
-      <div className="h-96 animate-pulse rounded-lg border border-border bg-muted" />
-    );
-  }
+  const isPending = query.isPending || !doc;
 
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button type="button" variant="secondary" onClick={() => router.back()}>
+          <FaChevronLeft className="size-4" />
+          Back
+        </Button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isPending ? (
+            <>
+              <SkeletonButton className="w-28" />
+              <SkeletonButton className="w-36" />
+            </>
+          ) : (
+            <DocumentActions
+              doc={doc}
+              organizationId={organizationId}
+              organizationSlug={organizationSlug}
+              documentId={documentId}
+              bundle={bundle}
+              downloading={downloading}
+              setDownloading={setDownloading}
+              del={del}
+              patch={patch}
+              resend={resend}
+            />
+          )}
+        </div>
+      </div>
+
+      {isPending ? (
+        <DocumentDetailSkeleton />
+      ) : (
+        <DocumentDetailContent doc={doc} organizationSlug={organizationSlug} />
+      )}
+    </div>
+  );
+}
+
+function DocumentActions({
+  doc,
+  organizationId,
+  organizationSlug,
+  documentId,
+  bundle,
+  downloading,
+  setDownloading,
+  del,
+  patch,
+  resend,
+}: {
+  doc: NonNullable<ReturnType<typeof useDocument>["data"]>;
+  organizationId: string;
+  organizationSlug: string;
+  documentId: string;
+  bundle: ReturnType<typeof useProofBundle>;
+  downloading: boolean;
+  setDownloading: (v: boolean) => void;
+  del: ReturnType<typeof useDeleteDocument>;
+  patch: ReturnType<typeof usePatchDocument>;
+  resend: ReturnType<typeof useResendDocument>;
+}) {
+  const router = useRouter();
   const isDraft = doc.status === "draft";
   const isIssued = doc.status === "issued";
   const canRevoke = isIssued || doc.status === "batched";
-  const currentDocumentId = doc.id;
-  const fields = Object.entries(doc.fields ?? {});
 
   async function handleDownload() {
     if (isDraft) {
       toast.error("Move this document to Ready to download a preview.");
       return;
     }
-
     setDownloading(true);
     try {
-      await downloadDocumentPdf(organizationId, currentDocumentId, isIssued);
+      await downloadDocumentPdf(organizationId, doc.id, isIssued);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not prepare PDF."
@@ -204,7 +280,7 @@ export function DocumentDetailView({
   }
 
   function handleDownloadBundle() {
-    if (!bundle.data || !doc) {
+    if (!bundle.data) {
       return;
     }
     const blob = new Blob([JSON.stringify(bundle.data, null, 2)], {
@@ -248,6 +324,95 @@ export function DocumentDetailView({
     });
   }
 
+  return (
+    <>
+      {isDraft && (
+        <>
+          <EditDocumentDialog organizationId={organizationId} document={doc} />
+          <Button
+            variant="outline"
+            onClick={handleFinalize}
+            disabled={patch.isPending}
+          >
+            <CheckCircle className="mr-2 size-4" />
+            Finalize
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger
+              className={cn(buttonVariants({ variant: "destructive" }))}
+            >
+              <Trash2 className="mr-2 size-4" />
+              Delete
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete draft?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will permanently remove the document.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDelete}
+                  className="text-destructive-foreground bg-destructive hover:bg-destructive/90"
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
+      )}
+
+      {canRevoke && (
+        <DocumentRevokeDialog
+          organizationId={organizationId}
+          documentId={documentId}
+        />
+      )}
+
+      {isIssued && (
+        <>
+          <Button
+            variant="outline"
+            onClick={handleResend}
+            disabled={resend.isPending}
+          >
+            <Mail className="mr-2 size-4" />
+            {resend.isPending ? "Resending…" : "Resend"}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleDownloadBundle}
+            disabled={bundle.isPending || !bundle.data}
+            title="Download contains personal data and holder key"
+          >
+            <ShieldAlert className="mr-2 size-4" />
+            Proof Bundle
+          </Button>
+        </>
+      )}
+
+      {!isDraft && (
+        <Button type="button" onClick={handleDownload} disabled={downloading}>
+          <Download className="mr-2 size-4" />
+          {getDownloadLabel(downloading, isIssued)}
+        </Button>
+      )}
+    </>
+  );
+}
+
+function DocumentDetailContent({
+  doc,
+  organizationSlug,
+}: {
+  doc: NonNullable<ReturnType<typeof useDocument>["data"]>;
+  organizationSlug: string;
+}) {
+  const fields = Object.entries(doc.fields ?? {});
+
   const metaDetails = [
     { icon: Hash, label: "Document ID", value: doc.id },
     { icon: FileText, label: "Template ID", value: doc.templateId },
@@ -285,129 +450,36 @@ export function DocumentDetailView({
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="secondary" onClick={() => router.back()}>
-          <FaChevronLeft className="size-4" />
-          Back
-        </Button>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {isDraft && (
-            <>
-              <EditDocumentDialog
-                organizationId={organizationId}
-                document={doc}
+    <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-center">
+      <TemplateCardWrapper
+        layout={doc.templatePreview}
+        selected={false}
+        className="w-full"
+      >
+        {fields.length > 0 && (
+          <div className="flex max-h-full w-full flex-col gap-2 overflow-y-auto p-4 text-left">
+            {fields.map(([key, value]) => (
+              <DetailItem
+                key={key}
+                icon={FileText}
+                label={key.replaceAll("_", " ")}
+                value={
+                  value === null || value === undefined ? "—" : String(value)
+                }
               />
-              <Button
-                variant="outline"
-                onClick={handleFinalize}
-                disabled={patch.isPending}
-              >
-                <CheckCircle className="mr-2 size-4" />
-                Finalize
-              </Button>
-              <AlertDialog>
-                <AlertDialogTrigger
-                  className={cn(buttonVariants({ variant: "destructive" }))}
-                >
-                  <Trash2 className="mr-2 size-4" />
-                  Delete
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Delete draft?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This will permanently remove the document.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={handleDelete}
-                      className="text-destructive-foreground bg-destructive hover:bg-destructive/90"
-                    >
-                      Delete
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </>
-          )}
-
-          {canRevoke && (
-            <DocumentRevokeDialog
-              organizationId={organizationId}
-              documentId={documentId}
-            />
-          )}
-
-          {isIssued && (
-            <>
-              <Button
-                variant="outline"
-                onClick={handleResend}
-                disabled={resend.isPending}
-              >
-                <Mail className="mr-2 size-4" />
-                {resend.isPending ? "Resending…" : "Resend"}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleDownloadBundle}
-                disabled={bundle.isPending || !bundle.data}
-                title="Download contains personal data and holder key"
-              >
-                <ShieldAlert className="mr-2 size-4" />
-                Proof Bundle
-              </Button>
-            </>
-          )}
-
-          {!isDraft && (
-            <Button
-              type="button"
-              onClick={handleDownload}
-              disabled={downloading}
-            >
-              <Download className="mr-2 size-4" />
-              {getDownloadLabel(downloading, isIssued)}
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-center">
-        <TemplateCardWrapper
-          layout={doc.templatePreview}
-          selected={false}
-          className="w-full"
-        >
-          {fields.length > 0 && (
-            <div className="flex max-h-full w-full flex-col gap-2 overflow-y-auto p-4 text-left">
-              {fields.map(([key, value]) => (
-                <DetailItem
-                  key={key}
-                  icon={FileText}
-                  label={key.replaceAll("_", " ")}
-                  value={
-                    value === null || value === undefined ? "—" : String(value)
-                  }
-                />
-              ))}
-            </div>
-          )}
-        </TemplateCardWrapper>
-
-        <MaskedDivider />
-
-        <div className="flex flex-col gap-6 py-6">
-          <dl className="flex flex-col gap-2">
-            {metaDetails.map((detail) => (
-              <DetailItem key={detail.label} {...detail} />
             ))}
-          </dl>
-        </div>
+          </div>
+        )}
+      </TemplateCardWrapper>
+
+      <MaskedDivider />
+
+      <div className="flex flex-col gap-6 py-6">
+        <dl className="flex flex-col gap-2">
+          {metaDetails.map((detail) => (
+            <DetailItem key={detail.label} {...detail} />
+          ))}
+        </dl>
       </div>
     </div>
   );

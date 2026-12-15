@@ -3,6 +3,7 @@
 import { Box, FileText, PenLine, RefreshCw } from "lucide-react";
 
 import { StatCard } from "@/components/dashboard/stat-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useBatches } from "@/lib/api/queries/batches";
 import { useDocuments } from "@/lib/api/queries/documents";
 
@@ -36,9 +37,9 @@ export function StatsRow({ organizationId, organizationSlug }: StatsRowProps) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div
+          <Skeleton
             key={i}
-            className="h-28 animate-pulse rounded-2xl border border-border/70 bg-muted/50"
+            className="h-28 rounded-2xl border border-border/70"
           />
         ))}
       </div>

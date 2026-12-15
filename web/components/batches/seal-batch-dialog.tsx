@@ -36,8 +36,10 @@ import { useWallets } from "@/lib/api/queries/wallets";
 
 export function SealBatchDialog({
   organizationId,
+  variant = "default",
 }: {
   organizationId: string;
+  variant?: "default" | "outline";
 }) {
   const [open, setOpen] = useState(false);
   const [walletId, setWalletId] = useState("");
@@ -133,7 +135,7 @@ export function SealBatchDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
-        className={cn(buttonVariants({ variant: "outline" }))}
+        className={cn(buttonVariants({ variant: variant }))}
         disabled={wallets.isPending || activeWallets.length === 0}
       >
         <PlusIcon className="size-5" />

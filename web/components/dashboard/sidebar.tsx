@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { FaArrowLeft } from "react-icons/fa";
 
 import { cn } from "@/lib/utils";
@@ -44,11 +44,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { organization } = useOrg();
-  const [panel, setPanel] = useState<NavKey>("app");
-
-  useEffect(() => {
-    setPanel(getPanelFromPath(pathname, organization.slug));
-  }, [pathname, organization.slug]);
+  const panel = getPanelFromPath(pathname, organization.slug);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -88,7 +84,6 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 pathname={pathname}
                 slug={organization.slug}
                 onNavigate={navigate}
-                onDrill={setPanel}
               />
             ))}
           </div>
@@ -112,7 +107,6 @@ interface SidebarPanelContentProps {
   pathname: string;
   slug: string;
   onNavigate: (path: string) => void;
-  onDrill: (key: NavKey) => void;
 }
 
 function SidebarPanelContent({
@@ -121,7 +115,6 @@ function SidebarPanelContent({
   pathname,
   slug,
   onNavigate,
-  onDrill,
 }: SidebarPanelContentProps) {
   const config = PANELS[panelKey];
   const isActive = activePanel === panelKey;
@@ -130,6 +123,7 @@ function SidebarPanelContent({
 
   return (
     <motion.div
+      initial={false}
       inert={!isActive}
       aria-hidden={!isActive}
       animate={{ x }}
@@ -142,7 +136,6 @@ function SidebarPanelContent({
           pathname={pathname}
           slug={slug}
           onNavigate={onNavigate}
-          onDrill={onDrill}
         />
       </nav>
 

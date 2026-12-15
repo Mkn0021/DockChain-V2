@@ -16,16 +16,15 @@ interface DataTableToolbarProps {
 }
 
 export function DataTableToolbar({
-  sticky = true,
+  sticky = false,
   className,
   children,
 }: DataTableToolbarProps) {
   return (
     <div
       className={cn(
-        "flex items-end gap-3 pr-6",
-        sticky &&
-          "sticky top-0 z-10 bg-linear-to-b from-background from-70% to-transparent pt-1 pb-6",
+        "flex items-end gap-3 pt-6 pr-6",
+        sticky && "sticky top-0 z-20 pt-1 pb-6",
         className
       )}
     >
@@ -40,23 +39,24 @@ interface DataTableSearchProps {
 }
 
 export function DataTableSearch({
-  placeholder = "Search…",
+  placeholder = "Search...",
   className,
 }: DataTableSearchProps) {
   const { search, onSearchChange } = useDataTableContext();
 
-  if (onSearchChange === undefined) {
+  if (!onSearchChange) {
     return null;
   }
 
   return (
-    <div className={className ?? "relative w-full max-w-sm"}>
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground transition-colors duration-300 peer-focus-visible:text-foreground" />
+    <div className={cn("relative w-full max-w-sm", className)}>
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+
       <Input
         placeholder={placeholder}
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="peer rounded-md pl-9 transition-[border-color,box-shadow,background-color,transform] duration-300 ease-out hover:border-input hover:shadow-md focus-visible:shadow-md"
+        className="h-10 rounded-lg border border-border pl-9 shadow-bevel ring-0 transition-colors focus-visible:border-primary/70"
       />
     </div>
   );
@@ -74,7 +74,12 @@ export function DataTableCount({
   className,
 }: DataTableCountProps) {
   return (
-    <span className={cn("ml-auto text-sm text-foreground/80", className)}>
+    <span
+      className={cn(
+        "ml-auto shrink-0 text-sm text-muted-foreground tabular-nums",
+        className
+      )}
+    >
       {total} {unit}
     </span>
   );

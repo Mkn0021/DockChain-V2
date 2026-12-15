@@ -13,7 +13,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-dvh bg-background">
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
-      <div className="flex min-w-0 flex-1 flex-col bg-background">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden dashboard-canvas">
         <DashboardHeader
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen((v) => !v)}

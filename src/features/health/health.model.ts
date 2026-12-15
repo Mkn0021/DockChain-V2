@@ -8,6 +8,7 @@ export const ChainHealthSchema = t.Object({
       haltedReason: t.Union([t.String(), t.Null()]),
       lag: t.Union([t.Number(), t.Null()]),
       lastBlock: t.String(),
+      recoveryCommand: t.Union([t.String(), t.Null()]),
       status: t.Union([t.Literal("running"), t.Literal("halted")]),
     }),
     t.Null(),

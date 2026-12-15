@@ -7644,6 +7644,7 @@ export interface operations {
                                 haltedReason: string | null;
                                 lag: number | null;
                                 lastBlock: string;
+                                recoveryCommand: string | null;
                                 status: "running" | "halted";
                             } | null;
                             registryCodeExists: boolean;

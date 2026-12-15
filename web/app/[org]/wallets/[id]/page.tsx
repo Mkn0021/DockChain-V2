@@ -35,6 +35,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Skeleton,
+  SkeletonButton,
+  SkeletonDetailItem,
+} from "@/components/ui/skeleton";
 import { StatusBadge, type BadgeTone } from "@/components/ui/status-badge";
 import {
   useDeleteWallet,
@@ -50,6 +55,27 @@ const WALLET_STATUS_TONE: Record<string, BadgeTone> = {
   compromised: "danger",
 };
 
+function WalletDetailSkeleton() {
+  return (
+    <div
+      className="mx-auto grid w-full gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-start"
+      role="status"
+      aria-label="Loading wallet"
+    >
+      <div className="flex flex-col gap-6">
+        <Skeleton className="h-48 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+      </div>
+      <div className="hidden h-full w-px bg-border/40 md:block" />
+      <div className="flex flex-col gap-2">
+        {["label", "chain", "status", "domain", "created"].map((k) => (
+          <SkeletonDetailItem key={k} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function WalletDetailPage({
   params,
 }: {
@@ -57,20 +83,8 @@ export default function WalletDetailPage({
 }) {
   const { org: orgSlug, id: walletId } = use(params);
   const { organization } = useOrg();
-  const router = useRouter();
 
   const query = useWallet(organization.id, walletId);
-  const verify = useVerifyWalletDomain(organization.id);
-  const del = useDeleteWallet(organization.id);
-  const prepareCompromise = usePrepareCompromise(organization.id, walletId);
-
-  const { address: connectedAddress, chainId: connectedChainId } =
-    useConnection();
-  const { switchChainAsync } = useSwitchChain();
-  const { mutateAsync: sendTransactionAsync } = useSendTransaction();
-
-  const [copied, setCopied] = useState(false);
-  const [compromiseConfirm, setCompromiseConfirm] = useState("");
 
   if (query.isError) {
     return (
@@ -81,51 +95,176 @@ export default function WalletDetailPage({
     );
   }
 
-  if (query.isPending || !query.data) {
-    return (
-      <div className="h-96 animate-pulse rounded-lg border border-border bg-muted" />
-    );
-  }
+  const isPending = query.isPending || !query.data;
 
-  const wallet = query.data;
+  return (
+    <div className="mx-auto max-w-5xl space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href={`/${orgSlug}/wallets`}
+          className={cn(buttonVariants({ variant: "secondary" }))}
+        >
+          <FaChevronLeft className="size-4" />
+          Back
+        </Link>
+        <div className="flex items-center gap-2">
+          {isPending ? (
+            <>
+              <SkeletonButton className="w-36" />
+              <SkeletonButton className="w-44" />
+            </>
+          ) : (
+            <WalletActions
+              wallet={query.data}
+              walletId={walletId}
+              organizationId={organization.id}
+            />
+          )}
+        </div>
+      </div>
+
+      {isPending ? (
+        <WalletDetailSkeleton />
+      ) : (
+        <WalletDetailContent
+          wallet={query.data}
+          organizationId={organization.id}
+          orgSlug={orgSlug}
+          walletId={walletId}
+        />
+      )}
+    </div>
+  );
+}
+
+function WalletActions({
+  wallet,
+  walletId,
+  organizationId,
+}: {
+  wallet: NonNullable<ReturnType<typeof useWallet>["data"]>;
+  walletId: string;
+  organizationId: string;
+}) {
+  const verify = useVerifyWalletDomain(organizationId);
+  const prepareCompromise = usePrepareCompromise(organizationId, walletId);
+  const { address: connectedAddress, chainId: connectedChainId } =
+    useConnection();
+  const { switchChainAsync } = useSwitchChain();
+  const { mutateAsync: sendTransactionAsync } = useSendTransaction();
+  const [compromiseConfirm, setCompromiseConfirm] = useState("");
+
   const isActive = wallet.status === "active";
-
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   async function handleCompromise() {
     if (!connectedAddress) {
       toast.error("Connect your wallet first.");
       return;
     }
-
     try {
       const prepared = await prepareCompromise.mutateAsync({
         cutoff: new Date().toISOString(),
       });
-
       if (connectedChainId !== prepared.chainId) {
         await switchChainAsync({ chainId: prepared.chainId });
       }
-
       await sendTransactionAsync({
         to: prepared.to as `0x${string}`,
         data: prepared.data as `0x${string}`,
         value: parseEther("0"),
         chainId: prepared.chainId,
       });
-
       toast.success("Wallet marked as compromised.");
-      query.refetch();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Compromise failed."
       );
     }
   }
+
+  return (
+    <>
+      {isActive && wallet.domain && !wallet.domainVerifiedAt && (
+        <Button
+          onClick={() => verify.mutate(walletId)}
+          disabled={verify.isPending}
+        >
+          <ShieldCheck className="mr-2 size-4" />
+          {verify.isPending ? "Verifying…" : "Verify Domain"}
+        </Button>
+      )}
+      {isActive && (
+        <AlertDialog>
+          <AlertDialogTrigger
+            className={cn(
+              buttonVariants({ variant: "destructive" }),
+              "bg-destructive/95 text-background"
+            )}
+          >
+            <ShieldAlert className="mr-2 size-4" />
+            Mark Compromised
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Compromise this wallet?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will immediately halt all issuances for this wallet
+                on-chain. You must hold the private key to execute this
+                transaction.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="py-4">
+              <Input
+                placeholder={`Type "${wallet.label}" to confirm`}
+                value={compromiseConfirm}
+                onChange={(e) => setCompromiseConfirm(e.target.value)}
+              />
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={
+                  compromiseConfirm !== wallet.label ||
+                  prepareCompromise.isPending
+                }
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleCompromise();
+                }}
+                className="text-destructive-foreground bg-destructive hover:bg-destructive/90"
+              >
+                {prepareCompromise.isPending
+                  ? "Processing…"
+                  : "Execute Compromise"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+    </>
+  );
+}
+
+function WalletDetailContent({
+  wallet,
+  organizationId,
+  orgSlug,
+  walletId,
+}: {
+  wallet: NonNullable<ReturnType<typeof useWallet>["data"]>;
+  organizationId: string;
+  orgSlug: string;
+  walletId: string;
+}) {
+  const router = useRouter();
+  const del = useDeleteWallet(organizationId);
+  const [copied, setCopied] = useState(false);
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   function handleDelete() {
     del.mutate(walletId, {
@@ -159,73 +298,7 @@ export default function WalletDetailPage({
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href={`/${orgSlug}/wallets`}
-          className={cn(buttonVariants({ variant: "secondary" }))}
-        >
-          <FaChevronLeft className="size-4" />
-          Back
-        </Link>
-        <div className="flex items-center gap-2">
-          {isActive && wallet.domain && !wallet.domainVerifiedAt && (
-            <Button
-              onClick={() => verify.mutate(walletId)}
-              disabled={verify.isPending}
-            >
-              <ShieldCheck className="mr-2 size-4" />
-              {verify.isPending ? "Verifying…" : "Verify Domain"}
-            </Button>
-          )}
-          {isActive && (
-            <AlertDialog>
-              <AlertDialogTrigger
-                className={cn(buttonVariants({ variant: "destructive" }))}
-              >
-                <ShieldAlert className="mr-2 size-4" />
-                Mark Compromised
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Compromise this wallet?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will immediately halt all issuances for this wallet
-                    on-chain. You must hold the private key to execute this
-                    transaction.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <div className="py-4">
-                  <Input
-                    placeholder={`Type "${wallet.label}" to confirm`}
-                    value={compromiseConfirm}
-                    onChange={(e) => setCompromiseConfirm(e.target.value)}
-                  />
-                </div>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    disabled={
-                      compromiseConfirm !== wallet.label ||
-                      prepareCompromise.isPending
-                    }
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleCompromise();
-                    }}
-                    className="text-destructive-foreground bg-destructive hover:bg-destructive/90"
-                  >
-                    {prepareCompromise.isPending
-                      ? "Processing…"
-                      : "Execute Compromise"}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
-        </div>
-      </div>
-
+    <>
       {wallet.domain && !wallet.domainVerifiedAt && (
         <Alert className="border-amber-500/50 bg-amber-500/10">
           <AlertCircle className="size-4 text-amber-600" />
@@ -289,7 +362,7 @@ export default function WalletDetailPage({
             </div>
           </div>
 
-          <div className="rounded-xl border border-destructive/20 p-6 shadow-bevel">
+          <div className="rounded-xl border border-destructive/20 bg-background p-6">
             <h3 className="font-medium text-destructive">Delete Wallet</h3>
             <p className="mt-1 mb-4 text-sm text-muted-foreground">
               Remove this wallet from the organization. Existing documents will
@@ -335,6 +408,6 @@ export default function WalletDetailPage({
           ))}
         </div>
       </div>
-    </div>
+    </>
   );
 }

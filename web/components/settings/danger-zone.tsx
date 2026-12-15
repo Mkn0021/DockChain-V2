@@ -70,7 +70,7 @@ export function DangerZone({
   }
 
   return (
-    <section className="mt-8 h-fit rounded-lg border border-destructive/40 p-6">
+    <section className="mt-8 h-fit rounded-lg border border-destructive/40 bg-background p-6">
       <header className="space-y-1">
         <h2 className="text-base font-semibold text-destructive">
           Danger zone

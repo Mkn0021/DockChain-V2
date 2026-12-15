@@ -57,7 +57,7 @@ export function SetupChecklist({
   }
 
   return (
-    <Card className="bg-card shadow-bevel ring-1 ring-border">
+    <Card className="border border-border/40 bg-card shadow-sm ring-0">
       <CardHeader>
         <CardTitle>Setup Checklist</CardTitle>
         <CardDescription>
