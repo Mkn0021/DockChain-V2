@@ -1,26 +1,33 @@
 services:
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-elysia}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}@postgres:5432/${POSTGRES_DB:-elysia_db}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - elysia-network
+
   app:
     build:
       context: .
-      dockerfile: Dockerfile
+      target: runner
     container_name: elysia-app
     restart: unless-stopped
     ports:
       - "${PORT:-4000}:4000"
+    env_file: .env
     environment:
       NODE_ENV: production
       PORT: 4000
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_USER: ${POSTGRES_USER:-elysia}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
-      POSTGRES_DB: ${POSTGRES_DB:-elysia_db}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-elysia}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-elysia_db}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required}@redis:6379
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     networks:

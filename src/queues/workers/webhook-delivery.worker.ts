@@ -1,19 +1,22 @@
 import { type Job, Worker } from "bullmq";
 import { eq } from "drizzle-orm";
 
-import type { WebhookDeliveryJobDataType } from "../queues/webhook-delivery.queue";
-
 import { db } from "../../db";
 import {
   webhookDeliveries,
   webhookEndpoints,
 } from "../../db/schema/webhook.schema";
+import { assertUrlIsPublic } from "../../features/webhooks/webhook.safety";
 import {
   decryptSecret,
   parseSecretCiphertext,
 } from "../../features/webhooks/webhook.secret";
 import { signPayload } from "../../features/webhooks/webhook.signing";
 import { createBullMQConnection } from "../connection";
+import {
+  webhookDeliveryQueue,
+  type WebhookDeliveryJobDataType,
+} from "../queues/webhook-delivery.queue";
 
 const BACKOFF_SCHEDULE_MS = [
   60_000,
@@ -64,7 +67,11 @@ const processWebhookDelivery = async (job: Job<WebhookDeliveryJobDataType>) => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10_000);
 
+  let statusCode: number | null = null;
+
   try {
+    await assertUrlIsPublic(endpoint.url);
+
     const response = await fetch(endpoint.url, {
       body,
       headers: {
@@ -75,10 +82,12 @@ const processWebhookDelivery = async (job: Job<WebhookDeliveryJobDataType>) => {
         "x-dockchain-timestamp": String(timestamp),
       },
       method: "POST",
+      redirect: "manual",
       signal: controller.signal,
     });
 
     clearTimeout(timeout);
+    statusCode = response.status;
 
     if (response.ok) {
       await db
@@ -99,33 +108,26 @@ const processWebhookDelivery = async (job: Job<WebhookDeliveryJobDataType>) => {
     const attempts = delivery.attempts + 1;
     const message = error instanceof Error ? error.message : "Unknown error";
 
-    if (attempts >= BACKOFF_SCHEDULE_MS.length) {
-      await db
-        .update(webhookDeliveries)
-        .set({
-          attempts,
-          lastError: message,
-          lastStatusCode:
-            error instanceof Error && "status" in error
-              ? (error as { status: number }).status
-              : null,
-          status: "failed",
-        })
-        .where(eq(webhookDeliveries.id, deliveryId));
-      return { attempts, deliveryId, failed: true };
-    }
+    // One first try, then one retry for each entry in the schedule.
+    const failed = attempts > BACKOFF_SCHEDULE_MS.length;
+    const delay = BACKOFF_SCHEDULE_MS[attempts - 1] ?? 0;
 
-    const delay = BACKOFF_SCHEDULE_MS[attempts];
     await db
       .update(webhookDeliveries)
       .set({
         attempts,
         lastError: message,
+        lastStatusCode: statusCode,
         nextAttemptAt: new Date(Date.now() + delay),
+        status: failed ? "failed" : "pending",
       })
       .where(eq(webhookDeliveries.id, deliveryId));
 
-    return { attempts, deliveryId, rescheduled: true };
+    if (!failed) {
+      await webhookDeliveryQueue.add("deliver", { deliveryId }, { delay });
+    }
+
+    return { attempts, deliveryId, failed };
   }
 };
 

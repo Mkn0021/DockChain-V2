@@ -7,3 +7,4 @@ export { redisPlugin } from "./redis.plugin";
 export { s3Plugin } from "./s3.plugin";
 export { permissionPlugin } from "./permission.plugin";
 export { orgContextPlugin } from "./org-context.plugin";
+export { rateLimitPlugin } from "./rate-limit.plugin";

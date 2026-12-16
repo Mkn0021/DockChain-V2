@@ -25,7 +25,7 @@ export const computeVerificationStatus = (
     return "pending";
   }
 
-  if (input.claimedIssuedAt > input.anchorTimestamp) {
+  if (input.claimedIssuedAt > input.anchorTimestamp + 1) {
     return "invalid";
   }
 

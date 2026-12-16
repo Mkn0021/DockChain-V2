@@ -161,6 +161,11 @@ export class RegistryClient {
     return this.publicClient.waitForTransactionReceipt({ hash });
   }
 
+  // Returns at once (throws if not mined); getReceipt waits for mining
+  findReceipt(hash: Hex) {
+    return this.publicClient.getTransactionReceipt({ hash });
+  }
+
   encodeRevoke(input: {
     root: Hex;
     leaf: Hex;

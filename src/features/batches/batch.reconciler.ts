@@ -28,6 +28,10 @@ export const runBatchReconciler = async (): Promise<{
 
   const cutoff = new Date(Date.now() - env.RECONCILE_AFTER_MINUTES * 60 * 1000);
 
+  const abandonedBefore = new Date(
+    Date.now() - env.RECONCILE_AFTER_MINUTES * 4 * 60 * 1000
+  );
+
   const candidates = await db
     .select()
     .from(batches)
@@ -91,7 +95,7 @@ export const runBatchReconciler = async (): Promise<{
       }
 
       try {
-        const receipt = await registry.getReceipt(
+        const receipt = await registry.findReceipt(
           batch.txHash as `0x${string}`
         );
 
@@ -115,7 +119,26 @@ export const runBatchReconciler = async (): Promise<{
           reconciled += 1;
         }
       } catch {
-        // Receipt not available yet — chain may still be processing
+        // No receipt yet. Give up after a longer wait so it can be retried.
+        if (batch.submittedAt && batch.submittedAt < abandonedBefore) {
+          assertTransition(batch.status, "failed");
+
+          await db
+            .update(batches)
+            .set({
+              lastError: "Transaction was not mined in time",
+              status: "failed",
+              updatedAt: new Date(),
+            })
+            .where(eq(batches.id, batch.id));
+
+          await WebhookService.emit(batch.organizationId, "batch.failed", {
+            batchId: batch.id,
+            reason: "tx_not_mined",
+          });
+
+          reconciled += 1;
+        }
       }
       continue;
     }

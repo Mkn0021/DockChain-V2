@@ -94,6 +94,7 @@ vault.json
 *.db
 *.db-journal
 *.sql
+!src/db/migrations/*.sql
 dump.rdb
 *.rdb
 

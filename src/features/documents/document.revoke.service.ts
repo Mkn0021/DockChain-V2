@@ -44,11 +44,7 @@ type RevokePrepareResult =
       typedData: ReturnType<typeof buildRevokeTypedData>;
     };
 
-const loadContext = async (
-  organizationId: string,
-  documentId: string,
-  checkExisting = true
-) => {
+const loadContext = async (organizationId: string, documentId: string) => {
   const [doc] = await db
     .select()
     .from(documents)
@@ -88,25 +84,6 @@ const loadContext = async (
 
   if (!wallet) {
     throw AppError.internal("Issuer wallet missing");
-  }
-
-  if (checkExisting) {
-    const existing = await db
-      .select()
-      .from(revocations)
-      .where(
-        and(
-          eq(revocations.documentId, documentId),
-          inArray(revocations.status, ["prepared", "submitted", "confirmed"])
-        )
-      )
-      .limit(1);
-
-    if (existing.length > 0) {
-      throw AppError.conflict(
-        "A revocation is already in progress for this document"
-      );
-    }
   }
 
   if (!doc.leaf || !doc.merkleProof || !batch.root) {
@@ -229,14 +206,64 @@ const submitSignedRevocation = async (input: {
     throw AppError.validation("Invalid revocation signature");
   }
 
-  await revocationRelayQueue.add("submit", {
-    documentId: input.documentId,
-    organizationId: input.organizationId,
-    revocationId: input.revocation.id,
-    signature: input.signature,
-  });
+  await revocationRelayQueue.add(
+    "submit",
+    {
+      documentId: input.documentId,
+      organizationId: input.organizationId,
+      revocationId: input.revocation.id,
+      signature: input.signature,
+    },
+    { jobId: input.revocation.id }
+  );
 
   return { revocationId: input.revocation.id, status: "submitted" };
+};
+
+// Frees an abandoned or reverted attempt so that the user can try again.
+const releaseStaleRevocation = async (documentId: string) => {
+  const [open] = await db
+    .select()
+    .from(revocations)
+    .where(
+      and(
+        eq(revocations.documentId, documentId),
+        inArray(revocations.status, ["prepared", "submitted"])
+      )
+    )
+    .limit(1);
+
+  if (!open) {
+    return;
+  }
+
+  const inProgress = AppError.conflict(
+    "A revocation is already in progress for this document"
+  );
+
+  const job = await revocationRelayQueue.getJob(open.id);
+  if (job && !(await job.isFailed()) && !(await job.isCompleted())) {
+    throw inProgress;
+  }
+
+  if (open.status === "submitted") {
+    const registry = new RegistryClient({
+      address: env.REGISTRY_ADDRESS as `0x${string}`,
+      publicClient: createChainClient().publicClient,
+    });
+    const receipt = await registry
+      .findReceipt(open.txHash as `0x${string}`)
+      .catch(() => null);
+
+    if (receipt?.status !== "reverted") {
+      throw inProgress;
+    }
+  }
+
+  await db
+    .update(revocations)
+    .set({ status: "failed", updatedAt: new Date() })
+    .where(eq(revocations.id, open.id));
 };
 
 export const DocumentRevokeService = {
@@ -254,6 +281,8 @@ export const DocumentRevokeService = {
       documentId
     );
     const reasonUint8 = reasonCodeToUint8(input.reasonCode);
+
+    await releaseStaleRevocation(documentId);
 
     const [inserted] = await db
       .insert(revocations)
@@ -319,10 +348,28 @@ export const DocumentRevokeService = {
       throw AppError.internal("Chain is not configured");
     }
 
+    // The indexer can confirm a direct transaction before this call arrives.
+    const [confirmed] = await db
+      .select({ id: revocations.id })
+      .from(revocations)
+      .innerJoin(documents, eq(documents.id, revocations.documentId))
+      .where(
+        and(
+          eq(revocations.id, input.revocationId),
+          eq(revocations.status, "confirmed"),
+          eq(documents.id, documentId),
+          eq(documents.organizationId, organizationId)
+        )
+      )
+      .limit(1);
+
+    if (confirmed) {
+      return { revocationId: confirmed.id, status: "submitted" };
+    }
+
     const { batch, doc, wallet } = await loadContext(
       organizationId,
-      documentId,
-      false
+      documentId
     );
     const revocation = await loadPreparedRevocation(
       documentId,

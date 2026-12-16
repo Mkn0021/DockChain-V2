@@ -6,6 +6,7 @@ import type { EmailDeliveryJobDataType } from "../queues/email-delivery.queue";
 
 import { env } from "../../config";
 import { db } from "../../db";
+import { organizations } from "../../db/schema/auth.schema";
 import { documents } from "../../db/schema/document.schema";
 import { emailService } from "../../email";
 import { DocumentIssuedEmail } from "../../email/templates/document-issued";
@@ -64,10 +65,16 @@ const processEmailDelivery = async (job: Job<EmailDeliveryJobDataType>) => {
     registry: bundle.registry,
   });
 
+  const [organization] = await db
+    .select({ name: organizations.name })
+    .from(organizations)
+    .where(eq(organizations.id, doc.organizationId))
+    .limit(1);
+
   const html = await render(
     DocumentIssuedEmail({
       documentId: doc.id,
-      issuerName: "DockChain",
+      issuerName: organization?.name ?? "DockChain",
       recipientName: bundle.recipient.name,
       verifyUrl,
     })
@@ -83,7 +90,7 @@ const processEmailDelivery = async (job: Job<EmailDeliveryJobDataType>) => {
 
   const bundleJson = JSON.stringify(bundle, null, 2);
 
-  await emailService.send({
+  const { error } = await emailService.send({
     attachments: [
       {
         content: Buffer.from(pdfBytes),
@@ -101,6 +108,11 @@ const processEmailDelivery = async (job: Job<EmailDeliveryJobDataType>) => {
     subject: "Your document is ready",
     to: bundle.recipient.email,
   });
+
+  // Resend reports failures in the result instead of throwing.
+  if (error) {
+    throw AppError.internal(`Email send failed: ${error.message}`);
+  }
 
   await DeliveryService.markSent(deliveryId);
 

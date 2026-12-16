@@ -115,21 +115,7 @@ export const WebhookService = {
     const matching = endpoints.filter((e) => e.events.includes(event));
 
     for (const endpoint of matching) {
-      const [delivery] = await db
-        .insert(webhookDeliveries)
-        .values({
-          endpointId: endpoint.id,
-          event,
-          nextAttemptAt: new Date(),
-          payload,
-        })
-        .returning();
-
-      if (delivery) {
-        await webhookDeliveryQueue.add("deliver", {
-          deliveryId: delivery.id,
-        });
-      }
+      await WebhookService.queueDelivery(endpoint.id, event, payload);
     }
 
     return { queued: matching.length };
@@ -198,6 +184,17 @@ export const WebhookService = {
     };
   },
 
+  async queueDelivery(endpointId: string, event: WebhookEvent, payload: Json) {
+    const [delivery] = await db
+      .insert(webhookDeliveries)
+      .values({ endpointId, event, nextAttemptAt: new Date(), payload })
+      .returning();
+
+    if (delivery) {
+      await webhookDeliveryQueue.add("deliver", { deliveryId: delivery.id });
+    }
+  },
+
   async retryDelivery(organizationId: string, deliveryId: string) {
     const [delivery] = await db
       .select()
@@ -241,7 +238,7 @@ export const WebhookService = {
   async test(organizationId: string, endpointId: string) {
     await WebhookService.getById(organizationId, endpointId);
 
-    await WebhookService.emit(organizationId, "document.issued", {
+    await WebhookService.queueDelivery(endpointId, "document.issued", {
       test: true,
       timestamp: new Date().toISOString(),
     });

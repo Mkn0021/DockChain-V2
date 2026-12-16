@@ -1,5 +1,5 @@
 import { DOCUMENT_REGISTRY_ABI } from "@dockchain/verify";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   parseEventLogs,
   type Address,
@@ -10,12 +10,18 @@ import {
 
 import { db } from "../db";
 import { batches } from "../db/schema/batch.schema";
-import { chainEvents, indexerState } from "../db/schema/chain.schema";
+import {
+  chainEvents,
+  indexerState,
+  revocations,
+} from "../db/schema/chain.schema";
 import { documents } from "../db/schema/document.schema";
 import { issuerWallets } from "../db/schema/wallet.schema";
 import { DeliveryService } from "../features/documents/document.delivery";
+import { sendRevocationEmail } from "../features/documents/document.revoke.email";
 import { WebhookService } from "../features/webhooks/webhook.service";
 import { redis } from "../redis";
+import { uint8ToReasonCode } from "./revocations";
 
 const CHUNK_SIZE = 2000n;
 
@@ -329,6 +335,21 @@ const applyRevoked = async (event: RevokedEvent): Promise<void> => {
     .set({ status: "revoked", updatedAt: new Date() })
     .where(eq(documents.id, doc.id));
 
+  await db
+    .update(revocations)
+    .set({
+      blockNumber: String(event.blockNumber),
+      status: "confirmed",
+      txHash: event.transactionHash ?? null,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(revocations.documentId, doc.id),
+        inArray(revocations.status, ["prepared", "submitted"])
+      )
+    );
+
   await redis.del(cacheKey(leaf));
 
   await WebhookService.emit(doc.organizationId, "document.revoked", {
@@ -337,6 +358,17 @@ const applyRevoked = async (event: RevokedEvent): Promise<void> => {
     reason: Number(event.args.reason),
     txHash: event.transactionHash ?? "",
   });
+
+  try {
+    await sendRevocationEmail(
+      doc.organizationId,
+      doc.id,
+      uint8ToReasonCode(Number(event.args.reason))
+    );
+  } catch (error) {
+    // A mail failure must not stop the indexer.
+    console.error("[indexer] revocation email failed", error);
+  }
 };
 
 const applyKeyCompromised = async (

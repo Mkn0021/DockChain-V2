@@ -32,6 +32,7 @@ import {
   dbPlugin,
   orgContextPlugin,
   permissionPlugin,
+  rateLimitPlugin,
   redisPlugin,
   s3Plugin,
 } from "./shared/plugins";
@@ -48,6 +49,7 @@ export const app = new Elysia({
   },
 })
   .use(httpPlugin)
+  .use(rateLimitPlugin)
   .use(cors())
   .use(dbPlugin)
   .use(redisPlugin)
