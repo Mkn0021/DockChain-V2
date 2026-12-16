@@ -70,22 +70,14 @@ migrations:
 bun run docker:up
 \`\`\`
 
-In a separate terminal, start the local Hardhat node:
+Start the local Hardhat node, deploy the registry, and generate its deployment
+manifest and ABI in one command:
 
 \`\`\`bash
-bun run blockchain:dev
+bun run blockchain:local
 \`\`\`
 
-Keep this terminal running. **On first setup, before starting the backend,**
-deploy the registry to that node from the `contracts/` directory and generate
-the deployment manifest and ABI used by the backend:
-
-\`\`\`bash
-cd contracts
-bun run deploy:local
-bun run scripts/write-deployment.ts
-cd ..
-\`\`\`
+Keep this terminal running; press Ctrl+C to stop the local chain.
 
 Use the `address` printed by the deployment script (also recorded in
 `contracts/deployments/31337.json`) for both `REGISTRY_ADDRESS` in the root
@@ -108,23 +100,17 @@ The frontend is available at `http://localhost:3000`. The API runs on
 `http://localhost:4000`, with OpenAPI documentation at `/openapi`.
 
 The local Hardhat chain is in-memory and loses its state when the node stops.
-After restarting it, reset and redeploy from `contracts/`, then regenerate the
-manifest:
-
-\`\`\`bash
-bunx hardhat ignition deploy ignition/modules/document-registry.ts --network localhost --reset
-bun run scripts/write-deployment.ts
-\`\`\`
+Run `bun run blockchain:local` again to restart it and redeploy the registry.
 
 Update both environment files if the registry address changed.
 
 ### Local Setup Troubleshooting
 
 - **Deployment file not found** or **ABI hash mismatch**: keep the Hardhat node
-  running, deploy the contract, and run `bun run scripts/write-deployment.ts`
-  from `contracts/` before starting the backend.
-- **Connection refused at `127.0.0.1:8545`**: start the local chain with
-  `bun run blockchain:dev`.
+  running and run `bun run blockchain:local` to redeploy the contract and
+  regenerate its manifest.
+- **Connection refused at `127.0.0.1:8545`**: run
+  `bun run blockchain:local` to start the node and deploy the registry.
 - **Registry address does not match**: set both environment files to the
   `address` in `contracts/deployments/31337.json`, then restart the backend and
   frontend.

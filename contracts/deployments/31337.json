@@ -2,6 +2,8 @@
   "abiHash": "0xb7c0a9f08f75dea5f98ac757929e2679002e293c3f4168c81238b59173c78185",
   "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
   "chainId": 31337,
+  "deployTxHash": "0xc7cef76367522ef0b7da13bb14a376218ddec6c07f0211d0a39fd49ca8e71881",
+  "deployedBlock": 1,
   "local": true,
   "version": "1.0.0"
 }
