@@ -83,6 +83,7 @@ export const indexerState = pgTable("indexer_state", {
   haltedReason: text("halted_reason"),
   lastBlock: text("last_block").notNull().default("0"),
   lastBlockHash: text("last_block_hash"),
+  recoveryCommand: text("recovery_command"),
   status: indexerStatus("status").notNull().default("running"),
   updatedAt: timestamp("updated_at")
     .defaultNow()

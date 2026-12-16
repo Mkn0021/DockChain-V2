@@ -5,109 +5,62 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-satoshi: Satoshi, sans-serif;
   --font-sans: Satoshi, sans-serif;
 
-  --text-base: 1rem;
-  --text-base--line-height: 1.6;
-  --text-xl: 1.25rem;
-  --text-xl--line-height: 1.6;
-  --text-2xl: 1.5rem;
-  --text-2xl--line-height: 1.5;
-  --text-3xl: 2.25rem;
-  --text-3xl--line-height: 1.25;
-  --text-4xl: 3rem;
-  --text-4xl--line-height: 1.25;
-  --text-5xl: 3.75rem;
-  --text-5xl--line-height: 1.25;
+  --shadow-bevel:
+    inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.32);
 
-  --leading-tight: 1.25;
+  --spacing-dashboard-header: 10rem;
+  --spacing-dashboard-content: calc(100dvh - var(--spacing-dashboard-header));
 
-  --spacing-lg: 1.5rem;
+  --spacing-stepper-header: 3rem;
+  --spacing-stepper-title: 6rem;
+  --spacing-stepper-footer: 5.625rem;
 
-  --animate-fade-in: fadeIn 0.5s ease-in-out;
-  --animate-slide-up: slideUp 0.6s ease-out;
-  --animate-bounce-gentle: bounceGentle 2s infinite;
+  --spacing-stepper-viewport: calc(
+    100dvh - var(--spacing-dashboard-header) - var(--spacing-stepper-header) -
+      var(--spacing-stepper-title) - var(--spacing-stepper-footer)
+  );
+}
 
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
-  --radius-3xl: 2rem;
+@utility dashboard-canvas {
+  background-color: color-mix(in srgb, var(--background) 88%, #dce7ff);
 
-  --shadow-soft:
-    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-medium:
-    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --shadow-large:
-    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --shadow-card:
-    0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --shadow-card-hover:
-    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  background-image:
+    radial-gradient(
+      ellipse 75rem 38rem at 85% -10%,
+      rgb(91 129 255 / 12%),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45rem 35rem at 0% 45%,
+      rgb(139 92 246 / 5%),
+      transparent 70%
+    );
+}
 
-  --backdrop-blur-xs: 2px;
+.dark .dashboard-canvas {
+  background-color: var(--background);
 
-  @keyframes fadeIn {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-  @keyframes slideUp {
-    0% {
-      transform: translateY(20px);
-      opacity: 0;
-    }
-    100% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-  @keyframes bounceGentle {
-    0%,
-    20%,
-    50%,
-    80%,
-    100% {
-      transform: translateY(0);
-    }
-    40% {
-      transform: translateY(-10px);
-    }
-    60% {
-      transform: translateY(-5px);
-    }
-  }
+  background-image:
+    radial-gradient(
+      ellipse 75rem 38rem at 85% -10%,
+      rgb(91 129 255 / 9%),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45rem 35rem at 0% 45%,
+      rgb(139 92 246 / 4%),
+      transparent 70%
+    );
 }
 
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
-}
-
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  html,
-  body {
-    @apply h-full w-full font-satoshi bg-background text-foreground;
   }
 }
 

@@ -18,6 +18,7 @@ import { computeLeaf, randomHolderKey, randomSalt } from "../../shared/crypto";
 import { fromUnixSeconds, toDate, toUnixSeconds } from "../../shared/db/date";
 import { AppError, isPgUniqueViolation } from "../../shared/errors";
 import { AuditService } from "../audit/audit.service";
+import { renderLayout } from "../templates/template.layout";
 import { buildBundle } from "./document.bundle";
 import { parseCsv, splitCsvRow } from "./document.import";
 import {
@@ -385,7 +386,40 @@ export const DocumentService = {
       throw AppError.notFound("Document not found");
     }
     const payload = await decryptPayload(doc.payloadEnc, doc.kekId);
-    return { ...doc, fields: payload.fields, recipient: payload.recipient };
+    const [version] = await db
+      .select({
+        layout: templateVersions.layout,
+        templateId: templateVersions.templateId,
+      })
+      .from(templateVersions)
+      .where(eq(templateVersions.id, doc.templateVersionId))
+      .limit(1);
+
+    if (!version) {
+      throw AppError.internal("Template version not found");
+    }
+
+    const templateData: Record<string, string | number | boolean | null> = {};
+    for (const [key, value] of Object.entries(payload.fields)) {
+      templateData[key] =
+        value === null ||
+        typeof value === "string" ||
+        typeof value === "number" ||
+        typeof value === "boolean"
+          ? value
+          : String(value);
+    }
+    if (payload.recipient) {
+      templateData.recipient_name = payload.recipient.name;
+    }
+
+    return {
+      ...doc,
+      fields: payload.fields,
+      recipient: payload.recipient,
+      templateId: version.templateId,
+      templatePreview: renderLayout(version.layout, templateData),
+    };
   },
 
   async getPdfUrl(
@@ -410,11 +444,38 @@ export const DocumentService = {
       throw AppError.conflict("Document is not ready for PDF preview");
     }
 
-    const bundle = await this.getBundle(organizationId, documentId);
+    const [templateVersion] = await db
+      .select({ layout: templateVersions.layout })
+      .from(templateVersions)
+      .where(eq(templateVersions.id, doc.templateVersionId))
+      .limit(1);
+    if (!templateVersion) {
+      throw AppError.internal("Template version not found");
+    }
 
-    const cacheKey = `pdf/${documentId}.pdf`;
+    const payload = await decryptPayload(doc.payloadEnc, doc.kekId);
+    const fields: Record<string, unknown> = { ...payload.fields };
+    if (payload.recipient && fields.recipient_name === undefined) {
+      fields.recipient_name = payload.recipient.name;
+    }
+    const bundle =
+      doc.status === "issued" || doc.status === "revoked"
+        ? await this.getBundle(organizationId, documentId)
+        : undefined;
+    const renderInput = {
+      bundle,
+      fields,
+      preview,
+      templateLayout: templateVersion.layout,
+    };
+
+    const cacheKey = `pdf/${documentId}/${doc.templateVersionId}.pdf`;
+    const downloadOptions = {
+      contentDisposition: `attachment; filename="document-${documentId}.pdf"`,
+      expiresIn: env.PDF_CACHE_TTL_SECONDS,
+    };
     if (preview) {
-      const bytes = await renderPdf({ bundle, preview: true });
+      const bytes = await renderPdf(renderInput);
       return {
         bytes,
         contentType: "application/pdf",
@@ -426,13 +487,11 @@ export const DocumentService = {
       return {
         expiresIn: env.PDF_CACHE_TTL_SECONDS,
         key: cacheKey,
-        url: await s3Service.presignDownload(cacheKey, {
-          expiresIn: env.PDF_CACHE_TTL_SECONDS,
-        }),
+        url: await s3Service.presignDownload(cacheKey, downloadOptions),
       };
     }
 
-    const bytes = await renderPdf({ bundle, preview });
+    const bytes = await renderPdf(renderInput);
 
     await s3Service.upload(cacheKey, bytes, {
       contentType: "application/pdf",
@@ -441,9 +500,7 @@ export const DocumentService = {
     return {
       expiresIn: env.PDF_CACHE_TTL_SECONDS,
       key: cacheKey,
-      url: s3Service.presignDownload(cacheKey, {
-        expiresIn: env.PDF_CACHE_TTL_SECONDS,
-      }),
+      url: s3Service.presignDownload(cacheKey, downloadOptions),
     };
   },
 

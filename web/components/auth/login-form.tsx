@@ -7,7 +7,6 @@ import { Controller, useForm } from "react-hook-form";
 
 import { FormAlert } from "@/components/auth/form-alert";
 import { PasswordInput } from "@/components/auth/password-input";
-import { SubmitButton } from "@/components/auth/submit-button";
 import {
   Field,
   FieldError,
@@ -15,9 +14,10 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { authClient } from "@/lib/auth-client";
-import { resolvePostAuthPath } from "@/lib/auth-redirect";
-import { toAuthError } from "@/lib/auth-utils";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { authClient } from "@/lib/auth/client";
+import { resolvePostAuthPath } from "@/lib/auth/redirect";
+import { toAuthError } from "@/lib/auth/utils";
 import { type LoginValues, loginSchema } from "@/lib/schemas/auth";
 
 export const LoginForm = ({ redirectTo }: { redirectTo: string | null }) => {

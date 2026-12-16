@@ -6,10 +6,10 @@ services:
     container_name: elysia-app
     restart: unless-stopped
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PORT:-4000}:4000"
     environment:
       NODE_ENV: production
-      PORT: 3000
+      PORT: 4000
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${POSTGRES_USER:-elysia}

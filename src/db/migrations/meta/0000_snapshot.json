@@ -1,5 +1,5 @@
 {
-  "id": "e4c9cc6a-1eaa-493e-894b-70642d04993f",
+  "id": "b0ac287a-cd78-48dd-a882-f50b4a5012c2",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1392,6 +1392,12 @@
         },
         "last_block_hash": {
           "name": "last_block_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recovery_command": {
+          "name": "recovery_command",
           "type": "text",
           "primaryKey": false,
           "notNull": false

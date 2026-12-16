@@ -74,11 +74,16 @@ const getOrCreateState = async (
   return { lastBlock: 0n, lastBlockHash: null };
 };
 
-const haltIndexer = async (chainId: number, reason: string): Promise<void> => {
+const haltIndexer = async (
+  chainId: number,
+  reason: string,
+  recoveryCommand: string
+): Promise<void> => {
   await db
     .update(indexerState)
     .set({
       haltedReason: reason,
+      recoveryCommand,
       status: "halted",
       updatedAt: new Date(),
     })
@@ -104,9 +109,11 @@ export const runIndexer = async (input: {
     });
 
     if (onChainBlock.hash !== lastBlockHash) {
+      const recoveryCommand = `bun run chain:reindex --from=${lastBlock}`;
       await haltIndexer(
         chainId,
-        `Block hash mismatch at ${lastBlock}: expected ${lastBlockHash}, got ${onChainBlock.hash}. Run \`bun run chain:reindex --from=<block>\` to reset.`
+        `Block hash mismatch at ${lastBlock}: expected ${lastBlockHash}, got ${onChainBlock.hash}.`,
+        recoveryCommand
       );
 
       return {
@@ -409,6 +416,7 @@ export const resetIndexerFrom = async (
       haltedReason: null,
       lastBlock: (fromBlock - 1n).toString(),
       lastBlockHash: null,
+      recoveryCommand: null,
       status: "running",
       updatedAt: new Date(),
     })

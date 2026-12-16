@@ -11,6 +11,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  redirects() {
+    return [
+      {
+        source: "/:slug/settings",
+        destination: "/:slug/settings/general",
+        permanent: false,
+      },
+    ];
+  },
   rewrites: () => [
     {
       source: "/api/auth/:path*",

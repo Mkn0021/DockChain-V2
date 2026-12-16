@@ -2,6 +2,8 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
+import type { OrgRole } from "@/lib/auth/permissions";
+
 export interface OrgSummary {
   id: string;
   name: string;
@@ -20,6 +22,7 @@ interface OrgContextValue {
   organization: OrgSummary;
   organizations: OrgSummary[];
   user: OrgUser;
+  role: OrgRole | null;
 }
 
 const OrgContext = createContext<OrgContextValue | null>(null);

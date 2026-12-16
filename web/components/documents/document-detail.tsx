@@ -1,0 +1,486 @@
+"use client";
+
+import { cn } from "cn";
+import {
+  CheckCircle,
+  Download,
+  ExternalLink,
+  FileText,
+  Hash,
+  Calendar,
+  User,
+  Mail,
+  Trash2,
+  ShieldAlert,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { FaChevronLeft } from "react-icons/fa";
+
+import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
+import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
+import { toast } from "@/components/providers/toast-provider";
+import { PageError } from "@/components/settings/page-states";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { SkeletonButton, SkeletonDetailItem } from "@/components/ui/skeleton";
+import { ApiError } from "@/lib/api/client";
+import {
+  useDeleteDocument,
+  useDocument,
+  usePatchDocument,
+  useProofBundle,
+  useResendDocument,
+} from "@/lib/api/queries/documents";
+
+import { DocumentRevokeDialog } from "./document-revoke-dialog";
+import { EditDocumentDialog } from "./edit-document-dialog";
+
+function formatDate(value: unknown): string {
+  if (!value) {
+    return "—";
+  }
+  const date = value instanceof Date ? value : new Date(String(value));
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+
+interface DocumentDetailViewProps {
+  organizationId: string;
+  organizationSlug: string;
+  documentId: string;
+}
+
+function getApiErrorDetails(body: unknown): {
+  code?: string;
+  message?: string;
+} {
+  if (typeof body !== "object" || body === null) {
+    return {};
+  }
+
+  const error =
+    "error" in body && typeof body.error === "object" && body.error !== null
+      ? body.error
+      : undefined;
+  let message: string | undefined;
+  let code: string | undefined;
+
+  if (error && "message" in error && typeof error.message === "string") {
+    ({ message } = error);
+  } else if ("message" in body && typeof body.message === "string") {
+    ({ message } = body);
+  }
+  if (error && "code" in error && typeof error.code === "string") {
+    ({ code } = error);
+  }
+
+  return { code, message };
+}
+
+async function downloadDocumentPdf(
+  organizationId: string,
+  documentId: string,
+  isIssued: boolean
+) {
+  const previewParam = isIssued ? "false" : "true";
+  const response = await fetch(
+    `/backend/organizations/${organizationId}/documents/${documentId}/pdf?preview=${previewParam}`,
+    { credentials: "include" }
+  );
+
+  if (!response.ok) {
+    const errorBody: unknown = await response.json().catch(() => null);
+    const details = getApiErrorDetails(errorBody);
+    throw new ApiError(
+      details.message ?? `PDF download failed (${response.status}).`,
+      response.status,
+      details.code
+    );
+  }
+
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/pdf")) {
+    const result: unknown = await response.json();
+    if (
+      typeof result !== "object" ||
+      result === null ||
+      !("url" in result) ||
+      typeof result.url !== "string"
+    ) {
+      throw new Error("The PDF download URL was not returned.");
+    }
+    window.location.assign(result.url);
+    return;
+  }
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `document-${documentId}${isIssued ? "" : "-preview"}.pdf`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function getDownloadLabel(downloading: boolean, isIssued: boolean) {
+  if (downloading) {
+    return "Preparing…";
+  }
+  if (isIssued) {
+    return "Download PDF";
+  }
+  return "Download preview";
+}
+
+function DocumentDetailSkeleton() {
+  return (
+    <div
+      className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-center"
+      role="status"
+      aria-label="Loading document"
+    >
+      <div className="aspect-4/3 w-full animate-pulse rounded-xl bg-muted" />
+      <div className="hidden h-full w-px bg-border/40 md:block" />
+      <dl className="flex flex-col gap-2">
+        {["docId", "templateId", "expires", "created", "recipient"].map((k) => (
+          <SkeletonDetailItem key={k} />
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export function DocumentDetailView({
+  organizationId,
+  organizationSlug,
+  documentId,
+}: DocumentDetailViewProps) {
+  const router = useRouter();
+  const query = useDocument(organizationId, documentId);
+  const del = useDeleteDocument(organizationId);
+  const patch = usePatchDocument(organizationId, documentId);
+  const resend = useResendDocument(organizationId);
+
+  const doc = query.data;
+  const bundle = useProofBundle(
+    organizationId,
+    documentId,
+    doc?.status === "issued"
+  );
+
+  const [downloading, setDownloading] = useState(false);
+
+  if (query.isError) {
+    return (
+      <PageError
+        title="Failed to load document"
+        message={query.error instanceof Error ? query.error.message : undefined}
+      />
+    );
+  }
+
+  const isPending = query.isPending || !doc;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button type="button" variant="secondary" onClick={() => router.back()}>
+          <FaChevronLeft className="size-4" />
+          Back
+        </Button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isPending ? (
+            <>
+              <SkeletonButton className="w-28" />
+              <SkeletonButton className="w-36" />
+            </>
+          ) : (
+            <DocumentActions
+              doc={doc}
+              organizationId={organizationId}
+              organizationSlug={organizationSlug}
+              documentId={documentId}
+              bundle={bundle}
+              downloading={downloading}
+              setDownloading={setDownloading}
+              del={del}
+              patch={patch}
+              resend={resend}
+            />
+          )}
+        </div>
+      </div>
+
+      {isPending ? (
+        <DocumentDetailSkeleton />
+      ) : (
+        <DocumentDetailContent doc={doc} organizationSlug={organizationSlug} />
+      )}
+    </div>
+  );
+}
+
+function DocumentActions({
+  doc,
+  organizationId,
+  organizationSlug,
+  documentId,
+  bundle,
+  downloading,
+  setDownloading,
+  del,
+  patch,
+  resend,
+}: {
+  doc: NonNullable<ReturnType<typeof useDocument>["data"]>;
+  organizationId: string;
+  organizationSlug: string;
+  documentId: string;
+  bundle: ReturnType<typeof useProofBundle>;
+  downloading: boolean;
+  setDownloading: (v: boolean) => void;
+  del: ReturnType<typeof useDeleteDocument>;
+  patch: ReturnType<typeof usePatchDocument>;
+  resend: ReturnType<typeof useResendDocument>;
+}) {
+  const router = useRouter();
+  const isDraft = doc.status === "draft";
+  const isIssued = doc.status === "issued";
+  const canRevoke = isIssued || doc.status === "batched";
+
+  async function handleDownload() {
+    if (isDraft) {
+      toast.error("Move this document to Ready to download a preview.");
+      return;
+    }
+    setDownloading(true);
+    try {
+      await downloadDocumentPdf(organizationId, doc.id, isIssued);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not prepare PDF."
+      );
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  function handleDownloadBundle() {
+    if (!bundle.data) {
+      return;
+    }
+    const blob = new Blob([JSON.stringify(bundle.data, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `proof-bundle-${doc.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleFinalize() {
+    patch.mutate(
+      { finalize: true },
+      {
+        onSuccess: () => toast.success("Document finalized and ready."),
+        onError: (err) =>
+          toast.error(err instanceof Error ? err.message : "Finalize failed."),
+      }
+    );
+  }
+
+  function handleDelete() {
+    del.mutate(documentId, {
+      onSuccess: () => {
+        toast.success("Document deleted.");
+        router.push(`/${organizationSlug}/documents`);
+      },
+      onError: (err) =>
+        toast.error(err instanceof Error ? err.message : "Delete failed."),
+    });
+  }
+
+  function handleResend() {
+    resend.mutate(documentId, {
+      onSuccess: () => toast.success("Email queued for resending."),
+      onError: (err) =>
+        toast.error(err instanceof Error ? err.message : "Resend failed."),
+    });
+  }
+
+  return (
+    <>
+      {isDraft && (
+        <>
+          <EditDocumentDialog organizationId={organizationId} document={doc} />
+          <Button
+            variant="outline"
+            onClick={handleFinalize}
+            disabled={patch.isPending}
+          >
+            <CheckCircle className="mr-2 size-4" />
+            Finalize
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger
+              className={cn(buttonVariants({ variant: "destructive" }))}
+            >
+              <Trash2 className="mr-2 size-4" />
+              Delete
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete draft?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will permanently remove the document.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDelete}
+                  className="text-destructive-foreground bg-destructive hover:bg-destructive/90"
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
+      )}
+
+      {canRevoke && (
+        <DocumentRevokeDialog
+          organizationId={organizationId}
+          documentId={documentId}
+        />
+      )}
+
+      {isIssued && (
+        <>
+          <Button
+            variant="outline"
+            onClick={handleResend}
+            disabled={resend.isPending}
+          >
+            <Mail className="mr-2 size-4" />
+            {resend.isPending ? "Resending…" : "Resend"}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleDownloadBundle}
+            disabled={bundle.isPending || !bundle.data}
+            title="Download contains personal data and holder key"
+          >
+            <ShieldAlert className="mr-2 size-4" />
+            Proof Bundle
+          </Button>
+        </>
+      )}
+
+      {!isDraft && (
+        <Button type="button" onClick={handleDownload} disabled={downloading}>
+          <Download className="mr-2 size-4" />
+          {getDownloadLabel(downloading, isIssued)}
+        </Button>
+      )}
+    </>
+  );
+}
+
+function DocumentDetailContent({
+  doc,
+  organizationSlug,
+}: {
+  doc: NonNullable<ReturnType<typeof useDocument>["data"]>;
+  organizationSlug: string;
+}) {
+  const fields = Object.entries(doc.fields ?? {});
+
+  const metaDetails = [
+    { icon: Hash, label: "Document ID", value: doc.id },
+    { icon: FileText, label: "Template ID", value: doc.templateId },
+    {
+      icon: Calendar,
+      label: "Expires",
+      value: doc.expiresAt ? formatDate(doc.expiresAt) : "Never",
+    },
+    { icon: Calendar, label: "Created", value: formatDate(doc.createdAt) },
+    ...(doc.recipient
+      ? [
+          {
+            icon: User,
+            label: "Recipient",
+            value: `${doc.recipient.name}${doc.recipient.email ? ` · ${doc.recipient.email}` : ""}`,
+          },
+        ]
+      : []),
+    ...(doc.batchId
+      ? [
+          {
+            icon: FileText,
+            label: "Batch",
+            value: (
+              <Link
+                href={`/${organizationSlug}/batches/${doc.batchId}`}
+                className="flex items-center gap-1 text-primary hover:underline"
+              >
+                View Batch <ExternalLink className="size-3" />
+              </Link>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-center">
+      <TemplateCardWrapper
+        layout={doc.templatePreview}
+        selected={false}
+        className="w-full"
+      >
+        {fields.length > 0 && (
+          <div className="flex max-h-full w-full flex-col gap-2 overflow-y-auto p-4 text-left">
+            {fields.map(([key, value]) => (
+              <DetailItem
+                key={key}
+                icon={FileText}
+                label={key.replaceAll("_", " ")}
+                value={
+                  value === null || value === undefined ? "—" : String(value)
+                }
+              />
+            ))}
+          </div>
+        )}
+      </TemplateCardWrapper>
+
+      <MaskedDivider />
+
+      <div className="flex flex-col gap-6 py-6">
+        <dl className="flex flex-col gap-2">
+          {metaDetails.map((detail) => (
+            <DetailItem key={detail.label} {...detail} />
+          ))}
+        </dl>
+      </div>
+    </div>
+  );
+}

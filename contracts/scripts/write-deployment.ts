@@ -24,7 +24,8 @@ const ARTIFACT_PATH = join(
 interface JournalEntry {
   type: string;
   futureId?: string;
-  txHash?: string;
+  hash?: `0x${string}`;
+  txHash?: `0x${string}`;
   receipt?: {
     blockNumber?: number;
   };
@@ -47,14 +48,15 @@ const readDeploymentTx = async (): Promise<{
     const isDeployEntry =
       entry.type === "TRANSACTION_CONFIRM" ||
       entry.type === "ONCHAIN_EXECUTION";
+    const transactionHash = entry.hash ?? entry.txHash;
 
     if (
       isDeployEntry &&
       entry.futureId?.includes("DocumentRegistry") &&
-      entry.txHash &&
+      transactionHash &&
       entry.receipt?.blockNumber !== undefined
     ) {
-      txHash = entry.txHash as `0x${string}`;
+      txHash = transactionHash;
       ({ blockNumber } = entry.receipt);
     }
   }
@@ -103,13 +105,13 @@ const main = async (): Promise<void> => {
   await mkdir(DEPLOYMENTS_DIR, { recursive: true });
   await writeFile(
     join(DEPLOYMENTS_DIR, `${CHAIN_ID}.json`),
-    JSON.stringify(deployment, null, 2)
+    `${JSON.stringify(deployment, null, 2)}\n`
   );
 
   await mkdir(ABI_DIR, { recursive: true });
   await writeFile(
     join(ABI_DIR, "DocumentRegistry.json"),
-    JSON.stringify(artifact.abi, null, 2)
+    `${JSON.stringify(artifact.abi, null, 2)}\n`
   );
 
   console.log(`Deployment manifest written for chain ${CHAIN_ID}`);

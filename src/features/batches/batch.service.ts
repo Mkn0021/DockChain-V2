@@ -257,10 +257,12 @@ export const BatchService = {
       typedData: toJson(typedData),
     });
 
+    const isSystem = createdBy === "system";
+
     await AuditService.record({
       action: "batch.sealed",
-      actorId: createdBy,
-      actorType: "user",
+      ...(isSystem ? {} : { actorId: createdBy }),
+      actorType: isSystem ? "system" : "user",
       metadata: { leafCount: leaves.length, root, walletId: issuerWalletId },
       organizationId,
       targetId: batch.id,

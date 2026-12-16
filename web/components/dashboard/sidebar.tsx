@@ -1,94 +1,155 @@
 "use client";
 
+import { motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect } from "react";
+import { FaArrowLeft } from "react-icons/fa";
 
+import { cn } from "@/lib/utils";
+
+import Logo from "../ui/logo";
+import { MenuItem } from "../ui/menu-item";
+import { Separator } from "../ui/separator";
+
+import {
+  getPanelFromPath,
+  PANEL_KEYS,
+  PANELS,
+  type NavKey,
+} from "./menu-config";
 import { useOrg } from "./org-provider";
-import { MENU_ITEMS } from "./menu-config";
-import { MenuItem } from "./menu-item";
-import Logo from "../_ui/logo";
+import { SidebarPanel } from "./sidebar-panel";
 
 interface SidebarProps {
   open: boolean;
   onClose: () => void;
 }
 
-const isActivePath = (pathname: string, slug: string, itemPath: string) => {
-  const stripped = pathname.startsWith(`/${slug}`)
-    ? pathname.slice(slug.length + 1)
-    : pathname;
+const panelTransition = {
+  duration: 0.3,
+  ease: [0.4, 0, 0.2, 1] as const,
+};
 
-  if (stripped === itemPath) {
-    return true;
+const getPanelX = (isActive: boolean, isRoot: boolean): number | string => {
+  if (isActive) {
+    return 0;
   }
-
-  const siblings = MENU_ITEMS.map((i) => i.path).filter(
-    (p) => p !== itemPath && stripped.startsWith(`${p}/`)
-  );
-
-  if (siblings.some((p) => p.length >= itemPath.length)) {
-    return false;
+  if (isRoot) {
+    return "-100%";
   }
-
-  return stripped.startsWith(`${itemPath}/`);
+  return "100%";
 };
 
 export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { organization } = useOrg();
+  const panel = getPanelFromPath(pathname, organization.slug);
 
-  const navigate = (path: string) => {
-    router.push(`/${organization.slug}${path}`);
+  useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
       onClose();
     }
-  };
+  }, [pathname, onClose]);
+
+  const navigate = useCallback(
+    (path: string) => {
+      router.push(`/${organization.slug}${path}`);
+    },
+    [router, organization.slug]
+  );
 
   return (
     <>
-      <div
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 xl:w-72 bg-muted lg:bg-muted/30 border border-border transform transition-transform duration-300 ease-in-out lg:transform-none ${
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 w-64 shrink-0 transform border border-border bg-muted transition-transform duration-300 ease-in-out lg:static lg:transform-none lg:bg-muted/30 xl:w-72",
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        } shrink-0`}
+        )}
       >
-        <nav
-          aria-label="Main navigation"
-          className="h-full max-h-full w-[90%] mx-auto flex flex-col"
-        >
-          <div className="w-full h-44 flex flex-col items-center justify-center gap-2">
+        <div className="mx-auto flex h-full max-h-full w-[90%] flex-col">
+          <div className="flex h-44 w-full flex-col items-center justify-center gap-2">
             <Logo className="text-primary" />
-            <span className="text-sm text-background bg-primary truncate max-w-full px-4 rounded-2xl">
+            <span className="max-w-full truncate rounded-2xl bg-primary px-4 text-sm text-background">
               {organization.name}
             </span>
           </div>
 
-          <ul className="flex flex-col">
-            {MENU_ITEMS.map((item) => (
-              <li key={item.id}>
-                <MenuItem
-                  icon={item.icon}
-                  label={item.label}
-                  isActive={isActivePath(
-                    pathname,
-                    organization.slug,
-                    item.path
-                  )}
-                  onClick={() => navigate(item.path)}
-                  className="rounded-full"
-                />
-              </li>
+          <div className="relative flex-1 overflow-hidden">
+            {PANEL_KEYS.map((panelKey) => (
+              <SidebarPanelContent
+                key={panelKey}
+                panelKey={panelKey}
+                activePanel={panel}
+                pathname={pathname}
+                slug={organization.slug}
+                onNavigate={navigate}
+              />
             ))}
-          </ul>
-        </nav>
-      </div>
+          </div>
+        </div>
+      </aside>
 
       {open && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
       )}
     </>
+  );
+}
+
+interface SidebarPanelContentProps {
+  panelKey: NavKey;
+  activePanel: NavKey;
+  pathname: string;
+  slug: string;
+  onNavigate: (path: string) => void;
+}
+
+function SidebarPanelContent({
+  panelKey,
+  activePanel,
+  pathname,
+  slug,
+  onNavigate,
+}: SidebarPanelContentProps) {
+  const config = PANELS[panelKey];
+  const isActive = activePanel === panelKey;
+  const isRoot = panelKey === "app";
+  const x = getPanelX(isActive, isRoot);
+
+  return (
+    <motion.div
+      initial={false}
+      inert={!isActive}
+      aria-hidden={!isActive}
+      animate={{ x }}
+      transition={panelTransition}
+      className="absolute inset-0 flex flex-col"
+    >
+      <nav aria-label={config.label} className="flex-1">
+        <SidebarPanel
+          items={config.items}
+          pathname={pathname}
+          slug={slug}
+          onNavigate={onNavigate}
+        />
+      </nav>
+
+      {!isRoot && (
+        <>
+          <Separator />
+          <MenuItem
+            as="button"
+            icon={FaArrowLeft}
+            label="Back to dashboard"
+            onClick={() => onNavigate("/dashboard")}
+          />
+        </>
+      )}
+    </motion.div>
   );
 }

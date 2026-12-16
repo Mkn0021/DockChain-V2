@@ -8,7 +8,6 @@ import { Controller, useForm } from "react-hook-form";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { FormAlert } from "@/components/auth/form-alert";
-import { SubmitButton } from "@/components/auth/submit-button";
 import { toast } from "@/components/providers/toast-provider";
 import {
   Field,
@@ -18,9 +17,10 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ApiError, apiFetch } from "@/lib/api";
-import { authClient } from "@/lib/auth-client";
-import { slugify } from "@/lib/auth-utils";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { ApiError, apiFetch } from "@/lib/api/client";
+import { authClient } from "@/lib/auth/client";
+import { slugify } from "@/lib/auth/utils";
 import {
   type OrganizationValues,
   organizationSchema,
@@ -69,6 +69,7 @@ export const CreateOrganizationForm = () => {
 
   return (
     <AuthCard
+      className="max-w-4xl"
       description="Your workspace for templates, wallets and documents."
       footer="You can invite your team in the next step."
       title="New organization"

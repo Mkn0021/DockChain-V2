@@ -7,6 +7,7 @@
     "build": "hardhat build",
     "node": "hardhat node",
     "deploy:local": "hardhat ignition deploy ignition/modules/document-registry.ts --network localhost",
+    "deploy:local:reset": "hardhat ignition deploy ignition/modules/document-registry.ts --network localhost --reset",
     "deploy:sepolia": "hardhat ignition deploy ignition/modules/document-registry.ts --network baseSepolia"
   },
   "devDependencies": {

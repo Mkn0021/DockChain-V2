@@ -1,18 +1,31 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 
-import { getPageTitle } from "@/lib/dashboard/get-page-title";
+import { getPageInfo } from "@/lib/dashboard/get-page-info";
+
+import { SectionHeader } from "../ui/section";
 
 import { HamburgerMenu } from "./hamburger-menu";
-import { ProfileContainer } from "./profile-container";
 import { useOrg } from "./org-provider";
-import { SectionHeader } from "../_ui/section";
+import { ProfileContainer } from "./profile-container";
 
 interface DashboardHeaderProps {
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
 }
+
+const titleVariants = {
+  enter: { filter: "blur(6px)", opacity: 0, y: 6 },
+  center: { filter: "blur(0px)", opacity: 1, y: 0 },
+  exit: { filter: "blur(4px)", opacity: 0, y: -4 },
+};
+
+const titleTransition = {
+  duration: 0.15,
+  ease: [0.4, 0, 0.2, 1] as const,
+};
 
 export function DashboardHeader({
   sidebarOpen,
@@ -20,13 +33,30 @@ export function DashboardHeader({
 }: DashboardHeaderProps) {
   const pathname = usePathname();
   const { organization } = useOrg();
-  const title = getPageTitle(pathname, organization.slug);
+  const { title, subtitle } = getPageInfo(pathname, organization.slug);
 
   return (
-    <header className="flex h-44 w-full items-center justify-between px-6 md:px-12 lg:px-20">
+    <header className="relative z-10 flex h-dashboard-header items-center justify-between px-6 md:px-12 lg:px-20">
       <div className="flex items-center gap-4">
         <HamburgerMenu open={sidebarOpen} onToggle={onToggleSidebar} />
-        <SectionHeader className="mb-px">{title}</SectionHeader>
+        <div className="relative flex flex-col overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={pathname}
+              variants={titleVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={titleTransition}
+              style={{ willChange: "filter, opacity, transform" }}
+            >
+              <SectionHeader className="mb-1">{title}</SectionHeader>
+              {subtitle && (
+                <p className="text-sm text-muted-foreground">{subtitle}</p>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
       <ProfileContainer />
     </header>

@@ -1,12 +1,13 @@
+import { cn } from "cn";
 import Link from "next/link";
 
-import { Navbar } from "@/components/_ui/navbar";
 import { FeatureSection } from "@/components/homepage/feature-section";
 import { Footer } from "@/components/homepage/footer";
 import { HeroSection } from "@/components/homepage/hero-section";
 import { LifecycleSection } from "@/components/homepage/lifecycle-section";
 import { TestimonialSection } from "@/components/homepage/testimonial";
 import { buttonVariants } from "@/components/ui/button";
+import { Navbar } from "@/components/ui/navbar";
 
 export default function HomePage() {
   return (
@@ -14,7 +15,10 @@ export default function HomePage() {
       <Navbar className="dark bg-black">
         <a
           href="#how-it-works"
-          className={buttonVariants({ variant: "outline" })}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "bg-transparent"
+          )}
         >
           How It Works?
         </a>

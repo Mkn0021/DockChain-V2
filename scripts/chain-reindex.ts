@@ -1,6 +1,8 @@
 import { createChainClient } from "../src/chain/client";
 import { resetIndexerFrom } from "../src/chain/indexer";
 import { env } from "../src/config";
+import { closeDb } from "../src/db";
+import { closeBullMQConnection } from "../src/queues/connection";
 
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
@@ -37,5 +39,8 @@ try {
   await main();
 } catch (error) {
   console.error(error);
-  process.exit(1);
+  process.exitCode = 1;
+} finally {
+  await closeBullMQConnection();
+  await closeDb();
 }

@@ -172,8 +172,10 @@ interface CircleProps {
 const Circle = ({ icon, compact = false, style, children }: CircleProps) => (
   <div
     className={cn(
-      "relative z-10 grid shrink-0 place-items-center rounded-full border border-border/70 bg-background ring-(--flow-soft) transition-all duration-300 group-hover:-translate-y-1 group-hover:scale-105 group-hover:shadow-xl group-hover:shadow-primary/30 motion-reduce:transition-none",
-      compact ? "size-18 ring-6" : "ring-8 group-hover:ring-10"
+      "relative z-10 grid shrink-0 place-items-center rounded-full",
+      "border border-primary/20 bg-white ring-(--flow-tint)",
+      "shadow-[inset_0_2px_0_rgba(255,255,255,1),inset_0_-4px_0_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.04),0_10px_24px_-8px_rgba(37,99,235,0.25)]",
+      compact ? "size-18 ring-6" : "ring-8"
     )}
     style={style}
   >
@@ -204,7 +206,7 @@ export const DockChainFlow = ({
         "mx-auto box-border w-full max-w-300 p-4",
         "[--flow-halo:color-mix(in_oklab,var(--color-primary)_6%,var(--color-background))]",
         "[--flow-soft:color-mix(in_oklab,var(--color-primary)_12%,var(--color-background))]",
-        "[--flow-tint:color-mix(in_oklab,var(--color-primary)_50%,var(--color-background))]",
+        "[--flow-tint:color-mix(in_oklab,var(--color-primary)_25%,var(--color-background))]",
         className
       )}
     >
@@ -232,7 +234,7 @@ export const DockChainFlow = ({
                 >
                   <stop
                     offset="0.1"
-                    style={{ stopColor: "var(--color-border)" }}
+                    style={{ stopColor: "var(--color-muted)" }}
                   />
                   <stop
                     offset="1"
@@ -245,7 +247,7 @@ export const DockChainFlow = ({
               <g key={step.id}>
                 <line
                   stroke={`url(#dockchain-flow-${step.id})`}
-                  strokeWidth={38}
+                  strokeWidth={42}
                   vectorEffect="non-scaling-stroke"
                   x1={colX(i, count)}
                   x2={colX(i + 1, count)}
@@ -253,8 +255,8 @@ export const DockChainFlow = ({
                   y2={cy(i + 1)}
                 />
                 <line
-                  className="stroke-background/55"
-                  strokeWidth={3}
+                  className="stroke-background/80"
+                  strokeWidth={4}
                   vectorEffect="non-scaling-stroke"
                   x1={colX(i, count)}
                   x2={colX(i + 1, count)}
@@ -268,7 +270,7 @@ export const DockChainFlow = ({
           {steps.map((step, i) => (
             <li
               className={cn(
-                "group absolute flex w-[19%] -translate-x-1/2 flex-col items-center text-center transition-all duration-700 ease-out motion-reduce:transition-none",
+                "absolute flex w-[19%] -translate-x-1/2 flex-col items-center text-center transition-all duration-700 ease-out motion-reduce:transition-none",
                 revealClass
               )}
               key={step.id}
@@ -282,10 +284,10 @@ export const DockChainFlow = ({
                 icon={step.icon}
                 style={{ height: CIRCLE, width: CIRCLE }}
               />
-              <h3 className="mt-4.5 text-xl font-bold tracking-tight text-foreground">
+              <h3 className="mt-5 text-xl font-bold tracking-tight text-foreground">
                 {step.title}
               </h3>
-              <p className="mt-2 max-w-57.5 text-base text-muted-foreground">
+              <p className="mt-2 max-w-57.5 text-base leading-relaxed font-medium text-foreground/70">
                 {step.description}
               </p>
             </li>
@@ -296,7 +298,7 @@ export const DockChainFlow = ({
           {steps.map((step, i) => (
             <li
               className={cn(
-                "group relative grid grid-cols-[72px_1fr] gap-x-5 pb-10 transition-all duration-700 ease-out last:pb-0 motion-reduce:transition-none",
+                "relative grid grid-cols-[72px_1fr] gap-x-5 pb-10 transition-all duration-700 ease-out last:pb-0 motion-reduce:transition-none",
                 revealClass
               )}
               key={step.id}
@@ -305,14 +307,14 @@ export const DockChainFlow = ({
               {i < count - 1 && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-18 bottom-0 left-9 w-3.5 -translate-x-1/2 rounded-sm bg-linear-to-b from-border to-primary"
+                  className="absolute top-18 bottom-0 left-9 w-4 -translate-x-1/2 rounded-sm bg-linear-to-b from-muted to-primary"
                 >
-                  <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-background/55" />
+                  <span className="absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 bg-background/80" />
                 </span>
               )}
 
               <Circle compact icon={step.icon}>
-                <span className="absolute -top-1 -right-1 grid size-5.5 place-items-center rounded-full border-2 border-background bg-primary text-xs font-bold text-primary-foreground">
+                <span className="absolute -top-1 -right-1 grid size-5.5 place-items-center rounded-full border-2 border-white bg-primary text-xs font-bold text-primary-foreground shadow-sm">
                   {i + 1}
                 </span>
               </Circle>
@@ -321,7 +323,7 @@ export const DockChainFlow = ({
                 <h3 className="text-lg font-bold tracking-tight text-foreground">
                   {step.title}
                 </h3>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm font-medium text-foreground/70">
                   {step.description}
                 </p>
               </div>
