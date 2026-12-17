@@ -1,5 +1,5 @@
 import { type Job, Worker } from "bullmq";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import type { RevocationRelayJobDataType } from "../queues/revocation-relay.queue";
 
@@ -156,6 +156,22 @@ export const revocationRelayWorker = new Worker<RevocationRelayJobDataType>(
     connection: createBullMQConnection(),
   }
 );
+
+revocationRelayWorker.on("failed", async (job) => {
+  if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) {
+    return;
+  }
+
+  await db
+    .update(revocations)
+    .set({ status: "failed", updatedAt: new Date() })
+    .where(
+      and(
+        eq(revocations.id, job.data.revocationId),
+        eq(revocations.status, "prepared")
+      )
+    );
+});
 
 revocationRelayWorker.on("error", (error) => {
   console.error("[revocation-relay] worker error:", error.message);
