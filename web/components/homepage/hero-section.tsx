@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { buttonVariants } from "../ui/button";
+import { FramedCard, FramedCardInner } from "../ui/framed-card";
 import { GradientBackground } from "../ui/gradient-background";
 import { Section } from "../ui/section";
 
@@ -55,7 +56,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      <div className="dark relative mt-4 w-full">
+      <div className="relative mt-4 w-full">
         <KeyFeatures />
         <DashboardVisual />
         <HeroMobileVisual />
@@ -65,11 +66,9 @@ export function HeroSection() {
 }
 
 export const DashboardVisual = () => (
-  <div className="mx-16 aspect-7/4 rounded-4xl border border-border bg-muted p-4 shadow-sm dark:border-[#ccc] dark:bg-white">
-    <div className="h-full w-full rounded-2xl border border-border bg-background dark:border-[#ccc] dark:bg-white">
-      {/* Dashboard content */}
-    </div>
-  </div>
+  <FramedCard className="mx-16 aspect-7/4 p-4 w-auto">
+    <FramedCardInner>{/* Dashboard content */}</FramedCardInner>
+  </FramedCard>
 );
 
 export const HeroMobileVisual = () => (
@@ -99,7 +98,7 @@ export function KeyFeatures({ features = KEY_FEATURES }: KeyFeaturesProps) {
   return (
     <div
       className={cn(
-        "rounded-[24px] p-8",
+        "rounded-[24px] p-8 dark",
         "bg-[linear-gradient(135deg,#1e1e1e_0%,#181818_50%,#121212_100%)]",
         "border border-transparent",
         "border-t-white/10 border-r-white/5 border-b-white/5 border-l-white/10",
