@@ -14,7 +14,7 @@ export const Navbar: React.FC<NavbarProps> = ({ className, children }) => (
   <Section
     as="nav"
     className={cn(
-      "flex w-full flex-row items-center justify-between py-8",
+      "flex w-full text-white flex-row items-center justify-between py-8",
       className
     )}
   >

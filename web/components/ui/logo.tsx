@@ -12,7 +12,7 @@ const Logo: React.FC<LogoProps> = ({ className = "" }) => (
       viewBox="0 0 91 31"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn("h-8 text-white", className)}
+      className={cn("h-8 text-current", className)}
     >
       <path
         fillRule="evenodd"
