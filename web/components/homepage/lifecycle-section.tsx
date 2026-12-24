@@ -83,7 +83,7 @@ export function LifecycleSection() {
   const [wrapping, setWrapping] = useState(false);
   const [hoverSlow, setHoverSlow] = useState(false);
   const track = useRef<HTMLDivElement>(null);
-  const intentRef = useRef<ReturnType<typeof setTimeout> | undefined>();
+  const intentRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mouseInsideRef = useRef(false);
   const inView = useInView(track, { amount: 0.3 });
   const reduced = useReducedMotion();
@@ -130,12 +130,17 @@ export function LifecycleSection() {
   }, [inView, reduced, wrapping, slow]);
 
   const cancelIntent = () => {
-    clearTimeout(intentRef.current);
+    if (intentRef.current !== null) {
+      clearTimeout(intentRef.current);
+      intentRef.current = null;
+    }
     setHoverSlow(false);
   };
 
   const startIntent = () => {
-    clearTimeout(intentRef.current);
+    if (intentRef.current !== null) {
+      clearTimeout(intentRef.current);
+    }
     intentRef.current = setTimeout(() => setHoverSlow(true), INTENT_MS);
   };
 
@@ -175,6 +180,7 @@ export function LifecycleSection() {
       <div
         className="w-full"
         ref={track}
+        id="lifecycle-section"
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >

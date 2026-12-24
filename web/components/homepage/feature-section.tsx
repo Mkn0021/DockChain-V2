@@ -80,7 +80,7 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
 }) => (
   <div
     className={cn(
-      "relative mx-auto flex w-full max-w-md flex-col overflow-hidden p-6 lg:max-w-none",
+      "relative mx-auto flex w-full flex-col overflow-hidden p-6 lg:max-w-none",
       "bg-[linear-gradient(to_bottom_in_oklch,#0F2CB7_0%,#081E83_40%,#020617_70%,#050505_100%)]",
       className
     )}

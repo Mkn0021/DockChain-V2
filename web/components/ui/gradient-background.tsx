@@ -6,7 +6,7 @@ export function GradientBackground({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn(
         "pointer-events-none absolute inset-x-0 top-0 bg-no-repeat",
-        "h-[min(220vw,220vh)] md:h-[min(170vw,170vh)] lg:h-[min(135vw,135vh)]",
+        "h-[min(220vw,220vh)] md:h-[min(120vw,120vh)]",
         className
       )}
     >

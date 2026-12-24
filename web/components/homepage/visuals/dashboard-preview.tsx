@@ -273,7 +273,7 @@ export function DashboardPreview({ phase, reached }: Props) {
   return (
     <ScaledSurface height={731} width={1280}>
       <div className="flex h-full bg-background text-left text-foreground">
-        <aside className="w-64 shrink-0 border-r border-border/60 bg-muted/30">
+        <aside className="hidden w-64 shrink-0 border-r border-border/60 bg-muted/30 md:block">
           <div className="flex h-36 flex-col items-center justify-center gap-2">
             <Logo className="text-primary" />
             <span className="rounded-2xl bg-primary px-4 text-sm text-background">
@@ -297,7 +297,7 @@ export function DashboardPreview({ phase, reached }: Props) {
           </div>
         </aside>
 
-        <div className="dashboard-canvas relative min-w-0 flex-1 px-10">
+        <div className="relative min-w-0 flex-1 dashboard-canvas px-10">
           <div className="flex h-28 items-center justify-between">
             <div>
               <div className="text-3xl font-medium tracking-tight">
@@ -320,7 +320,7 @@ export function DashboardPreview({ phase, reached }: Props) {
             </span>
           </Rise>
 
-          <div className="mt-5 grid grid-cols-4 gap-4">
+          <div className="mt-5 grid grid-cols-5 gap-4 md:grid-cols-4">
             <Rise delay={0.65}>
               <StatCard
                 className="[&_.absolute]:hidden"
@@ -358,11 +358,11 @@ export function DashboardPreview({ phase, reached }: Props) {
             </Rise>
           </div>
 
-          <div className="mt-5 grid grid-cols-[1.2fr_auto_1fr] gap-8">
+          <div className="mt-5 grid grid-cols-[1fr_auto_1fr_1fr] gap-8 md:grid-cols-[1.2fr_auto_1fr]">
             <Rise delay={1}>
               <Documents issued={confirmed} />
             </Rise>
-            <MaskedDivider className="h-full" />
+            <MaskedDivider className="block h-full" />
             <Rise delay={1.12}>
               <ActivityFeed reached={reached} />
             </Rise>

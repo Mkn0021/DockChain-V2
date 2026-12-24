@@ -30,22 +30,22 @@ interface KeyFeaturesProps {
 export function HeroSection() {
   return (
     <Section className="@container relative gap-10 overflow-x-clip pb-10">
-      <GradientBackground />
+      <GradientBackground className="-top-navbar" />
       <div className="dark z-1 flex w-full max-w-3xl flex-col items-center gap-10">
         <div className="flex flex-col items-center text-center">
-          <div className="text-lg font-medium text-foreground md:text-xl">
+          <div className="text-sm font-medium text-foreground sm:text-lg md:text-xl">
             Tamper-proof documents, verified on-chain
           </div>
           <h1 className="mt-2 text-4xl font-medium tracking-tight text-balance text-foreground sm:text-5xl md:text-6xl">
             Issue and verify documents anyone can trust
           </h1>
-          <p className="mt-6 text-xl text-balance text-muted-foreground">
+          <p className="mt-6 text-balance text-muted-foreground md:text-xl">
             Sign batches with your own wallet and anchor them on-chain. Anyone
             can check a document in seconds, without trusting the platform.
           </p>
         </div>
 
-        <div className="flex w-full flex-col items-center justify-center gap-3 *:w-[80%] sm:w-auto sm:flex-row sm:gap-4 *:sm:w-auto">
+        <div className="flex w-full flex-col items-center justify-center gap-3 *:w-full sm:w-auto sm:flex-row sm:gap-4 *:sm:w-auto">
           <Link
             className={buttonVariants({ variant: "default" })}
             href="/login"
@@ -84,7 +84,7 @@ function HeroShowcase() {
     >
       <MotionConfig reducedMotion="user">
         <div inert>
-          <div className="w-[210%] perspective-[1800px] md:w-auto md:px-16">
+          <div className="w-[210%] perspective-[1800px] sm:pl-16 md:w-auto md:px-16">
             <motion.div
               animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
               className="origin-top"
@@ -101,14 +101,14 @@ function HeroShowcase() {
 
           <motion.div
             animate={{ opacity: 1, x: 0 }}
-            className="absolute bottom-[6%] left-0 z-10 hidden lg:block"
+            className="absolute bottom-[6%] left-0 z-10 hidden md:block"
             initial={{ opacity: 0, x: -48 }}
             transition={{ delay: 1.1, duration: 0.8, ease: EASE }}
           >
             <KeyFeatures />
           </motion.div>
 
-          <div className="relative z-10 -mt-24 ml-auto w-40 md:absolute md:top-1/2 md:right-0 md:mt-0 md:w-48 md:-translate-y-1/2 lg:w-56 xl:w-64">
+          <div className="absolute top-1/2 right-0 z-10 mt-0 hidden w-48 -translate-y-1/2 md:block lg:w-56 xl:w-64">
             <motion.div
               animate={{ opacity: 1, rotate: 0, y: 0 }}
               initial={{ opacity: 0, rotate: 6, y: 120 }}

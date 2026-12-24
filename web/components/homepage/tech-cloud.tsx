@@ -67,12 +67,11 @@ export function TechCloud() {
           >
             <motion.span
               className="inline-flex"
-              whileHover={reduced ? undefined : { y: -2, scale: 1.08 }}
               transition={{ type: "spring", stiffness: 380, damping: 22 }}
             >
               <Icon aria-hidden="true" className="size-6 shrink-0" />
             </motion.span>
-            <span className="text-sm font-semibold whitespace-nowrap sm:text-base">
+            <span className="pointer-events-none text-sm font-semibold whitespace-nowrap sm:text-base">
               {name}
             </span>
           </motion.li>

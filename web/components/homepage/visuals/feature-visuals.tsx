@@ -69,7 +69,7 @@ function Stage<S extends object>({
       return;
     }
 
-    const measure = () => setScale(Math.min(1, fit.clientWidth / width));
+    const measure = () => setScale(fit.clientWidth / width);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(fit);
@@ -221,7 +221,7 @@ function Stage<S extends object>({
     <div
       className="fv-stage-fit"
       ref={fitRef}
-      style={{ maxWidth: width, aspectRatio: `${width} / ${height}` }}
+      style={{ aspectRatio: `${width} / ${height}` }}
     >
       <div
         className={`fv-stage${className ? ` ${className}` : ""}`}
