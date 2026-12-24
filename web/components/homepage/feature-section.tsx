@@ -2,19 +2,28 @@ import { cn } from "cn";
 
 import { Section, SectionHeader } from "../ui/section";
 
+import {
+  AnchorVisual,
+  SignVisual,
+  VerifyVisual,
+} from "./visuals/feature-visuals";
+
 const FEATURES = [
   {
     title: "Sign and Issue",
+    Visual: SignVisual,
     description:
       "Create documents from your templates, then sign each batch with your own wallet. The platform never holds your keys.",
   },
   {
     title: "Anchor On-Chain",
+    Visual: AnchorVisual,
     description:
-      "Only a Merkle root and your signature go on-chain. Personal data stays encrypted, and the record can't be changed afterwards.",
+      "Each batch is anchored as one Merkle root with your signature. Document data is never published unencrypted, and the anchor can't be changed.",
   },
   {
     title: "Verify Anywhere",
+    Visual: VerifyVisual,
     description:
       "Anyone can scan the QR code and check the issuer, the time and the revocation status straight from the chain.",
   },
@@ -35,7 +44,9 @@ export function FeatureSection() {
               i === 0 && "lg:rounded-l-4xl",
               i === FEATURES.length - 1 && "lg:rounded-r-4xl"
             )}
-          />
+          >
+            <feature.Visual />
+          </FeatureCard>
         ))}
       </div>
     </Section>
@@ -69,18 +80,23 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
 }) => (
   <div
     className={cn(
-      "relative flex aspect-8/11 w-full flex-col overflow-hidden p-6",
-      "bg-[linear-gradient(to_top_in_oklch,#050505_10%,#020617_30%,#081E83_60%,#0F2CB7_100%)]",
-      "shadow-[inset_0_3px_0_rgba(255,255,255,0.4),0_0_15px_rgba(255,255,255,0.05)]",
+      "relative mx-auto flex w-full max-w-md flex-col overflow-hidden p-6 lg:max-w-none",
+      "bg-[linear-gradient(to_bottom_in_oklch,#0F2CB7_0%,#081E83_40%,#020617_70%,#050505_100%)]",
       className
     )}
   >
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,transparent_45%,rgba(5,5,5,0.55)_70%,#050505_100%)]"
+    />
     <GradientNoise />
     <div className="relative z-10 flex h-full flex-col">
-      <div className="mb-auto aspect-square h-auto w-full">{children}</div>
-      <div className="dark mt-2 h-full">
+      <div aria-hidden="true" className="aspect-square w-full">
+        {children}
+      </div>
+      <div className="dark mt-4">
         <h3 className="mb-2 text-2xl font-medium text-foreground">{title}</h3>
-        <p className="text-balance text-muted-foreground">{description}</p>
+        <p className="text-muted-foreground">{description}</p>
       </div>
     </div>
   </div>
