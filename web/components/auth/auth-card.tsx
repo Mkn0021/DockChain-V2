@@ -24,7 +24,7 @@ export const AuthCard = ({
   className,
   footer,
 }: AuthCardProps) => (
-  <Card className={cn("w-full px-8", className)}>
+  <Card className={cn("w-full max-w-xl sm:px-8", className)}>
     <CardHeader className="text-center">
       <CardTitle className="text-xl">{title}</CardTitle>
       {description ? <CardDescription>{description}</CardDescription> : null}
