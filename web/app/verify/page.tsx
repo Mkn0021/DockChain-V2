@@ -38,7 +38,7 @@ function VerifyPageInner() {
   return (
     <div className="relative min-h-dvh w-full overflow-hidden">
       <GradientBackground />
-      <Navbar className="absolute top-2 left-0 z-20 w-full" />
+      <Navbar className="absolute top-0 left-0 z-20 w-full" />
       <main className="relative z-10 mx-auto flex min-h-dvh w-full max-w-7xl flex-col justify-center gap-12 px-6 pt-28 pb-12 md:px-12 lg:px-20">
         <VerifyEntry />
       </main>

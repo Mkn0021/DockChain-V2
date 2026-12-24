@@ -21,7 +21,7 @@ export default async function AcceptInvitationPage({
   return (
     <div className="relative h-full w-full overflow-hidden">
       <GradientBackground />
-      <Navbar className="absolute top-2 left-0 z-20 w-full" />
+      <Navbar className="absolute top-0 left-0 z-20 w-full" />
       <Section className="relative z-20 h-full items-center justify-center">
         <AcceptInvitationCard invitationId={id} />
       </Section>

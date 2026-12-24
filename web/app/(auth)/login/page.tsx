@@ -30,12 +30,12 @@ export default async function LoginPage({
   }
 
   return (
-    <div className="relative min-h-dvh w-full overflow-hidden">
+    <div className="relative w-full overflow-hidden lg:min-h-dvh">
       <GradientBackground />
-      <Navbar className="absolute top-2 left-0 z-20 w-full" />
+      <Navbar className="absolute top-0 left-0 z-20 w-full" />
 
-      <main className="relative z-10 mx-auto grid min-h-dvh w-full max-w-7xl grid-cols-1 md:grid-cols-2">
-        <Section className="dark h-full items-start justify-center">
+      <main className="relative z-10 mx-auto grid min-h-dvh w-full max-w-7xl grid-cols-1 lg:grid-cols-2">
+        <Section className="dark hidden h-full items-start justify-center lg:flex">
           <SectionHeader>Secure Document Verification</SectionHeader>
 
           <ul className="space-y-4">
@@ -53,7 +53,7 @@ export default async function LoginPage({
           </ul>
         </Section>
 
-        <Section className="h-full items-center justify-center py-0">
+        <Section className="h-full items-center justify-center">
           <Suspense>
             <AuthPanel />
           </Suspense>

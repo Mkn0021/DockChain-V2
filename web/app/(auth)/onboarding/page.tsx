@@ -26,7 +26,7 @@ export default async function OnboardingPage({
   return (
     <div className="relative min-h-dvh w-full overflow-hidden">
       <GradientBackground />
-      <Navbar className="absolute top-2 left-0 z-20 w-full" />
+      <Navbar className="absolute top-0 left-0 z-20 w-full" />
       <Section className="relative z-20 mt-8 h-dvh items-center justify-center">
         <Suspense>
           <CreateOrganizationForm />
