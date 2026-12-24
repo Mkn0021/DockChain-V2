@@ -2,9 +2,9 @@
 
 import { cn } from "cn";
 import { Check, Lock } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import type { Phase } from "./use-hero-story";
-import type { ReactNode } from "react";
 
 const Line = ({ className }: { className: string }) => (
   <div className={cn("h-1.5 rounded-full bg-white/12", className)} />
@@ -54,8 +54,19 @@ export function PhoneBody({
 export function PhonePreview({ phase }: { phase: Phase }) {
   const delivered = phase === "delivered";
   const verified = phase === "verified";
+  const [dateLabel, setDateLabel] = useState("");
   const layer =
     "absolute inset-0 px-4 pt-14 transition-opacity duration-500 motion-reduce:transition-none";
+
+  useEffect(() => {
+    setDateLabel(
+      new Date().toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "long",
+        weekday: "long",
+      })
+    );
+  }, []);
 
   return (
     <PhoneBody>
@@ -68,7 +79,7 @@ export function PhonePreview({ phase }: { phase: Phase }) {
       >
         <Lock className="size-4 text-white/80" />
         <div className="mt-3 text-[10px] font-medium text-white/70 md:text-xs">
-          Thursday, 24 December
+          {dateLabel}
         </div>
         <div className="text-5xl font-semibold tracking-tight tabular-nums md:text-6xl">
           9:41

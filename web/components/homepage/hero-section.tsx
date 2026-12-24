@@ -30,7 +30,7 @@ interface KeyFeaturesProps {
 export function HeroSection() {
   return (
     <Section className="@container relative gap-10 overflow-x-clip pb-10">
-      <GradientBackground className="-top-navbar" />
+      <GradientBackground className="-top-(--spacing-navbar)" />
       <div className="dark z-1 flex w-full max-w-3xl flex-col items-center gap-10">
         <div className="flex flex-col items-center text-center">
           <div className="text-sm font-medium text-foreground sm:text-lg md:text-xl">
