@@ -16,6 +16,8 @@ import {
   SiWagmi,
 } from "react-icons/si";
 
+import { EASE_OUT_EXPO } from "@/lib/utils";
+
 import { Section } from "../ui/section";
 
 const STACK = [
@@ -33,8 +35,6 @@ const STACK = [
   { name: "Redis", Icon: SiRedis },
 ];
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 export function TechCloud() {
   const reduced = useReducedMotion();
 
@@ -46,7 +46,7 @@ export function TechCloud() {
         initial={reduced ? false : { opacity: 0, y: 8 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.6 }}
-        transition={{ duration: 0.5, ease: EASE }}
+        transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
       >
         Built on open, inspectable technology
       </motion.h2>
@@ -62,7 +62,7 @@ export function TechCloud() {
             transition={{
               delay: reduced ? 0 : index * 0.035,
               duration: 0.45,
-              ease: EASE,
+              ease: EASE_OUT_EXPO,
             }}
           >
             <motion.span

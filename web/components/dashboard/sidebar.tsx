@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import { FaArrowLeft } from "react-icons/fa";
 
-import { cn } from "@/lib/utils";
+import { cn, EASE_STANDARD } from "@/lib/utils";
 
 import Logo from "../ui/logo";
 import { MenuItem } from "../ui/menu-item";
@@ -27,7 +27,7 @@ interface SidebarProps {
 
 const panelTransition = {
   duration: 0.3,
-  ease: [0.4, 0, 0.2, 1] as const,
+  ease: EASE_STANDARD,
 };
 
 const getPanelX = (isActive: boolean, isRoot: boolean): number | string => {

@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-const EASE = [0.4, 0, 0.2, 1] as const;
+import { EASE_STANDARD } from "@/lib/utils";
 
 interface CarouselState {
   index: number;
@@ -101,7 +101,7 @@ export function CarouselViewport({
         animate={{
           x: `-${carousel.index * (100 / carousel.visible)}%`,
         }}
-        transition={{ duration: 0.55, ease: EASE }}
+        transition={{ duration: 0.55, ease: EASE_STANDARD }}
         style={{ willChange: "transform" }}
       >
         {children}

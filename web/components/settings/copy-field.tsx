@@ -33,7 +33,7 @@ export function CopyField({
       className={cn(
         "flex items-center gap-2 rounded-md border p-2 transition-colors",
         copied
-          ? "border-green-500/50 bg-green-500/10"
+          ? "border-success/50 bg-success/10"
           : "border-border bg-muted/50",
         className
       )}
@@ -53,7 +53,7 @@ export function CopyField({
         onClick={handleCopy}
         className={cn(
           "mr-2 p-1 text-muted-foreground transition-colors hover:text-foreground",
-          copied && "text-green-600 hover:text-green-700"
+          copied && "text-success hover:text-success/80"
         )}
         title="Copy"
       >

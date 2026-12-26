@@ -4,14 +4,29 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: "Satoshi";
+  src: url("/webfonts/satashi.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   --font-sans: Satoshi, sans-serif;
 
   --shadow-bevel:
     inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.32);
+  --shadow-soft:
+    0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+  --shadow-large:
+    0 4px 8px rgba(0, 0, 0, 0.08), 0 16px 32px -8px rgba(0, 0, 0, 0.14);
+  --shadow-bevel-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card:
+    0 1px 1px rgba(0, 0, 0, 0.06), 0 3px 8px -1px rgba(0, 0, 0, 0.14);
 
   --spacing-navbar: 6.25rem;
-
   --spacing-dashboard-header: 9rem;
   --spacing-dashboard-content: calc(100dvh - var(--spacing-dashboard-header));
 
@@ -23,6 +38,8 @@
     100dvh - var(--spacing-dashboard-header) - var(--spacing-stepper-header) -
       var(--spacing-stepper-title) - var(--spacing-stepper-footer)
   );
+
+  --spacing-stat-card: 7rem;
 }
 
 @utility dashboard-canvas {
@@ -87,6 +104,10 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -127,7 +148,7 @@
   --secondary-foreground: #18181b;
 
   --muted: #f4f4f5;
-  --muted-foreground: #9ca3af;
+  --muted-foreground: #63636b;
 
   --accent: #b2ccff;
   --accent-foreground: #18181b;
@@ -135,8 +156,12 @@
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
+  --success: #15803d;
+  --warning: #b45309;
+  --info: #2563eb;
+
   --border: #ccc;
-  --input: #ccc;
+  --input: #8a8a8a;
   --ring: #2563eb;
 
   --chart-1: #e5e5e5;
@@ -180,6 +205,10 @@
 
   --destructive: #f87171;
   --destructive-foreground: #0f0f0f;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --info: #60a5fa;
 
   --border: #666;
   --input: #666;

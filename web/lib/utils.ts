@@ -6,3 +6,6 @@ export function formatDate(value: unknown): string {
   }
   return "—";
 }
+
+export const EASE_STANDARD = [0.4, 0, 0.2, 1] as const;
+export const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;

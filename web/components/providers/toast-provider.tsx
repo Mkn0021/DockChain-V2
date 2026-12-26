@@ -13,6 +13,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { EASE_STANDARD } from "@/lib/utils";
+
 export type ToastType = "success" | "error" | "info";
 
 interface Toast {
@@ -41,22 +43,22 @@ const TOAST_STYLES: Record<
   }
 > = {
   success: {
-    container: "bg-green-50 text-green-700 border-green-200",
-    icon: "text-green-600",
+    container: "bg-success/10 text-success border-success/30",
+    icon: "text-success",
     iconComponent: CircleCheck,
-    progressBg: "bg-green-500",
+    progressBg: "bg-success",
   },
   error: {
-    container: "bg-red-50 text-red-700 border-red-200",
-    icon: "text-red-600",
+    container: "bg-destructive/10 text-destructive border-destructive/30",
+    icon: "text-destructive",
     iconComponent: CircleX,
-    progressBg: "bg-red-500",
+    progressBg: "bg-destructive",
   },
   info: {
-    container: "bg-blue-50 text-blue-700 border-blue-200",
-    icon: "text-blue-600",
+    container: "bg-info/10 text-info border-info/30",
+    icon: "text-info",
     iconComponent: Info,
-    progressBg: "bg-blue-500",
+    progressBg: "bg-info",
   },
 };
 
@@ -65,19 +67,19 @@ const toastVariants = {
     opacity: 0,
     x: 24,
     scale: 0.98,
-    transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const },
+    transition: { duration: 0.2, ease: EASE_STANDARD },
   },
   center: {
     opacity: 1,
     x: 0,
     scale: 1,
-    transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] as const },
+    transition: { duration: 0.22, ease: EASE_STANDARD },
   },
   exit: {
     opacity: 0,
     x: 24,
     scale: 0.98,
-    transition: { duration: 0.15, ease: [0.4, 0, 0.2, 1] as const },
+    transition: { duration: 0.15, ease: EASE_STANDARD },
   },
 };
 
@@ -158,7 +160,7 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
       animate="center"
       exit="exit"
       style={{ willChange: "transform, opacity" }}
-      className={`relative flex items-center gap-3 overflow-hidden rounded-lg border bg-white px-6 py-4 font-sans text-base shadow-[0_2px_4px_rgba(0,0,0,0.1)] ${styles.container}`}
+      className={`relative flex items-center gap-3 overflow-hidden rounded-lg border bg-background px-6 py-4 font-sans text-base shadow-[0_2px_4px_rgba(0,0,0,0.1)] ${styles.container}`}
       onMouseEnter={handlePause}
       onMouseLeave={handleResume}
       role="alert"
@@ -175,7 +177,7 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
       >
         ×
       </button>
-      <div className="absolute right-0 bottom-0 left-0 h-1 overflow-hidden rounded-b-lg bg-gray-200">
+      <div className="absolute right-0 bottom-0 left-0 h-1 overflow-hidden rounded-b-lg bg-muted">
         <div
           className={`h-full ${styles.progressBg}`}
           style={{ width: `${timer.progress}%` }}

@@ -16,8 +16,7 @@ import { BsCheck } from "react-icons/bs";
 import { MdNavigateNext } from "react-icons/md";
 
 import { Button } from "@/components/ui/button";
-
-const EASE = [0.4, 0, 0.2, 1] as const;
+import { EASE_STANDARD } from "@/lib/utils";
 
 interface Step {
   title: string;
@@ -134,7 +133,7 @@ export function StepIndicator({
             initial={{ opacity: 0, filter: "blur(8px)" }}
             animate={{ opacity: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, filter: "blur(8px)" }}
-            transition={{ duration: 0.22, ease: EASE }}
+            transition={{ duration: 0.22, ease: EASE_STANDARD }}
             className="absolute inset-0 flex items-center justify-center"
           >
             {iconContent}
@@ -149,7 +148,7 @@ export function StepIndicator({
             initial={{ opacity: 0, filter: "blur(6px)" }}
             animate={{ opacity: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, filter: "blur(6px)" }}
-            transition={{ duration: 0.2, ease: EASE }}
+            transition={{ duration: 0.2, ease: EASE_STANDARD }}
             className={`ml-2 whitespace-nowrap ${
               isActive
                 ? "block text-foreground"
@@ -166,7 +165,7 @@ export function StepIndicator({
           <motion.div
             initial={false}
             animate={{ scaleX: isCompleted ? 1 : 0 }}
-            transition={{ duration: 0.45, ease: EASE }}
+            transition={{ duration: 0.45, ease: EASE_STANDARD }}
             style={{ transformOrigin: "left", willChange: "transform" }}
             className="absolute -top-px right-0 left-0 h-px bg-primary"
           />
@@ -264,7 +263,7 @@ export const StepperLayout: FC<StepperProps> = ({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: EASE }}
+            transition={{ duration: 0.2, ease: EASE_STANDARD }}
             className="flex w-full flex-col items-center justify-start"
           >
             {children}

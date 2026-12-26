@@ -452,7 +452,7 @@ export function BatchesTable({
                 handleConfirmCancel();
               }}
               disabled={cancel.isPending}
-              className="text-destructive-foreground bg-destructive hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {cancel.isPending ? "Cancelling…" : "Cancel batch"}
             </AlertDialogAction>

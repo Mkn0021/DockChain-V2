@@ -26,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { EASE_STANDARD } from "@/lib/utils";
 
 import { useDataTableContext } from "./provider";
 import { DataTableEmpty, DataTableError, DataTableSkeleton } from "./states";
@@ -49,7 +50,7 @@ const BODY_VARIANTS = {
   center: {
     opacity: 1,
     filter: "blur(0px)",
-    transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] as const },
+    transition: { duration: 0.22, ease: EASE_STANDARD },
   },
   exit: {
     opacity: 0,

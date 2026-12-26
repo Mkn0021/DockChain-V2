@@ -231,7 +231,7 @@ function WalletActions({
                   e.preventDefault();
                   handleCompromise();
                 }}
-                className="text-destructive-foreground bg-destructive hover:bg-destructive/90"
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 {prepareCompromise.isPending
                   ? "Processing…"
@@ -300,12 +300,10 @@ function WalletDetailContent({
   return (
     <>
       {wallet.domain && !wallet.domainVerifiedAt && (
-        <Alert className="border-amber-500/50 bg-amber-500/10">
-          <AlertCircle className="size-4 text-amber-600" />
-          <AlertTitle className="text-amber-800">
-            Domain not verified
-          </AlertTitle>
-          <AlertDescription className="text-amber-700/80">
+        <Alert className="border-warning/50 bg-warning/10">
+          <AlertCircle className="size-4 text-warning" />
+          <AlertTitle className="text-warning">Domain not verified</AlertTitle>
+          <AlertDescription className="text-warning/80">
             Add the following TXT record to your DNS provider to verify
             ownership of {wallet.domain}.
           </AlertDescription>
@@ -352,7 +350,7 @@ function WalletDetailContent({
                     onClick={() => copyToClipboard(dnsRecordValue)}
                   >
                     {copied ? (
-                      <Check className="size-4 text-green-600" />
+                      <Check className="size-4 text-success" />
                     ) : (
                       <Copy className="size-4" />
                     )}
@@ -390,7 +388,7 @@ function WalletDetailContent({
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleDelete}
-                    className="text-destructive-foreground bg-destructive hover:bg-destructive/90"
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
                     {del.isPending ? "Deleting…" : "Delete"}
                   </AlertDialogAction>

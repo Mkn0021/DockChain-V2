@@ -3,6 +3,8 @@
 import { motion } from "motion/react";
 import { FaChevronRight } from "react-icons/fa";
 
+import { EASE_STANDARD } from "@/lib/utils";
+
 import { MenuItem } from "../ui/menu-item";
 
 import type { NavItem } from "./menu-config";
@@ -29,7 +31,7 @@ const itemVariants = {
   center: {
     opacity: 1,
     x: 0,
-    transition: { duration: 0.25, ease: [0.4, 0, 0.2, 1] as const },
+    transition: { duration: 0.25, ease: EASE_STANDARD },
   },
 };
 

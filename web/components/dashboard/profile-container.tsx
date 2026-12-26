@@ -51,7 +51,7 @@ function ProfileAvatar({ initials, colorClass }: ProfileAvatarProps) {
     <DropdownMenuTrigger
       aria-label="Profile menu"
       className={cn(
-        "shadow-soft flex size-10 cursor-pointer items-center justify-center rounded-full text-sm font-semibold text-white transition-all duration-200 hover:scale-110",
+        "flex size-10 cursor-pointer items-center justify-center rounded-full text-sm font-semibold text-white shadow-soft transition-all duration-200 hover:scale-110",
         colorClass
       )}
     >

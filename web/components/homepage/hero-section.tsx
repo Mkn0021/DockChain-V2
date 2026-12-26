@@ -6,6 +6,8 @@ import { MotionConfig, motion } from "motion/react";
 import Link from "next/link";
 import { useRef } from "react";
 
+import { EASE_OUT_EXPO } from "@/lib/utils";
+
 import { buttonVariants } from "../ui/button";
 import { FramedCard, FramedCardInner } from "../ui/framed-card";
 import { GradientBackground } from "../ui/gradient-background";
@@ -69,8 +71,6 @@ export function HeroSection() {
   );
 }
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 function HeroShowcase() {
   const ref = useRef<HTMLDivElement>(null);
   const { phase, reached } = useHeroStory(ref);
@@ -89,7 +89,7 @@ function HeroShowcase() {
               animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
               className="origin-top"
               initial={{ opacity: 0, rotateX: 28, scale: 0.92, y: 90 }}
-              transition={{ duration: 1.2, ease: EASE }}
+              transition={{ duration: 1.2, ease: EASE_OUT_EXPO }}
             >
               <FramedCard>
                 <FramedCardInner>
@@ -103,7 +103,7 @@ function HeroShowcase() {
             animate={{ opacity: 1, x: 0 }}
             className="absolute bottom-[6%] left-0 z-10 hidden md:block"
             initial={{ opacity: 0, x: -48 }}
-            transition={{ delay: 1.1, duration: 0.8, ease: EASE }}
+            transition={{ delay: 1.1, duration: 0.8, ease: EASE_OUT_EXPO }}
           >
             <KeyFeatures />
           </motion.div>
@@ -112,7 +112,7 @@ function HeroShowcase() {
             <motion.div
               animate={{ opacity: 1, rotate: 0, y: 0 }}
               initial={{ opacity: 0, rotate: 6, y: 120 }}
-              transition={{ delay: 1.3, duration: 0.9, ease: EASE }}
+              transition={{ delay: 1.3, duration: 0.9, ease: EASE_OUT_EXPO }}
             >
               <PhonePreview phase={phase} />
             </motion.div>
@@ -144,8 +144,7 @@ export function KeyFeatures({ features = KEY_FEATURES }: KeyFeaturesProps) {
             <div
               className={cn(
                 "flex size-8 shrink-0 items-center justify-center rounded-full",
-                "bg-primary text-primary-foreground",
-                "shadow-[inset_0_2px_0_rgba(255,255,255,0.3),inset_0_-2px_0_rgba(0,0,0,0.25)]"
+                "bg-primary text-primary-foreground shadow-bevel"
               )}
             >
               <Check className="size-5" strokeWidth={3} />

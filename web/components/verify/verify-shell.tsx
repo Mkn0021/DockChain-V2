@@ -4,7 +4,11 @@ import { cn } from "cn";
 
 import { buttonVariants } from "@/components/ui/button";
 import { FramedCard, FramedCardInner } from "@/components/ui/framed-card";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  SkeletonButton,
+  SkeletonDetailItem,
+  SkeletonText,
+} from "@/components/ui/skeleton";
 
 import type { ReactNode } from "react";
 
@@ -77,23 +81,17 @@ export function VerifySkeleton() {
     >
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-9 w-64" />
-          <Skeleton className="h-4 w-80" />
+          <SkeletonText className="h-9 w-64" />
+          <SkeletonText className="h-4 w-80" />
         </div>
         <div className="flex items-center justify-between gap-4">
-          <Skeleton className="h-10 w-28 rounded-full" />
-          <Skeleton className="h-10 w-32 rounded-full" />
+          <SkeletonButton size="lg" className="w-28" />
+          <SkeletonButton size="lg" className="w-32" />
         </div>
       </div>
       <div className="grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2">
         {SKELETON_ROWS.map((key) => (
-          <div key={key} className="flex items-center gap-3 p-3">
-            <Skeleton className="size-14 shrink-0 rounded-md" />
-            <div className="flex flex-1 flex-col gap-2">
-              <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-5 w-40" />
-            </div>
-          </div>
+          <SkeletonDetailItem key={key} />
         ))}
       </div>
     </div>

@@ -198,17 +198,15 @@ function TemplateCardSkeleton() {
       aria-hidden
       className={cn(
         "group relative h-auto w-full rounded-lg p-2",
-        "bg-white/55 backdrop-blur-md dark:bg-white/10",
-        "border border-black/9 dark:border-white/15",
-        "shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(0,0,0,0.04)]"
+        "bg-white/55 shadow-bevel-card backdrop-blur-md dark:bg-white/10",
+        "border border-black/9 dark:border-white/15"
       )}
     >
       <div
         className={cn(
           "relative h-full w-full overflow-hidden rounded-lg",
-          "bg-background dark:bg-white",
-          "border border-black/10 dark:border-white/20",
-          "shadow-[0_1px_1px_rgba(0,0,0,0.06),0_3px_8px_-1px_rgba(0,0,0,0.14)]"
+          "bg-background shadow-card dark:bg-white",
+          "border border-black/10 dark:border-white/20"
         )}
       >
         <div className="aspect-4/3 w-full animate-pulse bg-muted" />

@@ -24,7 +24,7 @@ function SystemHealthSkeleton() {
         {["rpc", "indexer", "relayer"].map((item) => (
           <Skeleton
             key={item}
-            className="h-28 rounded-2xl border border-border"
+            className="h-stat-card rounded-2xl border border-border"
           />
         ))}
       </div>

@@ -32,9 +32,8 @@ export function TemplateCardWrapper({
       onMouseLeave={() => setHovered(false)}
       className={cn(
         "group relative h-auto w-full rounded-lg p-2",
-        "bg-white/55 backdrop-blur-md dark:bg-white/10",
+        "bg-white/55 shadow-bevel-card backdrop-blur-md dark:bg-white/10",
         "border border-black/9 dark:border-white/15",
-        "shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(0,0,0,0.04)]",
         "transition-colors duration-200",
         selected && "border-primary/80 bg-primary/4",
         className
@@ -43,9 +42,8 @@ export function TemplateCardWrapper({
       <div
         className={cn(
           "relative h-auto w-full overflow-hidden rounded-lg",
-          "bg-background dark:bg-white",
+          "bg-background shadow-card dark:bg-white",
           "border border-black/10 dark:border-white/20",
-          "shadow-[0_1px_1px_rgba(0,0,0,0.06),0_3px_8px_-1px_rgba(0,0,0,0.14)]",
           "transition-shadow duration-200",
           "group-hover:shadow-[0_1px_2px_rgba(0,0,0,0.07),0_5px_12px_-2px_rgba(0,0,0,0.18)]",
           "dark:shadow-[0_1px_1px_rgba(0,0,0,0.3),0_3px_8px_-1px_rgba(0,0,0,0.4)]"

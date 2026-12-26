@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 
 import { getPageInfo } from "@/lib/dashboard/get-page-info";
+import { EASE_STANDARD } from "@/lib/utils";
 
 import { SectionHeader } from "../ui/section";
 
@@ -24,7 +25,7 @@ const titleVariants = {
 
 const titleTransition = {
   duration: 0.15,
-  ease: [0.4, 0, 0.2, 1] as const,
+  ease: EASE_STANDARD,
 };
 
 export function DashboardHeader({

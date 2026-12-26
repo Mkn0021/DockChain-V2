@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 
+import { EASE_STANDARD } from "@/lib/utils";
+
 import { getPanelFromPath, type NavKey } from "./menu-config";
 import { useOrg } from "./org-provider";
 
@@ -52,7 +54,7 @@ const getDirection = (prev: NavKey | null, current: NavKey): Direction => {
 
 const transition = {
   duration: 0.25,
-  ease: [0.4, 0, 0.2, 1] as const,
+  ease: EASE_STANDARD,
 };
 
 export function PageTransition({ children }: PageTransitionProps) {

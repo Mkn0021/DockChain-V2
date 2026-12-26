@@ -8,6 +8,7 @@ import { useStepper } from "@/components/dashboard/stepper";
 import { SvgDropzone } from "@/components/templates/svg-dropzone";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { EASE_OUT_EXPO } from "@/lib/utils";
 
 const INSTRUCTIONS = [
   "Upload an SVG containing {{placeholder}} tokens for dynamic fields.",
@@ -34,7 +35,7 @@ interface UploadFormProps {
 
 const transition = {
   duration: 0.25,
-  ease: [0.22, 1, 0.36, 1] as const,
+  ease: EASE_OUT_EXPO,
 };
 
 export default function UploadStep({

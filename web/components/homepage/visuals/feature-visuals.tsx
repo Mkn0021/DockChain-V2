@@ -11,8 +11,10 @@ import {
 } from "react";
 import { FaWallet } from "react-icons/fa";
 
-import { PhoneBody } from "./phone-preview";
+import { EASE_OUT_EXPO } from "@/lib/utils";
+
 import "./visuals.css";
+import { PhoneBody } from "./phone-preview";
 
 const EASE = [0.25, 0.1, 0.25, 1] as const;
 
@@ -353,7 +355,7 @@ export function SignVisual() {
               opacity: tween(0.25),
               y: {
                 duration: reducedMotion ? 0 : 0.4,
-                ease: [0.22, 1, 0.36, 1],
+                ease: EASE_OUT_EXPO,
               },
             }}
           >

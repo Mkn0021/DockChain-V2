@@ -23,6 +23,7 @@ import { buttonVariants } from "@/components/ui/button";
 import Logo from "@/components/ui/logo";
 import { MenuItem } from "@/components/ui/menu-item";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { EASE_OUT_EXPO } from "@/lib/utils";
 
 import type { Phase } from "./use-hero-story";
 
@@ -111,7 +112,7 @@ function Rise({
       animate={{ opacity: 1, y: 0 }}
       className={className}
       initial={{ opacity: 0, y: 24 }}
-      transition={{ delay, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ delay, duration: 0.6, ease: EASE_OUT_EXPO }}
     >
       {children}
     </motion.div>
@@ -257,7 +258,7 @@ function SignRequest({ open }: { open: boolean }) {
             animate={{ x: 0, y: 0 }}
             className="absolute bottom-3 left-1/2"
             initial={{ x: 130, y: 90 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.9, ease: EASE_OUT_EXPO }}
           >
             <MacPointingHand />
           </motion.span>
@@ -298,7 +299,7 @@ export function DashboardPreview({ phase, reached }: Props) {
         </aside>
 
         <div className="relative min-w-0 flex-1 dashboard-canvas px-10">
-          <div className="flex h-28 items-center justify-between">
+          <div className="flex h-stat-card items-center justify-between">
             <div>
               <div className="text-3xl font-medium tracking-tight">
                 Dashboard

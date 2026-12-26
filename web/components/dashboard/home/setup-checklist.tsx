@@ -77,7 +77,7 @@ export function SetupChecklist({
             >
               <div className="flex items-center gap-3">
                 {step.done ? (
-                  <CheckCircle2 className="size-5 text-green-600" />
+                  <CheckCircle2 className="size-5 text-success" />
                 ) : (
                   <Circle className="size-5 text-muted-foreground" />
                 )}

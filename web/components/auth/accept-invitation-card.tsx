@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SkeletonButton, SkeletonText } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth/client";
 
 interface InvitationData {
@@ -37,12 +37,12 @@ function InvitationCardSkeleton() {
       aria-label="Loading invitation"
     >
       <div className="space-y-2 text-center">
-        <Skeleton className="mx-auto h-8 w-56" />
-        <Skeleton className="mx-auto h-4 w-64" />
+        <SkeletonText className="mx-auto h-8 w-56" />
+        <SkeletonText className="mx-auto h-4 w-64" />
       </div>
       <div className="mt-6 flex gap-2">
-        <Skeleton className="h-14 flex-1 rounded-full" />
-        <Skeleton className="h-14 flex-1 rounded-full" />
+        <SkeletonButton className="flex-1" />
+        <SkeletonButton className="flex-1" />
       </div>
     </Card>
   );

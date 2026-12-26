@@ -5,24 +5,26 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
+import { EASE_STANDARD } from "@/lib/utils";
+
 const dropdownVariants = {
   enter: {
     opacity: 0,
     scale: 0.96,
     y: -6,
-    transition: { duration: 0.15, ease: [0.4, 0, 0.2, 1] as const },
+    transition: { duration: 0.15, ease: EASE_STANDARD },
   },
   center: {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: { duration: 0.18, ease: [0.4, 0, 0.2, 1] as const },
+    transition: { duration: 0.18, ease: EASE_STANDARD },
   },
   exit: {
     opacity: 0,
     scale: 0.96,
     y: -6,
-    transition: { duration: 0.12, ease: [0.4, 0, 0.2, 1] as const },
+    transition: { duration: 0.12, ease: EASE_STANDARD },
   },
 };
 
@@ -286,7 +288,7 @@ function DropdownMenuContent({
             visibility: position ? "visible" : "hidden",
           }}
           className={cn(
-            "shadow-large z-50 transform-gpu rounded-3xl border border-border bg-background p-2 text-popover-foreground outline-none [&>*:last-child]:rounded-b-2xl",
+            "z-50 transform-gpu rounded-3xl border border-border bg-background p-2 text-popover-foreground shadow-large outline-none [&>*:last-child]:rounded-b-2xl",
             className
           )}
           {...props}

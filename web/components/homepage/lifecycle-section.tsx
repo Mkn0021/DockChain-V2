@@ -9,6 +9,8 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
+import { EASE_OUT_EXPO } from "@/lib/utils";
+
 import { Section, SectionHeader } from "../ui/section";
 import { StatusBadge, type BadgeTone } from "../ui/status-badge";
 
@@ -69,7 +71,6 @@ const STAGES: DocStage[] = [
   },
 ];
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 const LINE_MS = 1400;
 const HOLD_MS = 800;
 const WRAP_MS = 800;
@@ -258,7 +259,7 @@ export function LifecycleSection() {
                     transition={{
                       duration: current ? 0.55 : 0.3,
                       delay: current ? 0.1 : 0,
-                      ease: EASE,
+                      ease: EASE_OUT_EXPO,
                     }}
                   >
                     <div>

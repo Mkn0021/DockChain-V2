@@ -11,7 +11,7 @@ import { toast } from "@/components/providers/toast-provider";
 import { PageError } from "@/components/settings/page-states";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonBadge } from "@/components/ui/skeleton";
 import {
   useBatch,
   useRetryBatch,
@@ -124,7 +124,7 @@ function BatchStepperSkeleton() {
       aria-hidden
     >
       {STEPS.map((step) => (
-        <Skeleton key={step.title} className="h-8 w-24 rounded-full" />
+        <SkeletonBadge key={step.title} />
       ))}
     </div>
   );

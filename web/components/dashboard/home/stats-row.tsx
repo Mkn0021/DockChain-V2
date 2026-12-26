@@ -39,7 +39,7 @@ export function StatsRow({ organizationId, organizationSlug }: StatsRowProps) {
         {[0, 1, 2, 3].map((i) => (
           <Skeleton
             key={i}
-            className="h-28 rounded-2xl border border-border/70"
+            className="h-stat-card rounded-2xl border border-border/70"
           />
         ))}
       </div>
@@ -52,7 +52,7 @@ export function StatsRow({ organizationId, organizationSlug }: StatsRowProps) {
         title="Issued"
         value={issuedDocs.data?.meta.total ?? 0}
         icon={FileText}
-        iconClassName="bg-blue-500/10 text-blue-600"
+        iconClassName="bg-info/10 text-info"
         href={`/${organizationSlug}/documents?status=issued`}
       />
 
