@@ -23,7 +23,7 @@ export function DataTableToolbar({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-end gap-3 pt-6 pr-6",
+        "flex flex-wrap items-end gap-3 pr-6",
         sticky && "sticky top-0 z-20 pt-1 pb-6",
         className
       )}

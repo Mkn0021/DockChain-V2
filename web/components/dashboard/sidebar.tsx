@@ -55,8 +55,6 @@ export function Sidebar({ open, onClose, isMobile }: SidebarProps) {
     }
   }, [pathname, onClose]);
 
-  // Below lg the sidebar is a drawer: move focus in, close on Escape, and
-  // hand focus back to whatever opened it.
   useEffect(() => {
     if (!(open && isMobile)) {
       return;

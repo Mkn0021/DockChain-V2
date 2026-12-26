@@ -42,12 +42,6 @@
   --spacing-stat-card: 7rem;
 }
 
-@media (max-width: 767px) {
-  :root {
-    --spacing-dashboard-header: 5.5rem;
-  }
-}
-
 @utility dashboard-canvas {
   background-color: color-mix(in srgb, var(--background) 88%, #dce7ff);
 

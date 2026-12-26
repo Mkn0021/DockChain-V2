@@ -55,7 +55,9 @@ export function DashboardHeader({
                 {title}
               </SectionHeader>
               {subtitle && (
-                <p className="text-sm text-muted-foreground">{subtitle}</p>
+                <p className="hidden sm:block text-sm text-muted-foreground">
+                  {subtitle}
+                </p>
               )}
             </motion.div>
           </AnimatePresence>

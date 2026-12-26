@@ -20,7 +20,7 @@ export function DataTablePage({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 py-6">
       {headerAction ? (
         <div className="flex justify-end">{headerAction}</div>
       ) : null}

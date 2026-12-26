@@ -191,16 +191,8 @@ export function BatchDetailView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <BackLink href={`/${organizationSlug}/batches`} label="Batches" />
-          {isPending ? null : (
-            <StatusBadge
-              label={query.data.status.replaceAll("_", " ")}
-              tone={BATCH_STATUS_TONE[query.data.status]}
-            />
-          )}
-        </div>
+      <div className="flex items-center">
+        <BackLink href={`/${organizationSlug}/batches`} label="Batches" />
       </div>
 
       {isPending ? (
@@ -278,7 +270,20 @@ function BatchDetailContent({
         <Identifier value={batch.issuerWalletId} label="wallet ID" />
       ),
     },
-    { icon: FileText, label: "Documents", value: batch.leafCount ?? "—" },
+    {
+      icon: FileText,
+      label: "Documents",
+      value: (
+        <span className="flex items-center gap-2">
+          <span>{batch.leafCount ?? "—"}</span>
+          <StatusBadge
+            label={batch.status.replaceAll("_", " ")}
+            tone={BATCH_STATUS_TONE[batch.status]}
+            className="shrink-0"
+          />
+        </span>
+      ),
+    },
     {
       icon: Calendar,
       label: "Sealed",
