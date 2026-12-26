@@ -27,6 +27,7 @@ import {
   type InvitationRow,
 } from "@/lib/api/queries/invitations";
 import { can } from "@/lib/auth/permissions";
+import { useTableParams } from "@/lib/use-table-params";
 import { formatDate } from "@/lib/utils";
 
 const ROLE_TONE: Record<string, BadgeTone> = {
@@ -93,9 +94,8 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
   const { role } = useOrg();
   const query = useInvitations(organizationId);
   const cancelMutation = useCancelInvitation(organizationId);
-  const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const { page, pageSize, search, setPage, setPageSize, setSearch } =
+    useTableParams({ defaultPageSize: 10 });
 
   const canCancel = can(role, "invitation", "cancel");
 
@@ -205,10 +205,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
   return (
     <DataTableProvider
       search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      onSearchChange={setSearch}
       isPending={query.isPending}
     >
       <DataTableToolbar>
@@ -224,6 +221,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
         errorMessage={
           query.error instanceof Error ? query.error.message : undefined
         }
+        onRetry={() => query.refetch()}
         emptyMessage={
           search.trim()
             ? "No invitations match your search."
@@ -239,10 +237,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
           last: lastRow,
           total,
           pageSize,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setPage(1);
-          },
+          onPageSizeChange: setPageSize,
           currentPage: page,
           totalPages,
           onPageChange: setPage,

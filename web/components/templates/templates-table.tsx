@@ -24,6 +24,7 @@ import {
 import { MenuItem } from "@/components/ui/menu-item";
 import { useArchiveTemplate, useTemplates } from "@/lib/api/queries/templates";
 import { can } from "@/lib/auth/permissions";
+import { useTableParams } from "@/lib/use-table-params";
 import { formatDate } from "@/lib/utils";
 
 interface TemplateRow {
@@ -112,9 +113,8 @@ export function TemplatesTable({
   organizationSlug: string;
 }) {
   const { role } = useOrg();
-  const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const { page, pageSize, search, setPage, setPageSize, setSearch } =
+    useTableParams({ defaultPageSize: 10 });
 
   const offset = (page - 1) * pageSize;
   const query = useTemplates(organizationId, pageSize, offset);
@@ -207,14 +207,11 @@ export function TemplatesTable({
   return (
     <DataTableProvider
       search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      onSearchChange={setSearch}
       isPending={query.isPending}
     >
       <DataTableToolbar>
-        <DataTableSearch placeholder="Search templates…" />
+        <DataTableSearch placeholder="Search this page…" />
         <DataTableCount total={total} unit="templates" />
       </DataTableToolbar>
 
@@ -226,7 +223,12 @@ export function TemplatesTable({
         errorMessage={
           query.error instanceof Error ? query.error.message : undefined
         }
-        emptyMessage="No templates yet."
+        onRetry={() => query.refetch()}
+        emptyMessage={
+          search.trim()
+            ? "No templates match your search."
+            : "No templates yet."
+        }
         skeletonRows={Math.min(pageSize, 10)}
         skeletonWidths={["w-32", "w-24", "w-8"]}
         dimWhenRefetching
@@ -239,10 +241,7 @@ export function TemplatesTable({
           last: lastRow,
           total,
           pageSize,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setPage(1);
-          },
+          onPageSizeChange: setPageSize,
           currentPage: page,
           totalPages,
           onPageChange: setPage,

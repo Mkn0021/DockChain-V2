@@ -2,7 +2,6 @@
 
 import { FileText, MoreHorizontal, RotateCcw, XCircle } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { FormAlert } from "@/components/auth/form-alert";
@@ -42,6 +41,7 @@ import {
 } from "@/lib/api/queries/batches";
 import { useWallets } from "@/lib/api/queries/wallets";
 import { can } from "@/lib/auth/permissions";
+import { useTableParams } from "@/lib/use-table-params";
 import { formatDate } from "@/lib/utils";
 
 const STATUS_OPTIONS = [
@@ -70,11 +70,6 @@ const STATUS_TONE: Record<BatchListRow["status"], BadgeTone> = {
 
 function readStatus(raw: string): StatusValue {
   return VALID_STATUSES.has(raw) ? (raw as StatusValue) : "";
-}
-
-function readPositiveInt(raw: string | null, fallback: number): number {
-  const parsed = Number(raw ?? "");
-  return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : fallback;
 }
 
 function buildWalletOptions(wallets: { id: string; label: string }[]) {
@@ -274,27 +269,14 @@ export function BatchesTable({
   organizationSlug: string;
   role: string | null;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { page, pageSize, extra, setPage, setPageSize, setExtra } =
+    useTableParams({
+      defaultPageSize: 20,
+      extraKeys: ["status", "issuerWalletId"],
+    });
 
-  const status = readStatus(searchParams.get("status") ?? "");
-  const walletId = searchParams.get("issuerWalletId") ?? "";
-  const page = readPositiveInt(searchParams.get("page"), 1);
-  const pageSize = readPositiveInt(searchParams.get("pageSize"), 20);
-
-  function updateParams(patch: Record<string, string | null>) {
-    const next = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(patch)) {
-      if (value === null || value === "") {
-        next.delete(key);
-      } else {
-        next.set(key, value);
-      }
-    }
-    const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }
+  const status = readStatus(extra.status ?? "");
+  const walletId = extra.issuerWalletId ?? "";
 
   const [pendingCancel, setPendingCancel] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState("");
@@ -376,15 +358,13 @@ export function BatchesTable({
             label={activeStatusLabel}
             options={STATUS_OPTIONS}
             value={status}
-            onChange={(next) => updateParams({ status: next, page: "1" })}
+            onChange={(next) => setExtra("status", next)}
           />
           <DataTableFilter
             label={activeWalletLabel}
             options={walletOptions}
             value={walletId}
-            onChange={(next) =>
-              updateParams({ issuerWalletId: next, page: "1" })
-            }
+            onChange={(next) => setExtra("issuerWalletId", next)}
           />
           <DataTableCount total={total} unit="batches" />
         </DataTableToolbar>
@@ -397,7 +377,12 @@ export function BatchesTable({
           errorMessage={
             query.error instanceof Error ? query.error.message : undefined
           }
-          emptyMessage="No batches yet. Seal a batch to get started."
+          onRetry={() => query.refetch()}
+          emptyMessage={
+            status || walletId
+              ? "No batches match your filters."
+              : "No batches yet. Seal a batch to get started."
+          }
           skeletonRows={Math.min(pageSize, 10)}
           skeletonWidths={["w-24", "w-24", "w-12", "w-24", "w-24", "w-8"]}
           bodyKey={`${status}-${walletId}-${page}`}
@@ -411,12 +396,10 @@ export function BatchesTable({
             last: lastRow,
             total,
             pageSize,
-            onPageSizeChange: (size) =>
-              updateParams({ pageSize: String(size), page: "1" }),
+            onPageSizeChange: setPageSize,
             currentPage: page,
             totalPages,
-            onPageChange: (nextPage) =>
-              updateParams({ page: String(nextPage) }),
+            onPageChange: setPage,
           }}
           unit="batches"
         />

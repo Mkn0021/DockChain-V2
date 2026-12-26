@@ -74,6 +74,19 @@ function DefaultAnimatedBody({ children }: { children: ReactNode }) {
   );
 }
 
+function ariaSortFor(column: {
+  getIsSorted: () => false | "asc" | "desc";
+}): "ascending" | "descending" | "none" {
+  const sorted = column.getIsSorted();
+  if (sorted === "asc") {
+    return "ascending";
+  }
+  if (sorted === "desc") {
+    return "descending";
+  }
+  return "none";
+}
+
 export function DataTableColumnHeader({
   column,
   title,
@@ -115,7 +128,9 @@ interface DataTableProps<T extends RowData> {
   isError?: boolean;
   errorTitle?: string;
   errorMessage?: string;
+  onRetry?: () => void;
   emptyMessage?: string;
+  emptyState?: ReactNode;
   skeletonRows?: number;
   skeletonWidths?: string[];
   dimWhenRefetching?: boolean;
@@ -131,7 +146,9 @@ export function DataTable<T extends RowData>({
   isError = false,
   errorTitle = "Failed to load data",
   errorMessage,
+  onRetry,
   emptyMessage = "Nothing here yet.",
+  emptyState,
   skeletonRows = 5,
   skeletonWidths,
   dimWhenRefetching = false,
@@ -153,7 +170,6 @@ export function DataTable<T extends RowData>({
     },
   });
 
-  const showSkeleton = isPending || isRefetching;
   const { rows } = table.getRowModel();
 
   let bodyContent: ReactNode;
@@ -162,11 +178,15 @@ export function DataTable<T extends RowData>({
     bodyContent = (
       <TableRow>
         <TableCell colSpan={columns.length} className="p-0">
-          <DataTableError title={errorTitle} message={errorMessage} />
+          <DataTableError
+            title={errorTitle}
+            message={errorMessage}
+            onRetry={onRetry}
+          />
         </TableCell>
       </TableRow>
     );
-  } else if (showSkeleton) {
+  } else if (isPending) {
     bodyContent = (
       <DataTableSkeleton
         rows={skeletonRows}
@@ -175,7 +195,13 @@ export function DataTable<T extends RowData>({
       />
     );
   } else if (rows.length === 0) {
-    bodyContent = (
+    bodyContent = emptyState ? (
+      <TableRow>
+        <TableCell colSpan={columns.length} className="p-0">
+          {emptyState}
+        </TableCell>
+      </TableRow>
+    ) : (
       <DataTableEmpty colSpan={columns.length} message={emptyMessage} />
     );
   } else {
@@ -194,7 +220,7 @@ export function DataTable<T extends RowData>({
     <div
       className={cn(
         "overflow-hidden rounded-md border border-border bg-card transition-opacity",
-        dimWhenRefetching && isRefetching && !showSkeleton && "opacity-60",
+        dimWhenRefetching && isRefetching && !isPending && "opacity-60",
         className
       )}
     >
@@ -203,7 +229,15 @@ export function DataTable<T extends RowData>({
           {table.getHeaderGroups().map((hg) => (
             <TableRow key={hg.id} className="hover:bg-transparent">
               {hg.headers.map((header) => (
-                <TableHead key={header.id} className="h-16 border-b px-6">
+                <TableHead
+                  key={header.id}
+                  aria-sort={
+                    header.column.getCanSort()
+                      ? ariaSortFor(header.column)
+                      : undefined
+                  }
+                  className="h-table-head border-b px-6"
+                >
                   {flexRender(
                     header.column.columnDef.header,
                     header.getContext()

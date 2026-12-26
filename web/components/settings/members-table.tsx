@@ -30,6 +30,7 @@ import {
   useUpdateMemberRole,
 } from "@/lib/api/queries/members";
 import { can } from "@/lib/auth/permissions";
+import { useTableParams } from "@/lib/use-table-params";
 
 const ASSIGNABLE_ROLES: MemberRole[] = ["admin", "issuer", "viewer"];
 export const MAX_MEMBERS = 100;
@@ -124,9 +125,8 @@ function MemberActionsMenu({
 
 export function MembersTable({ organizationId }: { organizationId: string }) {
   const { user, role } = useOrg();
-  const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const { page, pageSize, search, setPage, setPageSize, setSearch } =
+    useTableParams({ defaultPageSize: 10 });
 
   const offset = (page - 1) * pageSize;
   const query = useMembers(organizationId, pageSize, offset);
@@ -243,14 +243,11 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
   return (
     <DataTableProvider
       search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      onSearchChange={setSearch}
       isPending={query.isPending}
     >
       <DataTableToolbar>
-        <DataTableSearch placeholder="Search by name or email…" />
+        <DataTableSearch placeholder="Search this page…" />
         <DataTableCount total={total} unit="members" />
       </DataTableToolbar>
 
@@ -262,7 +259,10 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
         errorMessage={
           query.error instanceof Error ? query.error.message : undefined
         }
-        emptyMessage="No members match."
+        onRetry={() => query.refetch()}
+        emptyMessage={
+          search.trim() ? "No members match your search." : "No members match."
+        }
         skeletonRows={Math.min(pageSize, 10)}
         skeletonWidths={["w-24", "w-32", "w-16", "w-8"]}
         dimWhenRefetching
@@ -275,10 +275,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
           last: lastRow,
           total,
           pageSize,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setPage(1);
-          },
+          onPageSizeChange: setPageSize,
           currentPage: page,
           totalPages,
           onPageChange: setPage,

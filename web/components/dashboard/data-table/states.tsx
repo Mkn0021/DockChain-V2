@@ -65,9 +65,11 @@ export function DataTableEmpty({
 export function DataTableError({
   title,
   message,
+  onRetry,
 }: {
   title: string;
   message?: string;
+  onRetry?: () => void;
 }) {
-  return <PageError title={title} message={message} />;
+  return <PageError title={title} message={message} onRetry={onRetry} />;
 }

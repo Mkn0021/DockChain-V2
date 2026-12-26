@@ -51,8 +51,8 @@ export function DataTablePagination({
   const isDisabled = disabled ?? ctx.isPending;
 
   return (
-    <div className="flex items-center justify-between gap-3 px-6 text-xs text-muted-foreground">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-6 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="text-foreground/70">
           {first}–{last} of {total}
           {unit ? ` ${unit}` : ""}

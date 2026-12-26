@@ -21,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { StatusBadge, type BadgeTone } from "@/components/ui/status-badge";
 import { useAuditLogs, type AuditLogRow } from "@/lib/api/queries/audit-logs";
+import { useTableParams } from "@/lib/use-table-params";
 import { formatDate } from "@/lib/utils";
 
 const TARGET_TYPES = [
@@ -176,13 +177,91 @@ function AuditLogDetailsDialog({
     </Dialog>
   );
 }
-export function AuditLogTable({ organizationId }: { organizationId: string }) {
-  const [targetType, setTargetType] = useState("");
-  const [action, setAction] = useState("");
-  const [actorId, setActorId] = useState("");
-  const [targetId, setTargetId] = useState("");
-  const [pageSize, setPageSize] = useState(20);
-  const [page, setPage] = useState(1);
+
+function AuditLogToolbar({
+  activeTargetLabel,
+  targetType,
+  action,
+  actorId,
+  targetId,
+  total,
+  onChange,
+}: {
+  activeTargetLabel: string;
+  targetType: string;
+  action: string;
+  actorId: string;
+  targetId: string;
+  total: number;
+  onChange: (key: string, value: string) => void;
+}) {
+  return (
+    <DataTableToolbar>
+      <DataTableFilter
+        label={activeTargetLabel}
+        options={TARGET_TYPES}
+        value={targetType}
+        onChange={(val) => onChange("targetType", val)}
+      />
+      <Input
+        placeholder="Filter by action…"
+        value={action}
+        onChange={(e) => onChange("action", e.target.value)}
+        className="h-table-toolbar w-45"
+      />
+      <Input
+        placeholder="Actor ID…"
+        value={actorId}
+        onChange={(e) => onChange("actorId", e.target.value)}
+        className="h-table-toolbar w-35"
+      />
+      <Input
+        placeholder="Target ID…"
+        value={targetId}
+        onChange={(e) => onChange("targetId", e.target.value)}
+        className="h-table-toolbar w-35"
+      />
+      <DataTableCount total={total} unit="logs" />
+    </DataTableToolbar>
+  );
+}
+
+interface AuditLogTableContentProps {
+  organizationId: string;
+  page: number;
+  pageSize: number;
+  search: string;
+  extra: Record<string, string>;
+  setPage: (page: number) => void;
+  setPageSize: (size: number) => void;
+  setExtra: (key: string, value: string) => void;
+}
+
+function hasAuditLogFilters(
+  targetType: string,
+  action: string,
+  actorId: string,
+  targetId: string,
+  search: string
+) {
+  return [targetType, action, actorId, targetId, search].some(Boolean);
+}
+
+function AuditLogTableContent({
+  organizationId,
+  page,
+  pageSize,
+  search,
+  extra,
+  setPage,
+  setPageSize,
+  setExtra,
+}: AuditLogTableContentProps) {
+  const targetType = extra.targetType ?? "";
+  const action = extra.action ?? "";
+  const actorId = extra.actorId ?? "";
+  const targetId = extra.targetId ?? "";
+
   const [selectedLog, setSelectedLog] = useState<AuditLogRow | null>(null);
 
   const offset = (page - 1) * pageSize;
@@ -204,61 +283,49 @@ export function AuditLogTable({ organizationId }: { organizationId: string }) {
   const activeTargetLabel =
     TARGET_TYPES.find((o) => o.value === targetType)?.label ?? "All targets";
 
+  const hasFilters = hasAuditLogFilters(
+    targetType,
+    action,
+    actorId,
+    targetId,
+    search
+  );
+
+  const errorMessage =
+    query.error instanceof Error ? query.error.message : undefined;
+
   return (
     <>
-      <DataTableProvider search="" isPending={query.isPending}>
-        <DataTableToolbar>
-          <DataTableFilter
-            label={activeTargetLabel}
-            options={TARGET_TYPES}
-            value={targetType}
-            onChange={(val) => {
-              setTargetType(val);
-              setPage(1);
-            }}
-          />
-          <Input
-            placeholder="Filter by action…"
-            value={action}
-            onChange={(e) => {
-              setAction(e.target.value);
-              setPage(1);
-            }}
-            className="h-11 w-45"
-          />
-          <Input
-            placeholder="Actor ID…"
-            value={actorId}
-            onChange={(e) => {
-              setActorId(e.target.value);
-              setPage(1);
-            }}
-            className="h-11 w-35"
-          />
-          <Input
-            placeholder="Target ID…"
-            value={targetId}
-            onChange={(e) => {
-              setTargetId(e.target.value);
-              setPage(1);
-            }}
-            className="h-11 w-35"
-          />
-          <DataTableCount total={total} unit="logs" />
-        </DataTableToolbar>
+      <DataTableProvider
+        search={search}
+        onSearchChange={(value) => setExtra("q", value)}
+        isPending={query.isPending}
+      >
+        <AuditLogToolbar
+          activeTargetLabel={activeTargetLabel}
+          action={action}
+          actorId={actorId}
+          targetId={targetId}
+          targetType={targetType}
+          total={total}
+          onChange={setExtra}
+        />
 
         <DataTable
           data={rows}
           columns={getColumns(setSelectedLog) as never}
           isError={query.isError}
           errorTitle="Failed to load audit logs"
-          errorMessage={
-            query.error instanceof Error ? query.error.message : undefined
+          errorMessage={errorMessage}
+          onRetry={() => query.refetch()}
+          emptyMessage={
+            hasFilters
+              ? "No audit logs match your filters."
+              : "No audit logs found."
           }
-          emptyMessage="No audit logs found."
           skeletonRows={10}
           skeletonWidths={["w-32", "w-20", "w-32", "w-24", "w-20"]}
-          bodyKey={`${targetType}-${action}-${actorId}-${targetId}-${page}`}
+          bodyKey={`${targetType}-${action}-${actorId}-${targetId}-${page}-${search}`}
         />
 
         <DataTablePagination
@@ -267,10 +334,7 @@ export function AuditLogTable({ organizationId }: { organizationId: string }) {
             last: lastRow,
             total,
             pageSize,
-            onPageSizeChange: (size) => {
-              setPageSize(size);
-              setPage(1);
-            },
+            onPageSizeChange: setPageSize,
             currentPage: page,
             totalPages,
             onPageChange: setPage,
@@ -284,5 +348,26 @@ export function AuditLogTable({ organizationId }: { organizationId: string }) {
         onClose={() => setSelectedLog(null)}
       />
     </>
+  );
+}
+
+export function AuditLogTable({ organizationId }: { organizationId: string }) {
+  const { page, pageSize, search, extra, setPage, setPageSize, setExtra } =
+    useTableParams({
+      defaultPageSize: 20,
+      extraKeys: ["targetType", "action", "actorId", "targetId"],
+    });
+
+  return (
+    <AuditLogTableContent
+      organizationId={organizationId}
+      page={page}
+      pageSize={pageSize}
+      search={search}
+      extra={extra}
+      setPage={setPage}
+      setPageSize={setPageSize}
+      setExtra={setExtra}
+    />
   );
 }
