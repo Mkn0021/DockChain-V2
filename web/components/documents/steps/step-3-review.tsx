@@ -23,7 +23,7 @@ import {
 } from "@/components/dashboard/data-table";
 import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { labelFor, type DocumentFieldDef } from "@/lib/schemas/parse-field";
 import { renderTemplate } from "@/lib/schemas/parse-layout";
 
@@ -38,7 +38,7 @@ interface ReviewStepProps {
   form: UseFormReturn<IssueWizardFormValues, unknown, unknown>;
   csvRowCount: number;
   schemaFields: DocumentFieldDef[];
-  onSaveDraft: () => void;
+  onSaveDraft: () => Promise<void>;
 }
 
 interface DetailRow {
@@ -147,6 +147,16 @@ export default function ReviewStep({
   onSaveDraft,
 }: ReviewStepProps) {
   const [bulkSearch, setBulkSearch] = useState("");
+  const [savingDraft, setSavingDraft] = useState(false);
+
+  async function handleSaveDraft() {
+    setSavingDraft(true);
+    try {
+      await onSaveDraft();
+    } finally {
+      setSavingDraft(false);
+    }
+  }
   const values = form.getValues();
   const recipientName = values.recipientName ?? "";
   const recipientEmail = values.recipientEmail ?? "";
@@ -295,15 +305,15 @@ export default function ReviewStep({
 
         {mode === "csv" ? null : (
           <div className="flex flex-col border-t border-border pt-6">
-            <Button
+            <SubmitButton
               type="button"
               variant="secondary"
-              className="w-full"
-              onClick={onSaveDraft}
+              pending={savingDraft}
+              onClick={handleSaveDraft}
             >
               <Save className="mr-2 size-4" />
-              Save as Draft
-            </Button>
+              Save as draft
+            </SubmitButton>
             <p className="mt-2 text-center text-xs text-muted-foreground">
               Save now and finalize later.
             </p>

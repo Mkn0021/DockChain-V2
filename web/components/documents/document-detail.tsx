@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import {
   Calendar,
   CheckCircle,
@@ -16,25 +15,18 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FaChevronLeft } from "react-icons/fa";
 
 import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
+import { useOrg } from "@/components/dashboard/org-provider";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
 import { toast } from "@/components/providers/toast-provider";
 import { PageError } from "@/components/settings/page-states";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { BackLink } from "@/components/ui/back-link";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Identifier } from "@/components/ui/identifier";
 import { SkeletonButton, SkeletonDetailItem } from "@/components/ui/skeleton";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { ApiError } from "@/lib/api/client";
 import {
   useDeleteDocument,
@@ -43,17 +35,13 @@ import {
   useProofBundle,
   useResendDocument,
 } from "@/lib/api/queries/documents";
+import { useTemplateDetail } from "@/lib/api/queries/templates";
+import { can } from "@/lib/auth/permissions";
+import { DOCUMENT_STATUS_TONE } from "@/lib/status-tone";
+import { formatDateTime } from "@/lib/utils";
 
 import { DocumentRevokeDialog } from "./document-revoke-dialog";
 import { EditDocumentDialog } from "./edit-document-dialog";
-
-function formatDate(value: unknown): string {
-  if (!value) {
-    return "—";
-  }
-  const date = value instanceof Date ? value : new Date(String(value));
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
-}
 
 interface DocumentDetailViewProps {
   organizationId: string;
@@ -168,7 +156,6 @@ export function DocumentDetailView({
   organizationSlug,
   documentId,
 }: DocumentDetailViewProps) {
-  const router = useRouter();
   const query = useDocument(organizationId, documentId);
   const del = useDeleteDocument(organizationId);
   const patch = usePatchDocument(organizationId, documentId);
@@ -197,10 +184,15 @@ export function DocumentDetailView({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="secondary" onClick={() => router.back()}>
-          <FaChevronLeft className="size-4" />
-          Back
-        </Button>
+        <div className="flex items-center gap-3">
+          <BackLink href={`/${organizationSlug}/documents`} label="Documents" />
+          {isPending ? null : (
+            <StatusBadge
+              label={doc.status}
+              tone={DOCUMENT_STATUS_TONE[doc.status]}
+            />
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {isPending ? (
@@ -258,12 +250,15 @@ function DocumentActions({
   resend: ReturnType<typeof useResendDocument>;
 }) {
   const router = useRouter();
+  const { role } = useOrg();
+  const canManage = can(role, "document", "create");
   const isDraft = doc.status === "draft";
   const isIssued = doc.status === "issued";
   const canPreview = ["ready", "batched", "issued", "revoked"].includes(
     doc.status
   );
-  const canRevoke = isIssued || doc.status === "batched";
+  const canRevoke =
+    (isIssued || doc.status === "batched") && can(role, "document", "revoke");
 
   async function handleDownload() {
     if (!canPreview) {
@@ -298,7 +293,7 @@ function DocumentActions({
   }
 
   function handleFinalize() {
-    patch.mutate(
+    return patch.mutateAsync(
       { finalize: true },
       {
         onSuccess: () => toast.success("Document finalized and ready."),
@@ -309,7 +304,7 @@ function DocumentActions({
   }
 
   function handleDelete() {
-    del.mutate(documentId, {
+    return del.mutateAsync(documentId, {
       onSuccess: () => {
         toast.success("Document deleted.");
         router.push(`/${organizationSlug}/documents`);
@@ -329,42 +324,40 @@ function DocumentActions({
 
   return (
     <>
-      {isDraft && (
+      {isDraft && canManage && (
         <>
           <EditDocumentDialog organizationId={organizationId} document={doc} />
-          <Button
-            variant="outline"
-            onClick={handleFinalize}
-            disabled={patch.isPending}
-          >
-            <CheckCircle className="mr-2 size-4" />
-            Finalize
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger
-              className={cn(buttonVariants({ variant: "destructive" }))}
-            >
-              <Trash2 className="mr-2 size-4" />
-              Delete
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete draft?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will permanently remove the document.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleDelete}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <ConfirmDialog
+            trigger={
+              <Button type="button" variant="outline">
+                <CheckCircle className="mr-2 size-4" />
+                Finalize
+              </Button>
+            }
+            title="Finalize document?"
+            consequence="Its contents can no longer be edited. It becomes ready to be sealed into a batch."
+            confirmLabel="Finalize"
+            pending={patch.isPending}
+            onConfirm={async () => {
+              await handleFinalize();
+            }}
+          />
+          <ConfirmDialog
+            trigger={
+              <Button type="button" variant="destructive">
+                <Trash2 className="mr-2 size-4" />
+                Delete
+              </Button>
+            }
+            title="Delete draft?"
+            consequence="This permanently removes the document."
+            confirmLabel="Delete"
+            destructive
+            pending={del.isPending}
+            onConfirm={async () => {
+              await handleDelete();
+            }}
+          />
         </>
       )}
 
@@ -375,26 +368,34 @@ function DocumentActions({
         />
       )}
 
+      {isIssued && canManage && (
+        <Button
+          variant="outline"
+          onClick={handleResend}
+          disabled={resend.isPending}
+        >
+          <Mail className="mr-2 size-4" />
+          {resend.isPending ? "Resending…" : "Resend"}
+        </Button>
+      )}
+
       {isIssued && (
-        <>
-          <Button
-            variant="outline"
-            onClick={handleResend}
-            disabled={resend.isPending}
-          >
-            <Mail className="mr-2 size-4" />
-            {resend.isPending ? "Resending…" : "Resend"}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleDownloadBundle}
-            disabled={bundle.isPending || !bundle.data}
-            title="Download contains personal data and holder key"
-          >
-            <ShieldAlert className="mr-2 size-4" />
-            Proof Bundle
-          </Button>
-        </>
+        <ConfirmDialog
+          trigger={
+            <Button
+              type="button"
+              variant="outline"
+              disabled={bundle.isPending || !bundle.data}
+            >
+              <ShieldAlert className="mr-2 size-4" />
+              Proof bundle
+            </Button>
+          }
+          title="Download proof bundle?"
+          consequence="The file contains personal data and the holder key. Share it only with the document holder."
+          confirmLabel="Download"
+          onConfirm={handleDownloadBundle}
+        />
       )}
 
       {canPreview && (
@@ -415,16 +416,32 @@ function DocumentDetailContent({
   organizationSlug: string;
 }) {
   const fields = Object.entries(doc.fields ?? {});
+  const template = useTemplateDetail(doc.organizationId, doc.templateId);
 
   const metaDetails = [
-    { icon: Hash, label: "Document ID", value: doc.id },
-    { icon: FileText, label: "Template ID", value: doc.templateId },
+    {
+      icon: Hash,
+      label: "Document ID",
+      value: <Identifier value={doc.id} label="document ID" />,
+    },
+    {
+      icon: FileText,
+      label: "Template",
+      value: (
+        <Link
+          href={`/${organizationSlug}/templates/${doc.templateId}`}
+          className="text-primary hover:underline"
+        >
+          {template.data?.name ?? "View template"}
+        </Link>
+      ),
+    },
     {
       icon: Calendar,
       label: "Expires",
-      value: doc.expiresAt ? formatDate(doc.expiresAt) : "Never",
+      value: doc.expiresAt ? formatDateTime(doc.expiresAt) : "Never",
     },
-    { icon: Calendar, label: "Created", value: formatDate(doc.createdAt) },
+    { icon: Calendar, label: "Created", value: formatDateTime(doc.createdAt) },
     ...(doc.recipient
       ? [
           {

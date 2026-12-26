@@ -64,11 +64,16 @@ export default function DetailsStep({
 
   return (
     <div className="w-full max-w-5xl space-y-8">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div
+        role="group"
+        aria-label="Issue mode"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+      >
         {MODES.map(({ id, title, description, Icon }) => (
           <button
             key={id}
             type="button"
+            aria-pressed={mode === id}
             onClick={() => onChangeMode(id)}
             className={cn(
               "flex flex-col items-start gap-2 rounded-2xl border border-border/40 p-5 text-left transition-all",

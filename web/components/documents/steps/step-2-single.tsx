@@ -4,6 +4,7 @@ import { Controller, type UseFormReturn } from "react-hook-form";
 
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   inputTypeForField,
   labelFor,
@@ -37,9 +38,8 @@ export default function SingleBody({ schemaFields, form }: SingleBodyProps) {
                 ) : null}
               </FieldLabel>
               {field.type === "enum" ? (
-                <select
+                <NativeSelect
                   {...rhf}
-                  className="w-full rounded-xl border-2 border-input bg-transparent px-6 py-3 text-base"
                   id={`fields.${field.key}`}
                   aria-invalid={fieldState.invalid}
                 >
@@ -49,7 +49,7 @@ export default function SingleBody({ schemaFields, form }: SingleBodyProps) {
                       {opt}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               ) : (
                 <Input
                   {...rhf}

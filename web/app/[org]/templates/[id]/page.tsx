@@ -4,13 +4,13 @@ import { cn } from "cn";
 import { Edit, FileText, Tag } from "lucide-react";
 import Link from "next/link";
 import { use, useState } from "react";
-import { FaChevronLeft } from "react-icons/fa";
 
 import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
 import { AccessDenied } from "@/components/settings/access-denied";
 import { PageError } from "@/components/settings/page-states";
+import { BackLink } from "@/components/ui/back-link";
 import { buttonVariants } from "@/components/ui/button";
 import { SkeletonDetailItem } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -67,24 +67,28 @@ export default function TemplateDetailPage({
   return (
     <div className="space-y-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href={`/${orgSlug}/templates`}
-          className={cn(buttonVariants({ variant: "secondary" }))}
-        >
-          <FaChevronLeft className="size-4" />
-          Back
-        </Link>
-        {!isPending &&
-        query.data &&
-        can(role, "template", "update") &&
-        !query.data.archivedAt ? (
-          <Link
-            href={`/${orgSlug}/templates/${templateId}/edit`}
-            className={cn(buttonVariants())}
-          >
-            <Edit className="mr-2 size-4" />
-            Edit Template
-          </Link>
+        <BackLink href={`/${orgSlug}/templates`} label="Templates" />
+        {!isPending && query.data && !query.data.archivedAt ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {can(role, "template", "update") ? (
+              <Link
+                href={`/${orgSlug}/templates/${templateId}/edit`}
+                className={cn(buttonVariants({ variant: "outline" }))}
+              >
+                <Edit className="mr-2 size-4" />
+                Edit template
+              </Link>
+            ) : null}
+            {can(role, "document", "create") &&
+            query.data.versions.some((v) => v.status === "published") ? (
+              <Link
+                href={`/${orgSlug}/documents/new?template=${templateId}`}
+                className={cn(buttonVariants())}
+              >
+                Issue document
+              </Link>
+            ) : null}
+          </div>
         ) : null}
       </div>
 
@@ -133,37 +137,43 @@ function TemplateDetailContent({
           const isSelected = activeVersion.id === version.id;
 
           return (
-            <DetailItem
+            <button
               key={version.id}
+              type="button"
+              aria-pressed={isSelected}
               onClick={() => onSelectVersion(version.id)}
-              icon={Tag}
-              label={`Version ${version.version}`}
-              value={
-                <div className="flex items-center gap-2">
-                  <span
-                    className={cn(
-                      "font-semibold",
-                      isSelected ? "text-primary" : "text-foreground"
-                    )}
-                  >
-                    V{version.version}
-                  </span>
-                  <StatusBadge
-                    label={version.status}
-                    tone={
-                      version.status === "published" ? "success" : "default"
-                    }
-                    className="origin-left scale-75"
-                  />
-                </div>
-              }
-              className={cn(
-                "mx-0 w-full border transition-all",
-                isSelected
-                  ? "border-border/40 bg-background shadow-bevel hover:bg-background"
-                  : "border-transparent hover:bg-background/50"
-              )}
-            />
+              className="w-full cursor-pointer rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              <DetailItem
+                icon={Tag}
+                label={`Version ${version.version}`}
+                value={
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        "font-semibold",
+                        isSelected ? "text-primary" : "text-foreground"
+                      )}
+                    >
+                      V{version.version}
+                    </span>
+                    <StatusBadge
+                      label={version.status}
+                      tone={
+                        version.status === "published" ? "success" : "default"
+                      }
+                      className="origin-left scale-75"
+                    />
+                  </div>
+                }
+                className={cn(
+                  "mx-0 w-full border transition-all",
+                  isSelected
+                    ? "border-border/40 bg-background shadow-bevel hover:bg-background"
+                    : "border-transparent hover:bg-background/50"
+                )}
+              />
+            </button>
           );
         })}
       </div>

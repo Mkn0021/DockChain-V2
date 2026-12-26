@@ -4,7 +4,12 @@ import { cn } from "cn";
 import { XCircle } from "lucide-react";
 import { useState } from "react";
 import { parseEther } from "viem";
-import { useConnection, useSendTransaction, useSignTypedData } from "wagmi";
+import {
+  useConnection,
+  useSendTransaction,
+  useSignTypedData,
+  useSwitchChain,
+} from "wagmi";
 
 import { FormAlert } from "@/components/auth/form-alert";
 import { toast } from "@/components/providers/toast-provider";
@@ -20,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { WalletGate } from "@/components/wallets/wallet-gate";
 import { usePrepareRevoke, useSubmitRevoke } from "@/lib/api/queries/documents";
 
@@ -48,7 +54,8 @@ export function DocumentRevokeDialog({
   const [step, setStep] = useState<"form" | "signing" | "submitting">("form");
   const [submitError, setSubmitError] = useState("");
 
-  const { address } = useConnection();
+  const { address, chainId } = useConnection();
+  const { mutateAsync: switchChainAsync } = useSwitchChain();
   const { mutateAsync: signTypedDataAsync } = useSignTypedData();
   const { mutateAsync: sendTransactionAsync } = useSendTransaction();
 
@@ -81,6 +88,12 @@ export function DocumentRevokeDialog({
         const { typedData, revocationId } = prepared;
         const { domain, message, primaryType, types } = typedData;
 
+        // Wallets reject typed data whose chain is not the active one.
+        const domainChainId = Number(domain.chainId);
+        if (domainChainId && domainChainId !== chainId) {
+          await switchChainAsync({ chainId: domainChainId });
+        }
+
         const signature = await signTypedDataAsync({
           domain,
           message,
@@ -94,6 +107,10 @@ export function DocumentRevokeDialog({
         };
       } else {
         const { chainId: targetChainId, to, data, revocationId } = prepared;
+
+        if (targetChainId !== chainId) {
+          await switchChainAsync({ chainId: targetChainId });
+        }
 
         const txHash = await sendTransactionAsync({
           to: to as `0x${string}`,
@@ -166,19 +183,18 @@ export function DocumentRevokeDialog({
           <div className="space-y-1.5">
             <Label htmlFor="revoke-reason">Reason</Label>
 
-            <select
+            <NativeSelect
               id="revoke-reason"
               value={reason}
               onChange={(event) => setReason(event.target.value as ReasonCode)}
               disabled={busy}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
             >
               {REASON_OPTIONS.map(({ value, label }) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
 
           <div className="space-y-1.5">

@@ -13,6 +13,10 @@ import {
   useImportDocumentsCsv,
 } from "@/lib/api/queries/documents";
 import {
+  selectLatestPublishedVersion,
+  useTemplateDetail,
+} from "@/lib/api/queries/templates";
+import {
   buildIssueDocumentSchema,
   type IssueWizardFormValues,
 } from "@/lib/schemas/issue-document";
@@ -267,6 +271,12 @@ export function IssueWizard({
       }
       const result = await issueCsv();
       if (result) {
+        const [firstError] = result.errors ?? [];
+        if (firstError) {
+          toast.error(
+            `${result.errors?.length} row(s) were skipped. Row ${firstError.index + 1}: ${firstError.message}`
+          );
+        }
         toast.success(
           `Imported ${result.created} document${result.created === 1 ? "" : "s"} ready to be batched.`
         );
@@ -308,6 +318,45 @@ export function IssueWizard({
     }
   }, [mode, issueSingle, issueBulk, organizationSlug, router]);
 
+  const [requestedId, setRequestedId] = useState<string | null>(null);
+  const requested = useTemplateDetail(organizationId, requestedId);
+
+  useEffect(() => {
+    setRequestedId(new URLSearchParams(window.location.search).get("template"));
+  }, []);
+
+  useEffect(() => {
+    if (!requested.data) {
+      return;
+    }
+    const version = selectLatestPublishedVersion(requested.data.versions);
+    if (version) {
+      setTemplateId(requested.data.id);
+      setVersionId(version.id);
+      setLayout(version.layout ?? "");
+      setRawFieldSchema(version.fieldSchema);
+      setTemplateName(requested.data.name);
+      setCurrent(1);
+    }
+    setRequestedId(null);
+  }, [requested.data]);
+
+  // The last button says exactly what it will create.
+  const issueCounts: Record<IssueMode, number> = {
+    single: 1,
+    bulk: current === 2 ? (form.getValues("bulkRows")?.length ?? 0) : 0,
+    csv: csvRowCount,
+  };
+  const issueCount = issueCounts[mode];
+  const steps = STEPS.map((step, index) =>
+    index === 2
+      ? {
+          ...step,
+          nextButtonText: `Issue ${issueCount} document${issueCount === 1 ? "" : "s"}`,
+        }
+      : step
+  );
+
   function handleSelectTemplate(
     nextTemplateId: string,
     nextVersionId: string,
@@ -325,11 +374,11 @@ export function IssueWizard({
   return (
     <StepperProvider>
       <StepperLayout
-        steps={STEPS}
+        steps={steps}
         current={current}
         onFinalNext={handleIssue}
         setCurrent={(next) => {
-          if (next >= STEPS.length) {
+          if (next >= steps.length) {
             return;
           }
           setCurrent(next);

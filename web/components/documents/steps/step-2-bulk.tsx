@@ -1,12 +1,13 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useFieldArray, type UseFormReturn } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   inputTypeForField,
   labelFor,
@@ -26,11 +27,25 @@ export default function BulkBody({ schemaFields, form }: BulkBodyProps) {
   const {
     fields: rows,
     append,
+    insert,
     remove,
   } = useFieldArray({
     control: form.control,
     name: "bulkRows",
   });
+
+  const [removed, setRemoved] = useState<{
+    index: number;
+    row: NonNullable<IssueWizardFormValues["bulkRows"]>[number];
+  } | null>(null);
+
+  function removeRow(index: number) {
+    const row = form.getValues("bulkRows")?.[index];
+    if (row) {
+      setRemoved({ index, row });
+      remove(index);
+    }
+  }
 
   useEffect(() => {
     const bulkRows = form.getValues("bulkRows") ?? [];
@@ -70,7 +85,7 @@ export default function BulkBody({ schemaFields, form }: BulkBodyProps) {
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => remove(index)}
+                onClick={() => removeRow(index)}
                 aria-label={`Remove row ${index + 1}`}
               >
                 <Trash2 className="size-4" />
@@ -95,12 +110,27 @@ export default function BulkBody({ schemaFields, form }: BulkBodyProps) {
                   name={`bulkRows.${index}.fields.${field.key}`}
                   render={({ field: input, fieldState }) => (
                     <>
-                      <Input
-                        {...input}
-                        id={`${row.id}-${field.key}`}
-                        type={inputTypeForField(field)}
-                        aria-invalid={fieldState.invalid}
-                      />
+                      {field.type === "enum" ? (
+                        <NativeSelect
+                          {...input}
+                          id={`${row.id}-${field.key}`}
+                          aria-invalid={fieldState.invalid}
+                        >
+                          <option value="">Select…</option>
+                          {(field.options ?? []).map((option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          ))}
+                        </NativeSelect>
+                      ) : (
+                        <Input
+                          {...input}
+                          id={`${row.id}-${field.key}`}
+                          type={inputTypeForField(field)}
+                          aria-invalid={fieldState.invalid}
+                        />
+                      )}
                       {fieldState.error && (
                         <FieldError errors={[fieldState.error]} />
                       )}
@@ -165,6 +195,26 @@ export default function BulkBody({ schemaFields, form }: BulkBodyProps) {
           </div>
         </div>
       ))}
+
+      {removed ? (
+        <div
+          role="status"
+          className="flex items-center justify-between rounded-xl bg-muted px-4 py-2 text-sm"
+        >
+          <span>Row {removed.index + 1} removed.</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              insert(removed.index, removed.row);
+              setRemoved(null);
+            }}
+          >
+            Undo
+          </Button>
+        </div>
+      ) : null}
 
       <Button
         type="button"

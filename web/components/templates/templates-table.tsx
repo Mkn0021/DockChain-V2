@@ -52,7 +52,7 @@ function TemplateActionsMenu({
   canUpdate: boolean;
   canArchive: boolean;
   isPending: boolean;
-  onArchive: (id: string) => void;
+  onArchive: (id: string) => Promise<unknown>;
 }) {
   const [open, setOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -108,15 +108,13 @@ function TemplateActionsMenu({
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        trigger={<span />}
         title="Archive template?"
         consequence="Archiving hides this template from new documents. Existing documents are unaffected."
         confirmLabel="Archive template"
         destructive
         pending={isPending}
-        onConfirm={() => {
-          onArchive(template.id);
-          setConfirmOpen(false);
+        onConfirm={async () => {
+          await onArchive(template.id);
         }}
       />
     </>
@@ -142,7 +140,7 @@ export function TemplatesTable({
   const canArchive = can(role, "template", "delete");
 
   function handleArchive(id: string) {
-    archiveMutation.mutate(id, {
+    return archiveMutation.mutateAsync(id, {
       onSuccess: () => toast.success("Template archived."),
       onError: (e: unknown) =>
         toast.error(
@@ -179,17 +177,13 @@ export function TemplatesTable({
               ) : null}
             </>
           );
-          const canEdit = canUpdate && template.archivedAt === null;
-
-          return canEdit ? (
+          return (
             <Link
               href={`/${organizationSlug}/templates/${template.id}`}
               className="flex flex-col hover:underline"
             >
               {content}
             </Link>
-          ) : (
-            <div className="flex flex-col">{content}</div>
           );
         },
       },

@@ -12,6 +12,7 @@ import { IoCloudUploadOutline, IoClose } from "react-icons/io5";
 
 import { Spinner } from "@/components/ui/spinner";
 import { extractPlaceholders } from "@/lib/schemas/parse-layout";
+import { checkSvg, MAX_SVG_BYTES } from "@/lib/schemas/svg-file";
 
 const FILE_LOADING_MINIMUM_MS = 300;
 
@@ -26,11 +27,22 @@ export function SvgDropzone({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [fileError, setFileError] = useState("");
 
   async function readFile(file: File | undefined) {
-    if (!file || file.type !== "image/svg+xml") {
+    if (!file) {
       return;
     }
+    if (file.type !== "image/svg+xml" && !/\.svg$/i.test(file.name)) {
+      setFileError("Only SVG files are supported.");
+      return;
+    }
+
+    if (file.size > MAX_SVG_BYTES + 4096) {
+      setFileError("The SVG must be 500 KB or smaller.");
+      return;
+    }
+    setFileError("");
 
     setIsLoading(true);
 
@@ -43,7 +55,12 @@ export function SvgDropzone({
         }),
       ]);
 
-      onChange(text, extractPlaceholders(text));
+      const result = checkSvg(text);
+      if ("error" in result) {
+        setFileError(result.error);
+        return;
+      }
+      onChange(result.svg, extractPlaceholders(result.svg));
     } finally {
       setIsLoading(false);
     }
@@ -51,6 +68,7 @@ export function SvgDropzone({
 
   function handleSelect(event: ChangeEvent<HTMLInputElement>) {
     readFile(event.target.files?.[0]);
+    event.target.value = "";
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
@@ -101,6 +119,7 @@ export function SvgDropzone({
             type="button"
             onClick={handleClear}
             className="absolute top-4 right-4 z-10 rounded-full bg-background p-2 shadow-md"
+            aria-label="Remove file"
             title="Remove file"
           >
             <IoClose size={20} />
@@ -125,10 +144,19 @@ export function SvgDropzone({
           <IoCloudUploadOutline size={96} className="text-primary/90" />
           <h2 className="text-lg md:text-xl">Upload SVG template</h2>
           <p className="text-muted-foreground">
-            Click or drop an SVG file to preview and upload
+            Click or drop an SVG file, up to 500 KB
           </p>
         </button>
       )}
+
+      {fileError ? (
+        <p
+          role="alert"
+          className="absolute inset-x-4 bottom-4 text-center text-sm text-destructive"
+        >
+          {fileError}
+        </p>
+      ) : null}
 
       <input
         ref={inputRef}

@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   DataTable,
   DataTableColumnHeader,
@@ -12,11 +10,13 @@ import {
   DataTableSearch,
   DataTableToolbar,
 } from "@/components/dashboard/data-table";
-import { StatusBadge, type BadgeTone } from "@/components/ui/status-badge";
+import { DocumentName } from "@/components/documents/document-name";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   useDocuments,
   type DocumentListRow,
 } from "@/lib/api/queries/documents";
+import { DOCUMENT_STATUS_TONE } from "@/lib/status-tone";
 import { useTableParams } from "@/lib/use-table-params";
 import { formatDate } from "@/lib/utils";
 
@@ -30,14 +30,6 @@ const STATUS_OPTIONS = [
 ] as const;
 
 type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
-
-const STATUS_TONE: Record<DocumentListRow["status"], BadgeTone> = {
-  draft: "default",
-  ready: "info",
-  batched: "warning",
-  issued: "success",
-  revoked: "danger",
-};
 
 const VALID_STATUSES = new Set<string>(STATUS_OPTIONS.map((o) => o.value));
 
@@ -85,17 +77,10 @@ export function DocumentsTable({
       accessorFn: (row: DocumentListRow) => row.id,
       header: "Document",
       cell: ({ row }: { row: { original: DocumentListRow } }) => (
-        <Link
-          href={`/${organizationSlug}/documents/${row.original.id}`}
-          className="flex flex-col hover:underline"
-        >
-          <span className="font-mono text-sm">{row.original.id}</span>
-          {row.original.externalRef ? (
-            <span className="line-clamp-1 text-xs text-muted-foreground">
-              {row.original.externalRef}
-            </span>
-          ) : null}
-        </Link>
+        <DocumentName
+          document={row.original}
+          organizationSlug={organizationSlug}
+        />
       ),
     },
     {
@@ -109,7 +94,7 @@ export function DocumentsTable({
       cell: ({ row }: { row: { original: DocumentListRow } }) => (
         <StatusBadge
           label={row.original.status}
-          tone={STATUS_TONE[row.original.status]}
+          tone={DOCUMENT_STATUS_TONE[row.original.status]}
         />
       ),
     },
