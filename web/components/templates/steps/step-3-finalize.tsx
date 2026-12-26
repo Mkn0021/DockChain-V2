@@ -1,11 +1,9 @@
 "use client";
 
 import { FileText, Layers, Tag, type LucideIcon } from "lucide-react";
-import { useEffect } from "react";
 
 import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
 import InfoBox from "@/components/dashboard/info-box";
-import { useStepper } from "@/components/dashboard/stepper";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
 import { StatusBadge } from "@/components/ui/status-badge";
 
@@ -32,12 +30,6 @@ export default function FinalizeStep({
   fields,
   version,
 }: FinalizeStepProps) {
-  const { setCanGoToNextStep } = useStepper();
-
-  useEffect(() => {
-    setCanGoToNextStep(true);
-  }, [setCanGoToNextStep]);
-
   const details: DetailRow[] = [
     {
       icon: Tag,

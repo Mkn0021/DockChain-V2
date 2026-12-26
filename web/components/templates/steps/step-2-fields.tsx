@@ -130,12 +130,23 @@ export default function FieldsStep({
   fields,
   onFieldsChange,
 }: FieldsStepProps) {
-  const { setCanGoToNextStep } = useStepper();
+  const { setOnNext } = useStepper();
+  const [showError, setShowError] = useState(false);
+
+  const parsed = templateFieldSchemaObject.safeParse({ fields });
 
   useEffect(() => {
-    const result = templateFieldSchemaObject.safeParse({ fields });
-    setCanGoToNextStep(result.success);
-  }, [fields, setCanGoToNextStep]);
+    setOnNext(() => {
+      const result = templateFieldSchemaObject.safeParse({ fields });
+      if (!result.success) {
+        setShowError(true);
+        return Promise.resolve(false);
+      }
+      setShowError(false);
+      return Promise.resolve(true);
+    });
+    return () => setOnNext(null);
+  }, [fields, setOnNext]);
 
   const columns: ColumnDef<typeof dataTableFeatures, TemplateField>[] = [
     {
@@ -212,23 +223,32 @@ export default function FieldsStep({
     },
   ];
 
-  if (fields.length === 0) {
-    return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
-        No fields detected. Add a field manually or upload an SVG with{" "}
-        <code>{"{{field_key}}"}</code> placeholders.
-      </p>
-    );
-  }
-
   return (
-    <DataTableProvider className="w-full">
-      <DataTable
-        data={fields}
-        columns={columns}
-        emptyMessage="No fields yet."
-        className="w-full"
-      />
-    </DataTableProvider>
+    <>
+      {showError && !parsed.success && (
+        <p
+          role="alert"
+          className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          {parsed.error.issues[0]?.message ??
+            "Fix the field schema to continue."}
+        </p>
+      )}
+      {fields.length === 0 ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          No fields detected. Add a field manually or upload an SVG with{" "}
+          <code>{"{{field_key}}"}</code> placeholders.
+        </p>
+      ) : (
+        <DataTableProvider className="w-full">
+          <DataTable
+            data={fields}
+            columns={columns}
+            emptyMessage="No fields yet."
+            className="w-full"
+          />
+        </DataTableProvider>
+      )}
+    </>
   );
 }

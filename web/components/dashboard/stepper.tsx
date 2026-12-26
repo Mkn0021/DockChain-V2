@@ -27,8 +27,6 @@ interface Step {
 type OnNext = (() => Promise<boolean>) | null;
 
 interface StepperContextValue {
-  canGoToNextStep: boolean;
-  setCanGoToNextStep: (value: boolean) => void;
   onNext: OnNext;
   setOnNext: Dispatch<SetStateAction<OnNext>>;
   headerContent: ReactNode;
@@ -50,15 +48,12 @@ export const useStepper = () => {
 };
 
 export const StepperProvider: FC<{ children: ReactNode }> = ({ children }) => {
-  const [canGoToNextStep, setCanGoToNextStep] = useState(true);
   const [onNext, setOnNext] = useState<OnNext>(null);
   const [headerContent, setHeaderContent] = useState<ReactNode>(null);
   const [middleContent, setMiddleContent] = useState<ReactNode>(null);
 
   const value = useMemo<StepperContextValue>(
     () => ({
-      canGoToNextStep,
-      setCanGoToNextStep,
       onNext,
       setOnNext,
       headerContent,
@@ -66,7 +61,7 @@ export const StepperProvider: FC<{ children: ReactNode }> = ({ children }) => {
       middleContent,
       setMiddleContent,
     }),
-    [canGoToNextStep, onNext, headerContent, middleContent]
+    [onNext, headerContent, middleContent]
   );
 
   return (
@@ -183,33 +178,32 @@ export const StepperLayout: FC<StepperProps> = ({
   onFinalNext,
   headerAction,
 }) => {
-  const {
-    canGoToNextStep,
-    setCanGoToNextStep,
-    onNext,
-    setOnNext,
-    headerContent,
-    middleContent,
-  } = useStepper();
+  const { onNext, setOnNext, headerContent, middleContent } = useStepper();
   const [isLoading, setIsLoading] = useState(false);
   const isSubmitting = useRef(false);
 
+  const isFinal = current === steps.length - 1;
+
   const handleNext = async () => {
-    if (!canGoToNextStep || isSubmitting.current) {
+    if (isSubmitting.current) {
       return;
     }
     isSubmitting.current = true;
     setIsLoading(true);
     try {
-      const isFinalStep = current === steps.length - 1;
-      const finalAction =
-        onFinalNext ??
-        (isFinalStep && typeof onNext === "function" ? onNext : null);
-      const ok = isFinalStep && finalAction ? await finalAction() : true;
+      let ok = true;
+      if (isFinal) {
+        if (onFinalNext) {
+          ok = await onFinalNext();
+        } else if (typeof onNext === "function") {
+          ok = await onNext();
+        }
+      } else if (typeof onNext === "function") {
+        ok = await onNext();
+      }
       if (ok) {
-        if (isFinalStep) {
+        if (isFinal) {
           setOnNext(null);
-          setCanGoToNextStep(false);
         } else {
           setOnNext(null);
           setCurrent(Math.min(current + 1, steps.length - 1));
@@ -220,8 +214,6 @@ export const StepperLayout: FC<StepperProps> = ({
       setIsLoading(false);
     }
   };
-
-  const isFinal = current === steps.length - 1;
 
   let nextLabel: string;
   if (isLoading) {
@@ -285,7 +277,7 @@ export const StepperLayout: FC<StepperProps> = ({
           <Button
             type="button"
             onClick={handleNext}
-            disabled={isLoading || !canGoToNextStep}
+            disabled={isLoading}
             className="flex items-center gap-2"
           >
             {nextLabel}

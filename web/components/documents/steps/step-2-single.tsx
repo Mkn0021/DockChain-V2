@@ -10,36 +10,14 @@ import {
   type DocumentFieldDef,
 } from "@/lib/schemas/parse-field";
 
+import type { IssueWizardFormValues } from "@/lib/schemas/issue-document";
+
 interface SingleBodyProps {
   schemaFields: DocumentFieldDef[];
-  form: UseFormReturn<Record<string, string>>;
-  expiresAt: string;
-  onChangeExpiresAt: (value: string) => void;
-  externalRef: string;
-  onChangeExternalRef: (value: string) => void;
-  recipientName: string;
-  recipientEmail: string;
-  onChangeRecipient: (name: string, email: string) => void;
+  form: UseFormReturn<IssueWizardFormValues, unknown, unknown>;
 }
 
-export default function SingleBody({
-  schemaFields,
-  form,
-  expiresAt,
-  onChangeExpiresAt,
-  externalRef,
-  onChangeExternalRef,
-  recipientName,
-  recipientEmail,
-  onChangeRecipient,
-}: SingleBodyProps) {
-  const hasName = recipientName.trim().length > 0;
-  const hasEmail = recipientEmail.trim().length > 0;
-  const recipientError =
-    hasName === hasEmail
-      ? null
-      : "Enter both recipient name and email, or leave both empty.";
-
+export default function SingleBody({ schemaFields, form }: SingleBodyProps) {
   return (
     <form
       className="grid grid-cols-1 gap-6 md:grid-cols-2"
@@ -49,10 +27,10 @@ export default function SingleBody({
         <Controller
           key={field.key}
           control={form.control}
-          name={field.key}
+          name={`fields.${field.key}`}
           render={({ field: rhf, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.key}>
+              <FieldLabel htmlFor={`fields.${field.key}`}>
                 {labelFor(field)}
                 {field.required ? (
                   <span className="text-destructive"> *</span>
@@ -61,8 +39,8 @@ export default function SingleBody({
               {field.type === "enum" ? (
                 <select
                   {...rhf}
-                  className="w-full rounded-xl border-2 border-input/70 bg-transparent px-6 py-3 text-base"
-                  id={field.key}
+                  className="w-full rounded-xl border-2 border-input bg-transparent px-6 py-3 text-base"
+                  id={`fields.${field.key}`}
                   aria-invalid={fieldState.invalid}
                 >
                   <option value="">Select…</option>
@@ -76,7 +54,7 @@ export default function SingleBody({
                 <Input
                   {...rhf}
                   aria-invalid={fieldState.invalid}
-                  id={field.key}
+                  id={`fields.${field.key}`}
                   type={inputTypeForField(field)}
                   placeholder={`Enter ${labelFor(field)}`}
                 />
@@ -87,69 +65,71 @@ export default function SingleBody({
         />
       ))}
 
-      <div>
-        <label
-          htmlFor="recipient_name"
-          className="mb-1 block text-sm font-medium"
-        >
-          Recipient name
-        </label>
-        <Input
-          id="recipient_name"
-          placeholder="Optional"
-          value={recipientName}
-          onChange={(e) => onChangeRecipient(e.target.value, recipientEmail)}
-        />
-      </div>
+      <Controller
+        control={form.control}
+        name="recipientName"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="recipient_name">Recipient name</FieldLabel>
+            <Input
+              {...field}
+              id="recipient_name"
+              placeholder="Optional"
+              aria-invalid={fieldState.invalid}
+            />
+          </Field>
+        )}
+      />
 
-      <div>
-        <label
-          htmlFor="recipient_email"
-          className="mb-1 block text-sm font-medium"
-        >
-          Recipient email
-        </label>
-        <Input
-          id="recipient_email"
-          type="email"
-          placeholder="Optional"
-          value={recipientEmail}
-          onChange={(e) => onChangeRecipient(recipientName, e.target.value)}
-        />
-      </div>
+      <Controller
+        control={form.control}
+        name="recipientEmail"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="recipient_email">Recipient email</FieldLabel>
+            <Input
+              {...field}
+              id="recipient_email"
+              type="email"
+              placeholder="Optional"
+              aria-invalid={fieldState.invalid}
+            />
+            {fieldState.error && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
 
-      {recipientError ? (
-        <p className="text-sm text-destructive md:col-span-2">
-          {recipientError}
-        </p>
-      ) : null}
+      <Controller
+        control={form.control}
+        name="expiresAt"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="expires_at">Expires at</FieldLabel>
+            <Input
+              {...field}
+              id="expires_at"
+              type="date"
+              aria-invalid={fieldState.invalid}
+            />
+          </Field>
+        )}
+      />
 
-      <div>
-        <label htmlFor="expires_at" className="mb-1 block text-sm font-medium">
-          Expires at
-        </label>
-        <Input
-          id="expires_at"
-          type="date"
-          value={expiresAt}
-          onChange={(e) => onChangeExpiresAt(e.target.value)}
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="external_ref"
-          className="mb-1 block text-sm font-medium"
-        >
-          External reference
-        </label>
-        <Input
-          id="external_ref"
-          placeholder="e.g. PO-2025-001"
-          value={externalRef}
-          onChange={(e) => onChangeExternalRef(e.target.value)}
-        />
-      </div>
+      <Controller
+        control={form.control}
+        name="externalRef"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="external_ref">External reference</FieldLabel>
+            <Input
+              {...field}
+              id="external_ref"
+              placeholder="e.g. PO-2025-001"
+              aria-invalid={fieldState.invalid}
+            />
+          </Field>
+        )}
+      />
     </form>
   );
 }

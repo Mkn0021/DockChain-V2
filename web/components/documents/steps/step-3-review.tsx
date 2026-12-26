@@ -12,7 +12,7 @@ import {
   type LucideIcon,
   Save,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
 import {
   DataTable,
@@ -22,27 +22,22 @@ import {
   DataTableToolbar,
 } from "@/components/dashboard/data-table";
 import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
-import { useStepper } from "@/components/dashboard/stepper";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
 import { Button } from "@/components/ui/button";
 import { labelFor, type DocumentFieldDef } from "@/lib/schemas/parse-field";
 import { renderTemplate } from "@/lib/schemas/parse-layout";
 
-import type { BulkRow, IssueMode } from "@/components/documents/issue-wizard";
+import type { IssueMode } from "@/components/documents/issue-wizard";
+import type { IssueWizardFormValues } from "@/lib/schemas/issue-document";
+import type { UseFormReturn } from "react-hook-form";
 
 interface ReviewStepProps {
   mode: IssueMode;
   templateName: string;
   layout: string;
-  formValues: Record<string, string>;
-  recipientName: string;
-  recipientEmail: string;
-  bulkRows: BulkRow[];
-  csvFile: File | null;
+  form: UseFormReturn<IssueWizardFormValues, unknown, unknown>;
   csvRowCount: number;
   schemaFields: DocumentFieldDef[];
-  expiresAt: string;
-  externalRef: string;
   onSaveDraft: () => void;
 }
 
@@ -58,35 +53,114 @@ interface CsvReviewRow {
   documentCount: number;
 }
 
+type BulkRow = NonNullable<IssueWizardFormValues["bulkRows"]>[number];
+
+function getReviewDetails({
+  mode,
+  templateName,
+  count,
+  fields,
+  schemaFields,
+  recipientName,
+  recipientEmail,
+  csvFile,
+  expiresAt,
+  externalRef,
+}: {
+  mode: IssueMode;
+  templateName: string;
+  count: number;
+  fields: Record<string, string>;
+  schemaFields: DocumentFieldDef[];
+  recipientName: string;
+  recipientEmail: string;
+  csvFile: File | null;
+  expiresAt: string;
+  externalRef: string;
+}) {
+  const details: DetailRow[] = [
+    {
+      icon: Tag,
+      label: "Template",
+      value: (
+        <span className="truncate font-medium">{templateName || "—"}</span>
+      ),
+    },
+    {
+      icon: Layers,
+      label: "Mode",
+      value: <span className="capitalize">{mode}</span>,
+    },
+    {
+      icon: Files,
+      label: "Documents",
+      value: `${count} document${count === 1 ? "" : "s"}`,
+    },
+  ];
+
+  if (mode === "single") {
+    for (const field of schemaFields) {
+      details.push({
+        icon: FileText,
+        label: labelFor(field),
+        value: fields[field.key] || "—",
+      });
+    }
+    if (recipientName) {
+      details.push({ icon: User, label: "Recipient", value: recipientName });
+    }
+    if (recipientEmail) {
+      details.push({
+        icon: User,
+        label: "Recipient email",
+        value: recipientEmail,
+      });
+    }
+  }
+
+  if (mode === "csv" && csvFile) {
+    details.push({ icon: Table, label: "File", value: csvFile.name });
+  }
+
+  if (expiresAt) {
+    details.push({
+      icon: Calendar,
+      label: "Expires at",
+      value: new Date(expiresAt).toLocaleDateString(),
+    });
+  }
+
+  if (externalRef) {
+    details.push({ icon: LinkIcon, label: "External ref", value: externalRef });
+  }
+
+  return details;
+}
+
 export default function ReviewStep({
   mode,
   templateName,
   layout,
-  formValues,
-  recipientName,
-  recipientEmail,
-  bulkRows,
-  csvFile,
+  form,
   csvRowCount,
   schemaFields,
-  expiresAt,
-  externalRef,
   onSaveDraft,
 }: ReviewStepProps) {
-  const { setCanGoToNextStep } = useStepper();
   const [bulkSearch, setBulkSearch] = useState("");
+  const values = form.getValues();
+  const recipientName = values.recipientName ?? "";
+  const recipientEmail = values.recipientEmail ?? "";
+  const expiresAt = values.expiresAt ?? "";
+  const externalRef = values.externalRef ?? "";
+  const bulkRows = values.bulkRows ?? [];
+  const csvFile = values.csvFile ?? null;
+  const fieldsValues = values.fields ?? {};
 
-  useEffect(() => {
-    setCanGoToNextStep(true);
-  }, [setCanGoToNextStep]);
-
-  const renderedDocument = useMemo(() => {
-    const merged: Record<string, string> = {
-      ...formValues,
-      recipient_name: recipientName || formValues.recipient_name || "",
-    };
-    return renderTemplate(layout, merged);
-  }, [layout, formValues, recipientName]);
+  const merged: Record<string, string> = {
+    ...fieldsValues,
+    recipient_name: recipientName || fieldsValues.recipient_name || "",
+  };
+  const renderedDocument = renderTemplate(layout, merged);
 
   const countByMode: Record<IssueMode, number> = {
     single: 1,
@@ -140,61 +214,18 @@ export default function ReviewStep({
     },
   ];
 
-  const details: DetailRow[] = [
-    {
-      icon: Tag,
-      label: "Template",
-      value: (
-        <span className="truncate font-medium">{templateName || "—"}</span>
-      ),
-    },
-    {
-      icon: Layers,
-      label: "Mode",
-      value: <span className="capitalize">{mode}</span>,
-    },
-    {
-      icon: Files,
-      label: "Documents",
-      value: `${count} document${count === 1 ? "" : "s"}`,
-    },
-  ];
-
-  if (mode === "single") {
-    for (const field of schemaFields) {
-      details.push({
-        icon: FileText,
-        label: labelFor(field),
-        value: formValues[field.key] || "—",
-      });
-    }
-    if (recipientName) {
-      details.push({ icon: User, label: "Recipient", value: recipientName });
-    }
-    if (recipientEmail) {
-      details.push({
-        icon: User,
-        label: "Recipient email",
-        value: recipientEmail,
-      });
-    }
-  }
-
-  if (mode === "csv" && csvFile) {
-    details.push({ icon: Table, label: "File", value: csvFile.name });
-  }
-
-  if (expiresAt) {
-    details.push({
-      icon: Calendar,
-      label: "Expires at",
-      value: new Date(expiresAt).toLocaleDateString(),
-    });
-  }
-
-  if (externalRef) {
-    details.push({ icon: LinkIcon, label: "External ref", value: externalRef });
-  }
+  const details = getReviewDetails({
+    mode,
+    templateName,
+    count,
+    fields: fieldsValues,
+    schemaFields,
+    recipientName,
+    recipientEmail,
+    csvFile,
+    expiresAt,
+    externalRef,
+  });
 
   function renderPreview() {
     if (mode === "single") {

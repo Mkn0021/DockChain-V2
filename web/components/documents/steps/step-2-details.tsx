@@ -9,7 +9,8 @@ import BulkBody from "@/components/documents/steps/step-2-bulk";
 import CsvBody from "@/components/documents/steps/step-2-csv";
 import SingleBody from "@/components/documents/steps/step-2-single";
 
-import type { BulkRow, IssueMode } from "@/components/documents/issue-wizard";
+import type { IssueMode } from "@/components/documents/issue-wizard";
+import type { IssueWizardFormValues } from "@/lib/schemas/issue-document";
 import type { DocumentFieldDef } from "@/lib/schemas/parse-field";
 import type { UseFormReturn } from "react-hook-form";
 
@@ -43,18 +44,8 @@ interface DetailsStepProps {
   mode: IssueMode;
   onChangeMode: (mode: IssueMode) => void;
   schemaFields: DocumentFieldDef[];
-  form: UseFormReturn<Record<string, string>>;
-  expiresAt: string;
-  onChangeExpiresAt: (value: string) => void;
-  externalRef: string;
-  onChangeExternalRef: (value: string) => void;
-  recipientName: string;
-  recipientEmail: string;
-  onChangeRecipient: (name: string, email: string) => void;
-  bulkRows: BulkRow[];
-  onChangeBulkRows: (rows: BulkRow[]) => void;
-  csvFile: File | null;
-  onChangeCsvFile: (file: File | null, rowCount: number) => void;
+  form: UseFormReturn<IssueWizardFormValues, unknown, unknown>;
+  onCsvRowCountChange: (rowCount: number) => void;
 }
 
 export default function DetailsStep({
@@ -62,68 +53,14 @@ export default function DetailsStep({
   onChangeMode,
   schemaFields,
   form,
-  expiresAt,
-  onChangeExpiresAt,
-  externalRef,
-  onChangeExternalRef,
-  recipientName,
-  recipientEmail,
-  onChangeRecipient,
-  bulkRows,
-  onChangeBulkRows,
-  csvFile,
-  onChangeCsvFile,
+  onCsvRowCountChange,
 }: DetailsStepProps) {
-  const { setCanGoToNextStep } = useStepper();
+  const { setOnNext } = useStepper();
 
   useEffect(() => {
-    if (mode === "single") {
-      const values = form.getValues();
-      const allRequired = schemaFields
-        .filter((f) => f.required)
-        .every((f) => String(values[f.key] ?? "").trim().length > 0);
-      const hasName = recipientName.trim().length > 0;
-      const hasEmail = recipientEmail.trim().length > 0;
-      setCanGoToNextStep(allRequired && hasName === hasEmail);
-    } else if (mode === "bulk") {
-      const valid =
-        bulkRows.length > 0 &&
-        bulkRows.every((row) => {
-          const fieldsOk = schemaFields
-            .filter((f) => f.required)
-            .every((f) => String(row.fields[f.key] ?? "").trim().length > 0);
-          const rowHasName = row.recipientName.trim().length > 0;
-          const rowHasEmail = row.recipientEmail.trim().length > 0;
-          return fieldsOk && rowHasName === rowHasEmail;
-        });
-      setCanGoToNextStep(valid);
-    } else {
-      setCanGoToNextStep(Boolean(csvFile));
-    }
-  }, [
-    mode,
-    schemaFields,
-    form,
-    bulkRows,
-    csvFile,
-    recipientName,
-    recipientEmail,
-    setCanGoToNextStep,
-  ]);
-
-  useEffect(() => {
-    if (mode !== "single") {
-      return;
-    }
-    const sub = form.watch(() => {
-      const values = form.getValues();
-      const allRequired = schemaFields
-        .filter((f) => f.required)
-        .every((f) => String(values[f.key] ?? "").trim().length > 0);
-      setCanGoToNextStep(allRequired);
-    });
-    return () => sub.unsubscribe();
-  }, [mode, form, schemaFields, setCanGoToNextStep]);
+    setOnNext(() => form.trigger());
+    return () => setOnNext(null);
+  }, [form, setOnNext]);
 
   return (
     <div className="w-full max-w-5xl space-y-8">
@@ -172,32 +109,18 @@ export default function DetailsStep({
 
       <div>
         {mode === "single" ? (
-          <SingleBody
-            schemaFields={schemaFields}
-            form={form}
-            expiresAt={expiresAt}
-            onChangeExpiresAt={onChangeExpiresAt}
-            externalRef={externalRef}
-            onChangeExternalRef={onChangeExternalRef}
-            recipientName={recipientName}
-            recipientEmail={recipientEmail}
-            onChangeRecipient={onChangeRecipient}
-          />
+          <SingleBody schemaFields={schemaFields} form={form} />
         ) : null}
 
         {mode === "bulk" ? (
-          <BulkBody
-            schemaFields={schemaFields}
-            rows={bulkRows}
-            onChangeRows={onChangeBulkRows}
-          />
+          <BulkBody schemaFields={schemaFields} form={form} />
         ) : null}
 
         {mode === "csv" ? (
           <CsvBody
             schemaFields={schemaFields}
-            file={csvFile}
-            onChangeFile={onChangeCsvFile}
+            form={form}
+            onRowCountChange={onCsvRowCountChange}
           />
         ) : null}
       </div>

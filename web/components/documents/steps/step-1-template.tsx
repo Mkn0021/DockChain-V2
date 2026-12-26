@@ -222,8 +222,7 @@ export default function SelectionStep({
 }: SelectionStepProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [viewMode, setViewMode] = useState<TemplateViewMode>("grid");
-  const { setCanGoToNextStep, setHeaderContent, setMiddleContent } =
-    useStepper();
+  const { setOnNext, setHeaderContent, setMiddleContent } = useStepper();
 
   const { organization, role } = useOrg();
   const canCreateTemplate = can(role, "template", "create");
@@ -241,8 +240,19 @@ export default function SelectionStep({
     : null;
 
   useEffect(() => {
-    setCanGoToNextStep(Boolean(selectedTemplateId && publishedVersion));
-  }, [selectedTemplateId, publishedVersion, setCanGoToNextStep]);
+    setOnNext(() => {
+      if (!selectedTemplateId) {
+        toast.error("Choose a template to continue.");
+        return Promise.resolve(false);
+      }
+      if (!publishedVersion) {
+        toast.error("This template has no published version.");
+        return Promise.resolve(false);
+      }
+      return Promise.resolve(true);
+    });
+    return () => setOnNext(null);
+  }, [selectedTemplateId, publishedVersion, setOnNext]);
 
   useEffect(() => {
     if (selectedTemplateId && !detail.isPending && !publishedVersion) {

@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 
 import { StepperLayout, StepperProvider } from "@/components/dashboard/stepper";
 import { toast } from "@/components/providers/toast-provider";
@@ -12,11 +12,15 @@ import {
   useCreateDocument,
   useImportDocumentsCsv,
 } from "@/lib/api/queries/documents";
-import { buildIssueDocumentSchema } from "@/lib/schemas/issue-document";
+import {
+  buildIssueDocumentSchema,
+  type IssueWizardFormValues,
+} from "@/lib/schemas/issue-document";
 import {
   parseFieldSchema,
   type DocumentFieldValues,
 } from "@/lib/schemas/parse-field";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 import SelectionStep from "./steps/step-1-template";
 import DetailsStep from "./steps/step-2-details";
@@ -29,6 +33,16 @@ export interface BulkRow {
   fields: Record<string, string>;
   recipientName: string;
   recipientEmail: string;
+}
+
+function createIssueResolver(
+  schema: ReturnType<typeof buildIssueDocumentSchema>
+) {
+  return zodResolver(schema) as unknown as Resolver<
+    IssueWizardFormValues,
+    unknown,
+    unknown
+  >;
 }
 
 const STEPS = [
@@ -69,14 +83,6 @@ export function IssueWizard({
   const [rawFieldSchema, setRawFieldSchema] = useState<unknown>(null);
 
   const [mode, setMode] = useState<IssueMode>("single");
-
-  const [expiresAt, setExpiresAt] = useState("");
-  const [externalRef, setExternalRef] = useState("");
-  const [recipientName, setRecipientName] = useState("");
-  const [recipientEmail, setRecipientEmail] = useState("");
-
-  const [bulkRows, setBulkRows] = useState<BulkRow[]>([]);
-  const [csvFile, setCsvFile] = useState<File | null>(null);
   const [csvRowCount, setCsvRowCount] = useState(0);
 
   const schemaFields = useMemo(
@@ -89,26 +95,57 @@ export function IssueWizard({
     [schemaFields]
   );
 
-  const form = useForm<Record<string, string>>({
-    defaultValues: {},
+  const dirty = Boolean(templateId) && current > 0;
+  useUnsavedChanges(dirty);
+
+  const issueSchema = useMemo(
+    () => buildIssueDocumentSchema(schemaFields),
+    [schemaFields]
+  );
+  const resolverRef = useRef<Resolver<IssueWizardFormValues, unknown, unknown>>(
+    createIssueResolver(issueSchema)
+  );
+  resolverRef.current = createIssueResolver(issueSchema);
+
+  const form = useForm<IssueWizardFormValues, unknown, unknown>({
+    defaultValues: {
+      mode: "single",
+      recipientName: "",
+      recipientEmail: "",
+      expiresAt: "",
+      externalRef: "",
+      fields: {},
+      bulkRows: [],
+      csvFile: null,
+    },
     mode: "onSubmit",
     reValidateMode: "onChange",
-    resolver: zodResolver(buildIssueDocumentSchema(schemaFields)),
+    resolver: (values, context, options) =>
+      resolverRef.current(values, context, options),
   });
+
+  useEffect(() => {
+    form.setValue("mode", mode);
+  }, [form, mode]);
 
   useEffect(() => {
     if (!versionId) {
       return;
     }
-    const defaults: Record<string, string> = {};
+    const fields: Record<string, string> = {};
     for (const field of schemaFields) {
-      defaults[field.key] = "";
+      fields[field.key] = "";
     }
-    form.reset(defaults);
-    setRecipientName("");
-    setRecipientEmail("");
-    setBulkRows([]);
-    setCsvFile(null);
+    form.reset({
+      mode,
+      recipientName: "",
+      recipientEmail: "",
+      expiresAt: "",
+      externalRef: "",
+      fields,
+      bulkRows: [],
+      csvFile: null,
+    });
     setCsvRowCount(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [versionId]);
@@ -126,9 +163,8 @@ export function IssueWizard({
         return Promise.resolve(null);
       }
       const values = form.getValues();
-
       const fields: DocumentFieldValues = {};
-      for (const [key, value] of Object.entries(values)) {
+      for (const [key, value] of Object.entries(values.fields ?? {})) {
         if (!schemaKeys.has(key)) {
           continue;
         }
@@ -140,34 +176,27 @@ export function IssueWizard({
         }
       }
 
-      const name = recipientName.trim();
-      const email = recipientEmail.trim();
+      const name = (values.recipientName ?? "").trim();
+      const email = (values.recipientEmail ?? "").trim();
       const recipient = name && email ? { name, email } : undefined;
 
       return mutateCreate({
         templateVersionId: versionId,
         fields,
         recipient,
-        expiresAt: expiresAt ? new Date(expiresAt).toISOString() : undefined,
-        externalRef: externalRef || undefined,
+        expiresAt: values.expiresAt
+          ? new Date(values.expiresAt).toISOString()
+          : undefined,
+        externalRef: values.externalRef || undefined,
         mode: isDraft ? "draft" : "ready",
       });
     },
-    [
-      form,
-      mutateCreate,
-      versionId,
-      schemaKeys,
-      schemaFields,
-      expiresAt,
-      externalRef,
-      recipientName,
-      recipientEmail,
-    ]
+    [form, mutateCreate, versionId, schemaKeys, schemaFields]
   );
 
   const issueBulk = useCallback(
     (isDraft = false) => {
+      const bulkRows = form.getValues("bulkRows") ?? [];
       if (!versionId || bulkRows.length === 0) {
         return Promise.resolve(null);
       }
@@ -184,8 +213,8 @@ export function IssueWizard({
             fields[key] = value;
           }
         }
-        const name = row.recipientName.trim();
-        const email = row.recipientEmail.trim();
+        const name = (row.recipientName ?? "").trim();
+        const email = (row.recipientEmail ?? "").trim();
         const recipient = name && email ? { name, email } : undefined;
         return { fields, recipient };
       });
@@ -196,10 +225,11 @@ export function IssueWizard({
         mode: isDraft ? "draft" : "ready",
       });
     },
-    [versionId, bulkRows, schemaKeys, schemaFields, bulkCreateAsync]
+    [form, versionId, schemaKeys, schemaFields, bulkCreateAsync]
   );
 
   const issueCsv = useCallback(() => {
+    const { csvFile } = form.getValues();
     if (!versionId || !csvFile) {
       return Promise.resolve(null);
     }
@@ -207,7 +237,7 @@ export function IssueWizard({
     formData.set("templateVersionId", versionId);
     formData.set("file", csvFile);
     return importCsvAsync(formData);
-  }, [versionId, csvFile, importCsvAsync]);
+  }, [form, versionId, importCsvAsync]);
 
   const handleIssue = useCallback(async () => {
     if (isIssuing.current) {
@@ -319,23 +349,7 @@ export function IssueWizard({
             onChangeMode={setMode}
             schemaFields={schemaFields}
             form={form}
-            expiresAt={expiresAt}
-            onChangeExpiresAt={setExpiresAt}
-            externalRef={externalRef}
-            onChangeExternalRef={setExternalRef}
-            recipientName={recipientName}
-            recipientEmail={recipientEmail}
-            onChangeRecipient={(name, email) => {
-              setRecipientName(name);
-              setRecipientEmail(email);
-            }}
-            bulkRows={bulkRows}
-            onChangeBulkRows={setBulkRows}
-            csvFile={csvFile}
-            onChangeCsvFile={(file, count) => {
-              setCsvFile(file);
-              setCsvRowCount(count);
-            }}
+            onCsvRowCountChange={setCsvRowCount}
           />
         ) : null}
 
@@ -344,15 +358,9 @@ export function IssueWizard({
             mode={mode}
             templateName={templateName}
             layout={layout}
-            formValues={form.getValues()}
-            recipientName={recipientName}
-            recipientEmail={recipientEmail}
-            bulkRows={bulkRows}
-            csvFile={csvFile}
+            form={form}
             csvRowCount={csvRowCount}
             schemaFields={schemaFields}
-            expiresAt={expiresAt}
-            externalRef={externalRef}
             onSaveDraft={handleSaveDraft}
           />
         ) : null}

@@ -1,13 +1,15 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import InfoBox from "@/components/dashboard/info-box";
 import { useStepper } from "@/components/dashboard/stepper";
 import { SvgDropzone } from "@/components/templates/svg-dropzone";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { uploadSchema } from "@/lib/schemas/template";
 import { EASE_OUT_EXPO } from "@/lib/utils";
 
 const INSTRUCTIONS = [
@@ -26,13 +28,6 @@ interface UploadStepProps {
   onChangeLayout: (layout: string, keys: string[]) => void;
 }
 
-interface UploadFormProps {
-  name: string;
-  onChangeName: (value: string) => void;
-  description: string;
-  onChangeDescription: (value: string) => void;
-}
-
 const transition = {
   duration: 0.25,
   ease: EASE_OUT_EXPO,
@@ -46,16 +41,33 @@ export default function UploadStep({
   layout,
   onChangeLayout,
 }: UploadStepProps) {
-  const { setCanGoToNextStep } = useStepper();
+  const { setOnNext } = useStepper();
+  const [showErrors, setShowErrors] = useState(false);
+
+  const parsed = uploadSchema.safeParse({ name, description, layout });
+  const errors = parsed.success ? {} : parsed.error.flatten().fieldErrors;
+  const nameError = showErrors ? errors.name?.[0] : undefined;
+  const descriptionError = showErrors ? errors.description?.[0] : undefined;
 
   useEffect(() => {
-    const ok = layout.length > 0 && name.trim().length >= 2;
-    setCanGoToNextStep(ok);
-  }, [layout, name, setCanGoToNextStep]);
+    setOnNext(() => {
+      const result = uploadSchema.safeParse({ name, description, layout });
+      if (!result.success) {
+        setShowErrors(true);
+        return Promise.resolve(false);
+      }
+      return Promise.resolve(true);
+    });
+    return () => setOnNext(null);
+  }, [name, description, layout, setOnNext]);
 
   return (
     <div className="grid w-full max-w-6xl items-stretch gap-8 lg:grid-cols-2">
-      <SvgDropzone value={layout} onChange={onChangeLayout} invalid={false} />
+      <SvgDropzone
+        value={layout}
+        onChange={onChangeLayout}
+        invalid={showErrors && Boolean(errors.layout?.[0])}
+      />
 
       <div className="flex flex-col">
         <AnimatePresence mode="wait" initial={false}>
@@ -67,12 +79,47 @@ export default function UploadStep({
               exit={{ opacity: 0, y: -6 }}
               transition={transition}
             >
-              <UploadForm
-                name={name}
-                onChangeName={onChangeName}
-                description={description}
-                onChangeDescription={onChangeDescription}
-              />
+              <div className="space-y-4">
+                <Field data-invalid={nameError ? true : undefined}>
+                  <FieldLabel htmlFor="template-name">Template name</FieldLabel>
+                  <Input
+                    id="template-name"
+                    value={name}
+                    onChange={(e) => onChangeName(e.target.value)}
+                    placeholder="e.g. Bachelor of Science Diploma"
+                    aria-invalid={nameError ? true : undefined}
+                  />
+                  {nameError ? (
+                    <FieldError errors={[{ message: nameError }]} />
+                  ) : (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      At least 2 characters. Shown to your team when issuing
+                      documents.
+                    </p>
+                  )}
+                </Field>
+
+                <Field data-invalid={descriptionError ? true : undefined}>
+                  <FieldLabel htmlFor="template-description">
+                    Description
+                  </FieldLabel>
+                  <Textarea
+                    id="template-description"
+                    rows={3}
+                    value={description}
+                    onChange={(e) => onChangeDescription(e.target.value)}
+                    placeholder="Short description shown to your team."
+                    aria-invalid={descriptionError ? true : undefined}
+                  />
+                  {descriptionError ? (
+                    <FieldError errors={[{ message: descriptionError }]} />
+                  ) : (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Optional. Maximum 280 characters.
+                    </p>
+                  )}
+                </Field>
+              </div>
             </motion.div>
           ) : (
             <motion.div
@@ -87,54 +134,6 @@ export default function UploadStep({
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
-    </div>
-  );
-}
-
-function UploadForm({
-  name,
-  onChangeName,
-  description,
-  onChangeDescription,
-}: UploadFormProps) {
-  return (
-    <div className="space-y-4">
-      <div>
-        <label
-          htmlFor="template-name"
-          className="mb-1.5 block text-sm font-medium"
-        >
-          Template name
-        </label>
-        <Input
-          id="template-name"
-          value={name}
-          onChange={(e) => onChangeName(e.target.value)}
-          placeholder="e.g. Bachelor of Science Diploma"
-        />
-        <p className="mt-1 text-xs text-muted-foreground">
-          At least 2 characters. Shown to your team when issuing documents.
-        </p>
-      </div>
-
-      <div>
-        <label
-          htmlFor="template-description"
-          className="mb-1.5 block text-sm font-medium"
-        >
-          Description
-        </label>
-        <Textarea
-          id="template-description"
-          rows={3}
-          value={description}
-          onChange={(e) => onChangeDescription(e.target.value)}
-          placeholder="Short description shown to your team."
-        />
-        <p className="mt-1 text-xs text-muted-foreground">
-          Optional. Maximum 280 characters.
-        </p>
       </div>
     </div>
   );

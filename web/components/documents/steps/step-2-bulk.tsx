@@ -2,8 +2,10 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect } from "react";
+import { Controller, useFieldArray, type UseFormReturn } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   inputTypeForField,
@@ -11,64 +13,35 @@ import {
   type DocumentFieldDef,
 } from "@/lib/schemas/parse-field";
 
-import type { BulkRow } from "@/components/documents/issue-wizard";
+import type { IssueWizardFormValues } from "@/lib/schemas/issue-document";
 
 const MAX_ROWS = 500;
 
-function newRow(): BulkRow {
-  return {
-    key: Math.random().toString(36).slice(2),
-    fields: {},
-    recipientName: "",
-    recipientEmail: "",
-  };
-}
-
 interface BulkBodyProps {
   schemaFields: DocumentFieldDef[];
-  rows: BulkRow[];
-  onChangeRows: (rows: BulkRow[]) => void;
+  form: UseFormReturn<IssueWizardFormValues, unknown, unknown>;
 }
 
-export default function BulkBody({
-  schemaFields,
-  rows,
-  onChangeRows,
-}: BulkBodyProps) {
+export default function BulkBody({ schemaFields, form }: BulkBodyProps) {
+  const {
+    fields: rows,
+    append,
+    remove,
+  } = useFieldArray({
+    control: form.control,
+    name: "bulkRows",
+  });
+
   useEffect(() => {
-    if (rows.length === 0) {
-      onChangeRows([newRow()]);
+    const bulkRows = form.getValues("bulkRows") ?? [];
+    if (bulkRows.length === 0) {
+      append({
+        fields: Object.fromEntries(schemaFields.map(({ key }) => [key, ""])),
+        recipientName: "",
+        recipientEmail: "",
+      });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function updateRow(key: string, patch: Partial<BulkRow>) {
-    onChangeRows(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
-  }
-
-  function updateField(rowKey: string, fieldKey: string, value: string) {
-    onChangeRows(
-      rows.map((r) =>
-        r.key === rowKey
-          ? { ...r, fields: { ...r.fields, [fieldKey]: value } }
-          : r
-      )
-    );
-  }
-
-  function addRow() {
-    if (rows.length >= MAX_ROWS) {
-      return;
-    }
-    onChangeRows([...rows, newRow()]);
-  }
-
-  function removeRow(key: string) {
-    if (rows.length === 1) {
-      return;
-    }
-    onChangeRows(rows.filter((r) => r.key !== key));
-  }
+  }, [append, form, schemaFields]);
 
   if (rows.length === 0) {
     return null;
@@ -85,7 +58,7 @@ export default function BulkBody({
 
       {rows.map((row, index) => (
         <div
-          key={row.key}
+          key={row.id}
           className="space-y-4 rounded-2xl border border-border p-4"
         >
           <div className="flex items-center justify-between">
@@ -97,7 +70,7 @@ export default function BulkBody({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => removeRow(row.key)}
+                onClick={() => remove(index)}
                 aria-label={`Remove row ${index + 1}`}
               >
                 <Trash2 className="size-4" />
@@ -109,7 +82,7 @@ export default function BulkBody({
             {schemaFields.map((field) => (
               <div key={field.key}>
                 <label
-                  htmlFor={`${row.key}-${field.key}`}
+                  htmlFor={`${row.id}-${field.key}`}
                   className="mb-1 block text-sm font-medium"
                 >
                   {labelFor(field)}
@@ -117,49 +90,76 @@ export default function BulkBody({
                     <span className="text-destructive"> *</span>
                   ) : null}
                 </label>
-                <Input
-                  id={`${row.key}-${field.key}`}
-                  type={inputTypeForField(field)}
-                  value={row.fields[field.key] ?? ""}
-                  onChange={(e) =>
-                    updateField(row.key, field.key, e.target.value)
-                  }
+                <Controller
+                  control={form.control}
+                  name={`bulkRows.${index}.fields.${field.key}`}
+                  render={({ field: input, fieldState }) => (
+                    <>
+                      <Input
+                        {...input}
+                        id={`${row.id}-${field.key}`}
+                        type={inputTypeForField(field)}
+                        aria-invalid={fieldState.invalid}
+                      />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </>
+                  )}
                 />
               </div>
             ))}
 
             <div>
               <label
-                htmlFor={`${row.key}-recipient_name`}
+                htmlFor={`${row.id}-recipient_name`}
                 className="mb-1 block text-sm font-medium"
               >
                 Recipient name
               </label>
-              <Input
-                id={`${row.key}-recipient_name`}
-                placeholder="Optional"
-                value={row.recipientName}
-                onChange={(e) =>
-                  updateRow(row.key, { recipientName: e.target.value })
-                }
+              <Controller
+                control={form.control}
+                name={`bulkRows.${index}.recipientName`}
+                render={({ field, fieldState }) => (
+                  <>
+                    <Input
+                      {...field}
+                      id={`${row.id}-recipient_name`}
+                      placeholder="Optional"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.error && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </>
+                )}
               />
             </div>
 
             <div>
               <label
-                htmlFor={`${row.key}-recipient_email`}
+                htmlFor={`${row.id}-recipient_email`}
                 className="mb-1 block text-sm font-medium"
               >
                 Recipient email
               </label>
-              <Input
-                id={`${row.key}-recipient_email`}
-                type="email"
-                placeholder="Optional"
-                value={row.recipientEmail}
-                onChange={(e) =>
-                  updateRow(row.key, { recipientEmail: e.target.value })
-                }
+              <Controller
+                control={form.control}
+                name={`bulkRows.${index}.recipientEmail`}
+                render={({ field, fieldState }) => (
+                  <>
+                    <Input
+                      {...field}
+                      id={`${row.id}-recipient_email`}
+                      type="email"
+                      placeholder="Optional"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.error && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </>
+                )}
               />
             </div>
           </div>
@@ -169,7 +169,15 @@ export default function BulkBody({
       <Button
         type="button"
         variant="outline"
-        onClick={addRow}
+        onClick={() =>
+          append({
+            fields: Object.fromEntries(
+              schemaFields.map(({ key }) => [key, ""])
+            ),
+            recipientName: "",
+            recipientEmail: "",
+          })
+        }
         disabled={rows.length >= MAX_ROWS}
         className="w-full"
       >
