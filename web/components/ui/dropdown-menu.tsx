@@ -89,10 +89,11 @@ function DropdownMenu({
 function DropdownMenuTrigger({
   className,
   onClick,
+  onKeyDown,
   children,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const { open, setOpen, triggerRef } = useDropdownMenu();
+  const { open, setOpen, triggerRef, contentRef } = useDropdownMenu();
 
   return (
     <button
@@ -103,6 +104,19 @@ function DropdownMenuTrigger({
       onClick={(e) => {
         onClick?.(e);
         setOpen((v) => !v);
+      }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (e.key === "ArrowDown" && !open) {
+          e.preventDefault();
+          setOpen(true);
+          requestAnimationFrame(() => {
+            const first = contentRef.current?.querySelector<HTMLElement>(
+              '[role="menuitem"]:not([disabled])'
+            );
+            first?.focus();
+          });
+        }
       }}
       className={className}
       {...props}
@@ -247,7 +261,36 @@ function DropdownMenuContent({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
+        triggerRef.current?.focus();
+        return;
       }
+      const menu = contentRef.current;
+      if (!menu) {
+        return;
+      }
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") {
+        return;
+      }
+      const items = [
+        ...menu.querySelectorAll<HTMLElement>(
+          '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])'
+        ),
+      ];
+      if (items.length === 0) {
+        return;
+      }
+      e.preventDefault();
+      const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+      let nextIndex: number;
+      if (e.key === "ArrowDown") {
+        nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % items.length;
+      } else {
+        nextIndex =
+          currentIndex === -1
+            ? items.length - 1
+            : (currentIndex - 1 + items.length) % items.length;
+      }
+      items[nextIndex]?.focus();
     };
 
     const onScrollOrResize = () => updatePosition();

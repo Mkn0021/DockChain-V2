@@ -14,6 +14,7 @@ import {
 } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,33 +61,50 @@ function InvitationActionsMenu({
   onCancel: (invitationId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   if (!canCancel || invitation.status !== "pending") {
     return null;
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        aria-label="Actions"
-        className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <MoreHorizontal className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-fit">
-        <MenuItem
-          size="sm"
-          icon={Trash2}
-          label="Cancel invitation"
-          disabled={isPending}
-          onClick={() => {
-            onCancel(invitation.id);
-            setOpen(false);
-          }}
-          className="rounded-2xl text-destructive hover:bg-destructive/10 hover:text-destructive"
-        />
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger
+          aria-label="Actions"
+          className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <MoreHorizontal className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-fit">
+          <MenuItem
+            size="sm"
+            icon={Trash2}
+            label="Cancel invitation"
+            disabled={isPending}
+            onClick={() => {
+              setConfirmOpen(true);
+              setOpen(false);
+            }}
+            className="rounded-2xl text-destructive hover:bg-destructive/10 hover:text-destructive"
+          />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        trigger={<span />}
+        title="Cancel invitation?"
+        consequence={`The invitation for ${invitation.email} will be invalidated.`}
+        confirmLabel="Cancel invitation"
+        destructive
+        pending={isPending}
+        onConfirm={() => {
+          onCancel(invitation.id);
+          setConfirmOpen(false);
+        }}
+      />
+    </>
   );
 }
 

@@ -14,6 +14,7 @@ import {
 } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -72,54 +73,88 @@ function MemberActionsMenu({
   onRemove: (memberId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [confirmRole, setConfirmRole] = useState<MemberRole | null>(null);
   const close = () => setOpen(false);
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        aria-label="Actions"
-        className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <MoreHorizontal className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-fit">
-        {canUpdate ? (
-          <>
-            <DropdownMenuLabel className="px-3 text-[10px]">
-              Change role
-            </DropdownMenuLabel>
-            {ASSIGNABLE_ROLES.map((r) => (
-              <MenuItem
-                key={r}
-                size="sm"
-                label={`Make ${r}`}
-                disabled={member.role === r || isUpdating}
-                onClick={() => {
-                  onRoleChange(member.id, r);
-                  close();
-                }}
-              />
-            ))}
-            {canRemove ? (
-              <DropdownMenuSeparator className="-mx-2 my-1" />
-            ) : null}
-          </>
-        ) : null}
-        {canRemove ? (
-          <MenuItem
-            size="sm"
-            icon={Trash2}
-            label="Remove member"
-            disabled={isRemoving}
-            onClick={() => {
-              onRemove(member.id);
-              close();
-            }}
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          />
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger
+          aria-label="Actions"
+          className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <MoreHorizontal className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-fit">
+          {canUpdate ? (
+            <>
+              <DropdownMenuLabel className="px-3 text-[10px]">
+                Change role
+              </DropdownMenuLabel>
+              {ASSIGNABLE_ROLES.map((r) => (
+                <MenuItem
+                  key={r}
+                  size="sm"
+                  label={`Make ${r}`}
+                  disabled={member.role === r || isUpdating}
+                  onClick={() => {
+                    setConfirmRole(r);
+                    close();
+                  }}
+                />
+              ))}
+              {canRemove ? (
+                <DropdownMenuSeparator className="-mx-2 my-1" />
+              ) : null}
+            </>
+          ) : null}
+          {canRemove ? (
+            <MenuItem
+              size="sm"
+              icon={Trash2}
+              label="Remove member"
+              disabled={isRemoving}
+              onClick={() => {
+                setConfirmRemove(true);
+                close();
+              }}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            />
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmDialog
+        open={confirmRemove}
+        onOpenChange={setConfirmRemove}
+        trigger={<span />}
+        title="Remove member?"
+        consequence={`${member.user.name} will lose access to this organization immediately.`}
+        confirmLabel="Remove member"
+        destructive
+        pending={isRemoving}
+        onConfirm={() => {
+          onRemove(member.id);
+          setConfirmRemove(false);
+        }}
+      />
+      <ConfirmDialog
+        open={confirmRole !== null}
+        onOpenChange={(open) => !open && setConfirmRole(null)}
+        trigger={<span />}
+        title="Change member role?"
+        consequence={`${member.user.name} will become ${confirmRole ?? ""}.`}
+        confirmLabel="Change role"
+        pending={isUpdating}
+        onConfirm={() => {
+          if (!confirmRole) {
+            return;
+          }
+          onRoleChange(member.id, confirmRole);
+          setConfirmRole(null);
+        }}
+      />
+    </>
   );
 }
 

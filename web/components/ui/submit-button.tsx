@@ -1,16 +1,20 @@
+"use client";
+
 import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
-interface SubmitButtonProps {
+interface SubmitButtonProps extends Omit<
+  ComponentProps<typeof Button>,
+  "children" | "pending"
+> {
   className?: string;
   children: ReactNode;
   pending: boolean;
   disabled?: boolean;
-  form?: string;
 }
 
 export const SubmitButton = ({
@@ -18,13 +22,14 @@ export const SubmitButton = ({
   children,
   pending,
   disabled = false,
-  form,
+  type = "submit",
+  ...props
 }: SubmitButtonProps) => (
   <Button
+    {...props}
     className={cn("w-full", className)}
     disabled={pending || disabled}
-    form={form}
-    type="submit"
+    type={type}
   >
     {pending ? <Spinner /> : null}
     {children}

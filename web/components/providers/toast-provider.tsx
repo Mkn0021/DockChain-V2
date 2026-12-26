@@ -135,12 +135,16 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
   const [paused, setPaused] = useState(false);
   const styles = TOAST_STYLES[toast.type];
   const Icon = styles.iconComponent;
+  const persistent = toast.type === "error";
 
   const handleExpire = useCallback(() => {
     onDismiss(toast.id);
   }, [onDismiss, toast.id]);
 
-  const timer = useToastTimer({ onExpire: handleExpire, paused });
+  const timer = useToastTimer({
+    onExpire: handleExpire,
+    paused: paused || persistent,
+  });
 
   const handlePause = () => {
     timer.pause();
@@ -163,7 +167,10 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
       className={`relative flex items-center gap-3 overflow-hidden rounded-lg border bg-background px-6 py-4 font-sans text-base shadow-[0_2px_4px_rgba(0,0,0,0.1)] ${styles.container}`}
       onMouseEnter={handlePause}
       onMouseLeave={handleResume}
-      role="alert"
+      onFocus={handlePause}
+      onBlur={handleResume}
+      role={persistent ? "alert" : "status"}
+      aria-live={persistent ? "assertive" : "polite"}
     >
       <Icon className={`size-8 shrink-0 ${styles.icon}`} strokeWidth={2} />
       <p className="min-w-0 flex-1 leading-tight whitespace-pre-line">
@@ -171,18 +178,20 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
       </p>
       <button
         aria-label="Dismiss"
-        className="text-2xl leading-none font-semibold opacity-60 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="grid size-8 shrink-0 place-items-center rounded-md text-xl leading-none font-semibold opacity-70 hover:bg-muted hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 focus-visible:outline-none"
         onClick={() => onDismiss(toast.id)}
         type="button"
       >
         ×
       </button>
-      <div className="absolute right-0 bottom-0 left-0 h-1 overflow-hidden rounded-b-lg bg-muted">
-        <div
-          className={`h-full ${styles.progressBg}`}
-          style={{ width: `${timer.progress}%` }}
-        />
-      </div>
+      {!persistent && (
+        <div className="absolute right-0 bottom-0 left-0 h-1 overflow-hidden rounded-b-lg bg-muted">
+          <div
+            className={`h-full ${styles.progressBg}`}
+            style={{ width: `${timer.progress}%` }}
+          />
+        </div>
+      )}
     </motion.div>
   );
 }

@@ -15,6 +15,7 @@ import {
 } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,6 +55,7 @@ function TemplateActionsMenu({
   onArchive: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const isArchived = template.archivedAt !== null;
   const showEdit = canUpdate && !isArchived;
   const showArchive = canArchive && !isArchived;
@@ -63,45 +65,61 @@ function TemplateActionsMenu({
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        aria-label="Actions"
-        className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <MoreHorizontal className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-fit [&>*:first-child]:rounded-t-2xl"
-      >
-        {showEdit ? (
-          <MenuItem
-            as="link"
-            href={`/${organizationSlug}/templates/${template.id}/edit`}
-            onClick={() => setOpen(false)}
-            size="sm"
-            icon={Pencil}
-            label="Edit template"
-          />
-        ) : null}
-        {showEdit && showArchive ? (
-          <DropdownMenuSeparator className="-mx-2 my-1" />
-        ) : null}
-        {showArchive ? (
-          <MenuItem
-            size="sm"
-            icon={Trash2}
-            label="Archive template"
-            disabled={isPending}
-            onClick={() => {
-              onArchive(template.id);
-              setOpen(false);
-            }}
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          />
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger
+          aria-label="Actions"
+          className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <MoreHorizontal className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className="w-fit [&>*:first-child]:rounded-t-2xl"
+        >
+          {showEdit ? (
+            <MenuItem
+              as="link"
+              href={`/${organizationSlug}/templates/${template.id}/edit`}
+              onClick={() => setOpen(false)}
+              size="sm"
+              icon={Pencil}
+              label="Edit template"
+            />
+          ) : null}
+          {showEdit && showArchive ? (
+            <DropdownMenuSeparator className="-mx-2 my-1" />
+          ) : null}
+          {showArchive ? (
+            <MenuItem
+              size="sm"
+              icon={Trash2}
+              label="Archive template"
+              disabled={isPending}
+              onClick={() => {
+                setConfirmOpen(true);
+                setOpen(false);
+              }}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            />
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        trigger={<span />}
+        title="Archive template?"
+        consequence="Archiving hides this template from new documents. Existing documents are unaffected."
+        confirmLabel="Archive template"
+        destructive
+        pending={isPending}
+        onConfirm={() => {
+          onArchive(template.id);
+          setConfirmOpen(false);
+        }}
+      />
+    </>
   );
 }
 
