@@ -10,6 +10,8 @@ import {
   SkeletonText,
 } from "@/components/ui/skeleton";
 
+import type { BadgeTone } from "@/components/ui/status-badge";
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 const SKELETON_ROWS = [
@@ -23,6 +25,14 @@ const SKELETON_ROWS = [
   "row-8",
 ];
 
+const TONE_CLASS: Record<BadgeTone, string> = {
+  default: "bg-muted text-muted-foreground",
+  info: "bg-info/10 text-info",
+  success: "bg-success/10 text-success",
+  warning: "bg-warning/10 text-warning",
+  danger: "bg-destructive/10 text-destructive",
+};
+
 export function VerifyFrame({ children }: { children: ReactNode }) {
   return (
     <FramedCard>
@@ -35,14 +45,28 @@ export function VerifyResultHeader({
   title,
   subtitle,
   onReset,
+  icon: Icon,
+  tone = "default",
 }: {
+  icon?: LucideIcon;
+  tone?: BadgeTone;
   title: string;
   subtitle?: string;
   onReset: () => void;
 }) {
   return (
     <div className="flex w-full items-start justify-between gap-4">
-      <div className="flex flex-col gap-1">
+      {Icon ? (
+        <span
+          className={cn(
+            "flex size-12 shrink-0 items-center justify-center rounded-full",
+            TONE_CLASS[tone]
+          )}
+        >
+          <Icon aria-hidden="true" className="size-6" />
+        </span>
+      ) : null}
+      <div className="flex flex-1 flex-col gap-1">
         <h1 className="text-3xl font-medium tracking-tight text-foreground">
           {title}
         </h1>
@@ -54,7 +78,7 @@ export function VerifyResultHeader({
         type="button"
         onClick={onReset}
         className={cn(
-          buttonVariants({ variant: "default" }),
+          buttonVariants({ variant: "outline" }),
           "shrink-0 rounded-full"
         )}
       >

@@ -57,6 +57,7 @@ export function VerifyPasteLink({
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Input
               id="verify-link"
+              aria-label="Verification link"
               value={value}
               onChange={(event) => setValue(event.target.value)}
               placeholder="https://…/verify?…"
