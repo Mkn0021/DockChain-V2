@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   DataTable,
@@ -49,13 +49,9 @@ function getColumns(setSelectedLog: (log: AuditLogRow) => void) {
       accessorFn: (row: AuditLogRow) => row.createdAt,
       header: "Time",
       cell: ({ row }: { row: { original: AuditLogRow } }) => (
-        <button
-          type="button"
-          onClick={() => setSelectedLog(row.original)}
-          className="text-left text-sm whitespace-nowrap text-foreground/60 hover:underline"
-        >
+        <span className="text-sm whitespace-nowrap text-foreground/60">
           {formatDate(row.original.createdAt)}
-        </button>
+        </span>
       ),
     },
     {
@@ -63,16 +59,12 @@ function getColumns(setSelectedLog: (log: AuditLogRow) => void) {
       accessorFn: (row: AuditLogRow) => row.actorType,
       header: "Actor",
       cell: ({ row }: { row: { original: AuditLogRow } }) => (
-        <button
-          type="button"
-          onClick={() => setSelectedLog(row.original)}
-          className="text-left"
-        >
+        <span className="text-left">
           <StatusBadge
             label={row.original.actorType}
             tone={ACTOR_TYPE_TONE[row.original.actorType] ?? "default"}
           />
-        </button>
+        </span>
       ),
     },
     {
@@ -84,13 +76,9 @@ function getColumns(setSelectedLog: (log: AuditLogRow) => void) {
         column: Parameters<typeof DataTableColumnHeader>[0]["column"];
       }) => <DataTableColumnHeader column={column} title="Action" />,
       cell: ({ row }: { row: { original: AuditLogRow } }) => (
-        <button
-          type="button"
-          onClick={() => setSelectedLog(row.original)}
-          className="text-left font-mono text-sm font-medium hover:underline"
-        >
+        <span className="text-left font-mono text-sm font-medium">
           {row.original.action}
-        </button>
+        </span>
       ),
     },
     {
@@ -98,18 +86,14 @@ function getColumns(setSelectedLog: (log: AuditLogRow) => void) {
       accessorFn: (row: AuditLogRow) => row.targetType,
       header: "Target",
       cell: ({ row }: { row: { original: AuditLogRow } }) => (
-        <button
-          type="button"
-          onClick={() => setSelectedLog(row.original)}
-          className="flex flex-col text-left text-sm hover:underline"
-        >
+        <span className="flex flex-col text-left text-sm">
           <span className="capitalize">{row.original.targetType}</span>
           {row.original.targetId ? (
             <span className="max-w-30 truncate font-mono text-xs text-muted-foreground">
               {row.original.targetId}
             </span>
           ) : null}
-        </button>
+        </span>
       ),
     },
     {
@@ -118,16 +102,26 @@ function getColumns(setSelectedLog: (log: AuditLogRow) => void) {
       header: "IP",
       cell: ({ row }: { row: { original: AuditLogRow } }) =>
         row.original.ip ? (
-          <button
-            type="button"
-            onClick={() => setSelectedLog(row.original)}
-            className="text-left text-sm text-foreground/60 hover:underline"
-          >
+          <span className="text-left text-sm text-foreground/60">
             {row.original.ip}
-          </button>
+          </span>
         ) : (
           <span className="text-sm text-muted-foreground">—</span>
         ),
+    },
+    {
+      id: "details",
+      header: "",
+      cell: ({ row }: { row: { original: AuditLogRow } }) => (
+        <button
+          type="button"
+          onClick={() => setSelectedLog(row.original)}
+          aria-label={`View details of ${row.original.action}`}
+          className="text-sm font-medium text-primary hover:underline"
+        >
+          Details
+        </button>
+      ),
     },
   ];
 }
@@ -178,6 +172,44 @@ function AuditLogDetailsDialog({
   );
 }
 
+// Waits for a pause in typing before querying.
+function FilterInput({
+  label,
+  value,
+  onCommit,
+  ...props
+}: {
+  label: string;
+  value: string;
+  onCommit: (value: string) => void;
+  placeholder: string;
+  className: string;
+}) {
+  const [draft, setDraft] = useState(value);
+  const [committed, setCommitted] = useState(value);
+  if (value !== committed) {
+    setCommitted(value);
+    setDraft(value);
+  }
+
+  useEffect(() => {
+    if (draft === value) {
+      return;
+    }
+    const timer = setTimeout(() => onCommit(draft), 350);
+    return () => clearTimeout(timer);
+  }, [draft, value, onCommit]);
+
+  return (
+    <Input
+      {...props}
+      aria-label={label}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+    />
+  );
+}
+
 function AuditLogToolbar({
   activeTargetLabel,
   targetType,
@@ -203,22 +235,25 @@ function AuditLogToolbar({
         value={targetType}
         onChange={(val) => onChange("targetType", val)}
       />
-      <Input
+      <FilterInput
+        label="Filter by action"
         placeholder="Filter by action…"
         value={action}
-        onChange={(e) => onChange("action", e.target.value)}
+        onCommit={(value) => onChange("action", value)}
         className="h-table-toolbar w-45"
       />
-      <Input
+      <FilterInput
+        label="Filter by actor ID"
         placeholder="Actor ID…"
         value={actorId}
-        onChange={(e) => onChange("actorId", e.target.value)}
+        onCommit={(value) => onChange("actorId", value)}
         className="h-table-toolbar w-35"
       />
-      <Input
+      <FilterInput
+        label="Filter by target ID"
         placeholder="Target ID…"
         value={targetId}
-        onChange={(e) => onChange("targetId", e.target.value)}
+        onCommit={(value) => onChange("targetId", value)}
         className="h-table-toolbar w-35"
       />
       <DataTableCount total={total} unit="logs" />
@@ -324,7 +359,7 @@ function AuditLogTableContent({
               : "No audit logs found."
           }
           skeletonRows={10}
-          skeletonWidths={["w-32", "w-20", "w-32", "w-24", "w-20"]}
+          skeletonWidths={["w-32", "w-20", "w-32", "w-24", "w-20", "w-12"]}
           bodyKey={`${targetType}-${action}-${actorId}-${targetId}-${page}-${search}`}
         />
 

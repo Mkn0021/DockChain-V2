@@ -1,8 +1,8 @@
 "use client";
 
 import { cn } from "cn";
-import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+
+import { CopyButton } from "@/components/ui/copy-button";
 
 interface CopyFieldProps {
   value: string;
@@ -15,14 +15,6 @@ export function CopyField({
   truncateMiddle,
   className,
 }: CopyFieldProps) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(value);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   const displayValue =
     truncateMiddle && value
       ? `${value.slice(0, 10)}...${value.slice(-8)}`
@@ -31,10 +23,7 @@ export function CopyField({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-md border p-2 transition-colors",
-        copied
-          ? "border-success/50 bg-success/10"
-          : "border-border bg-muted/50",
+        "flex items-center gap-2 rounded-md border border-border bg-muted/50 p-2",
         className
       )}
     >
@@ -48,21 +37,11 @@ export function CopyField({
       >
         {displayValue}
       </code>
-      <button
-        type="button"
-        onClick={handleCopy}
-        className={cn(
-          "mr-2 p-1 text-muted-foreground transition-colors hover:text-foreground",
-          copied && "text-success hover:text-success/80"
-        )}
-        title="Copy"
-      >
-        {copied ? (
-          <Check className={truncateMiddle ? "size-5" : "size-4"} />
-        ) : (
-          <Copy className={truncateMiddle ? "size-5" : "size-4"} />
-        )}
-      </button>
+      <CopyButton
+        value={value}
+        className="mr-1"
+        iconClassName={truncateMiddle ? "size-5" : "size-4"}
+      />
     </div>
   );
 }

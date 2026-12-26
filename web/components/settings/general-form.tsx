@@ -2,10 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { toast } from "@/components/providers/toast-provider";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Field,
   FieldError,
@@ -18,6 +19,7 @@ import {
   generalFormSchema,
   type GeneralFormValues,
 } from "@/lib/schemas/settings-general";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 import { Button } from "../ui/button";
 import { SubmitButton } from "../ui/submit-button";
@@ -58,30 +60,57 @@ export function GeneralForm({
   }, [form, initialName, initialSlug]);
 
   const { isDirty } = form.formState;
+  useUnsavedChanges(isDirty);
+  const [pendingValues, setPendingValues] = useState<GeneralFormValues | null>(
+    null
+  );
+
+  function save(values: GeneralFormValues) {
+    return mutation.mutateAsync(values, {
+      onSuccess: () => {
+        toast.success("Organization updated.");
+        router.refresh();
+        if (values.slug !== initialSlug) {
+          router.replace(`/${values.slug}/settings/general`);
+        }
+      },
+      onError: (error: unknown) => {
+        toast.error(
+          error instanceof Error ? error.message : "Failed to save changes."
+        );
+      },
+    });
+  }
 
   return (
     <form
       id="general-form"
       noValidate
-      onSubmit={form.handleSubmit((values) =>
-        mutation.mutate(values, {
-          onSuccess: () => {
-            toast.success("Organization updated.");
-            router.refresh();
-            if (values.slug !== initialSlug) {
-              router.replace(`/${values.slug}/settings/general`);
-            }
-          },
-          onError: (error: unknown) => {
-            const message =
-              error instanceof Error
-                ? error.message
-                : "Failed to save changes.";
-            toast.error(message);
-          },
-        })
-      )}
+      onSubmit={form.handleSubmit(async (values) => {
+        if (values.slug !== initialSlug) {
+          setPendingValues(values);
+          return;
+        }
+        await save(values).catch(() => null);
+      })}
     >
+      <ConfirmDialog
+        open={pendingValues !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPendingValues(null);
+          }
+        }}
+        title="Change the organization URL?"
+        consequence={`Links and bookmarks to /${initialSlug} will stop working. The new address is /${pendingValues?.slug}.`}
+        confirmLabel="Change URL"
+        destructive
+        onConfirm={async () => {
+          if (pendingValues) {
+            await save(pendingValues);
+          }
+        }}
+      />
       <FieldGroup>
         <Controller
           control={form.control}

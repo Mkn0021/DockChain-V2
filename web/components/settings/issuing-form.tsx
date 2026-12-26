@@ -40,6 +40,7 @@ import {
   issuingFormSchema,
   type IssuingFormValues,
 } from "@/lib/schemas/settings-issuing";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 interface IssuingFormProps {
   organizationId: string;
@@ -156,6 +157,7 @@ function IssuingFormInner({
   });
 
   const { isDirty } = form.formState;
+  useUnsavedChanges(isDirty);
 
   return (
     <form

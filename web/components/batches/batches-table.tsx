@@ -32,7 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MenuItem } from "@/components/ui/menu-item";
-import { StatusBadge, type BadgeTone } from "@/components/ui/status-badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   useBatches,
   useCancelBatch,
@@ -41,8 +41,9 @@ import {
 } from "@/lib/api/queries/batches";
 import { useWallets } from "@/lib/api/queries/wallets";
 import { can } from "@/lib/auth/permissions";
+import { BATCH_STATUS_TONE } from "@/lib/status-tone";
 import { useTableParams } from "@/lib/use-table-params";
-import { formatDate } from "@/lib/utils";
+import { formatDate, truncateMiddle } from "@/lib/utils";
 
 const STATUS_OPTIONS = [
   { value: "", label: "All statuses" },
@@ -57,16 +58,6 @@ const STATUS_OPTIONS = [
 
 type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
 const VALID_STATUSES = new Set<string>(STATUS_OPTIONS.map((o) => o.value));
-
-const STATUS_TONE: Record<BatchListRow["status"], BadgeTone> = {
-  open: "default",
-  awaiting_signature: "warning",
-  signed: "info",
-  submitted: "info",
-  confirmed: "success",
-  failed: "danger",
-  cancelled: "default",
-};
 
 function readStatus(raw: string): StatusValue {
   return VALID_STATUSES.has(raw) ? (raw as StatusValue) : "";
@@ -108,9 +99,10 @@ function buildColumns({
       cell: ({ row }: { row: { original: BatchListRow } }) => (
         <Link
           href={`/${organizationSlug}/batches/${row.original.id}`}
+          title={row.original.id}
           className="font-mono text-sm hover:underline"
         >
-          {row.original.id}
+          {truncateMiddle(row.original.id)}
         </Link>
       ),
     },
@@ -147,7 +139,7 @@ function buildColumns({
       cell: ({ row }: { row: { original: BatchListRow } }) => (
         <StatusBadge
           label={row.original.status.replaceAll("_", " ")}
-          tone={STATUS_TONE[row.original.status]}
+          tone={BATCH_STATUS_TONE[row.original.status]}
         />
       ),
     },

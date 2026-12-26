@@ -58,7 +58,7 @@ function InvitationActionsMenu({
   invitation: InvitationRow;
   canCancel: boolean;
   isPending: boolean;
-  onCancel: (invitationId: string) => void;
+  onCancel: (invitationId: string) => Promise<unknown>;
 }) {
   const [open, setOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -93,15 +93,13 @@ function InvitationActionsMenu({
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        trigger={<span />}
         title="Cancel invitation?"
         consequence={`The invitation for ${invitation.email} will be invalidated.`}
         confirmLabel="Cancel invitation"
         destructive
         pending={isPending}
-        onConfirm={() => {
-          onCancel(invitation.id);
-          setConfirmOpen(false);
+        onConfirm={async () => {
+          await onCancel(invitation.id);
         }}
       />
     </>
@@ -118,7 +116,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
   const canCancel = can(role, "invitation", "cancel");
 
   function handleCancel(invitationId: string) {
-    cancelMutation.mutate(invitationId, {
+    return cancelMutation.mutateAsync(invitationId, {
       onSuccess: () => toast.success("Invitation canceled."),
       onError: (e: unknown) =>
         toast.error(

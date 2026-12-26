@@ -174,7 +174,8 @@ function BlockchainOfflineAlert({ chain }: { chain: ChainHealth }) {
     return null;
   }
 
-  const isLocalChain = chain.chainId === 31_337;
+  const isLocalChain =
+    process.env.NODE_ENV === "development" && chain.chainId === 31_337;
 
   return (
     <Alert variant="destructive">
@@ -205,7 +206,9 @@ function RegistryContractCard({ chain }: { chain: ChainHealth }) {
   }
 
   const deploymentCommand =
-    chain.rpcReachable && !chain.registryCodeExists
+    process.env.NODE_ENV === "development" &&
+    chain.rpcReachable &&
+    !chain.registryCodeExists
       ? REGISTRY_DEPLOY_COMMANDS[chain.chainId]
       : undefined;
 

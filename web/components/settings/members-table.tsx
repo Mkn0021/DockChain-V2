@@ -69,8 +69,8 @@ function MemberActionsMenu({
   canRemove: boolean;
   isUpdating: boolean;
   isRemoving: boolean;
-  onRoleChange: (memberId: string, role: MemberRole) => void;
-  onRemove: (memberId: string) => void;
+  onRoleChange: (memberId: string, role: MemberRole) => Promise<unknown>;
+  onRemove: (memberId: string) => Promise<unknown>;
 }) {
   const [open, setOpen] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -127,31 +127,26 @@ function MemberActionsMenu({
       <ConfirmDialog
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
-        trigger={<span />}
         title="Remove member?"
         consequence={`${member.user.name} will lose access to this organization immediately.`}
         confirmLabel="Remove member"
         destructive
         pending={isRemoving}
-        onConfirm={() => {
-          onRemove(member.id);
-          setConfirmRemove(false);
+        onConfirm={async () => {
+          await onRemove(member.id);
         }}
       />
       <ConfirmDialog
         open={confirmRole !== null}
         onOpenChange={(open) => !open && setConfirmRole(null)}
-        trigger={<span />}
         title="Change member role?"
         consequence={`${member.user.name} will become ${confirmRole ?? ""}.`}
         confirmLabel="Change role"
         pending={isUpdating}
-        onConfirm={() => {
-          if (!confirmRole) {
-            return;
+        onConfirm={async () => {
+          if (confirmRole) {
+            await onRoleChange(member.id, confirmRole);
           }
-          onRoleChange(member.id, confirmRole);
-          setConfirmRole(null);
         }}
       />
     </>
@@ -172,7 +167,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
   const canRemove = can(role, "member", "delete");
 
   function handleRoleChange(memberId: string, next: MemberRole) {
-    updateRole.mutate(
+    return updateRole.mutateAsync(
       { memberId, role: next },
       {
         onSuccess: () => toast.success("Role updated."),
@@ -185,7 +180,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
   }
 
   function handleRemove(memberId: string) {
-    removeMutation.mutate(memberId, {
+    return removeMutation.mutateAsync(memberId, {
       onSuccess: () => toast.success("Member removed."),
       onError: (e: unknown) =>
         toast.error(

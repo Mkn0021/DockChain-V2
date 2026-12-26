@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { ChevronDown, PlusIcon } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useConnection } from "wagmi";
 
@@ -32,8 +33,13 @@ import {
 import { MenuItem } from "@/components/ui/menu-item";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useSealBatch } from "@/lib/api/queries/batches";
+import { useDocuments } from "@/lib/api/queries/documents";
 import { useSettings } from "@/lib/api/queries/settings";
 import { useWallets } from "@/lib/api/queries/wallets";
+
+function describeReady(count: number | undefined): string {
+  return count === undefined ? "" : ` Ready across all wallets: ${count}.`;
+}
 
 export function SealBatchDialog({
   organizationId,
@@ -51,6 +57,9 @@ export function SealBatchDialog({
   const wallets = useWallets(organizationId);
   const settings = useSettings(organizationId);
   const { address } = useConnection();
+  const router = useRouter();
+  const ready = useDocuments(organizationId, { status: "ready", limit: 1 });
+  const readySummary = describeReady(ready.data?.meta.total);
 
   const activeWallets = (wallets.data ?? []).filter(
     (w) => w.status === "active"
@@ -105,6 +114,7 @@ export function SealBatchDialog({
     walletHint = (
       <FieldDescription>
         All ready documents assigned to this wallet will be included.
+        {readySummary}
       </FieldDescription>
     );
   }
@@ -127,9 +137,12 @@ export function SealBatchDialog({
 
     setSubmitError("");
     try {
-      await seal.mutateAsync({ issuerWalletId: selectedWalletId });
-      toast.success("Batch sealed.");
-      handleOpenChange(false);
+      const batch = await seal.mutateAsync({
+        issuerWalletId: selectedWalletId,
+      });
+      toast.success("Batch sealed. Sign it to submit it on-chain.");
+      setOpen(false);
+      router.push(`/${organizationSlug}/batches/${batch.id}`);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Could not seal batch.";

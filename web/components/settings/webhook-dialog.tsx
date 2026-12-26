@@ -127,9 +127,11 @@ export function WebhookDialog({
               name="url"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>Endpoint URL</FieldLabel>
+                  <FieldLabel htmlFor="webhook-url">Endpoint URL</FieldLabel>
                   <Input
                     {...field}
+                    id="webhook-url"
+                    type="url"
                     placeholder="https://api.example.com/webhooks"
                     disabled={busy}
                     aria-invalid={fieldState.invalid}
@@ -147,7 +149,11 @@ export function WebhookDialog({
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel>Events to send</FieldLabel>
-                  <div className="mt-2 flex flex-col gap-2">
+                  <div
+                    role="group"
+                    aria-label="Events to send"
+                    className="mt-2 flex flex-col gap-2"
+                  >
                     {WEBHOOK_EVENTS.map((evt) => {
                       const isChecked = field.value.includes(evt.id);
                       return (

@@ -217,23 +217,18 @@ export function WebhooksTable({
       <ConfirmDialog
         open={!!rotateId}
         onOpenChange={(open) => !open && setRotateId(null)}
-        trigger={<span />}
         title="Rotate webhook secret?"
         consequence="The old secret will stop working immediately. Update your endpoint before rotating."
         confirmLabel="Rotate secret"
         destructive
         pending={rotate.isPending}
-        onConfirm={() => {
-          if (!rotateId) {
-            return;
+        onConfirm={async () => {
+          if (rotateId) {
+            await rotate.mutateAsync(rotateId, {
+              onSuccess: (res) => setSecretToReveal(res.secret),
+              onError: (e) => toast.error(e.message),
+            });
           }
-          rotate.mutate(rotateId, {
-            onSuccess: (res) => {
-              setSecretToReveal(res.secret);
-              setRotateId(null);
-            },
-            onError: (e) => toast.error(e.message),
-          });
         }}
       />
 

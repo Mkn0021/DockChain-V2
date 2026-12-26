@@ -10,6 +10,7 @@ import {
 
 import { toast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
+import { chainName } from "@/lib/wallet/config";
 
 import type { ReactNode } from "react";
 
@@ -51,6 +52,20 @@ export function WalletGate({
 
   const [primaryConnector] = connectors;
 
+  async function handleSwitchAccount() {
+    try {
+      const provider = (await primaryConnector?.getProvider()) as {
+        request: (args: { method: string; params: unknown[] }) => Promise<void>;
+      };
+      await provider.request({
+        method: "wallet_requestPermissions",
+        params: [{ eth_accounts: {} }],
+      });
+    } catch {
+      toast.error("Change the active account in your wallet extension.");
+    }
+  }
+
   const alignment = align === "end" ? "text-right" : "text-left";
   const itemsEnd = align === "end" ? "items-end" : "items-start";
 
@@ -65,10 +80,15 @@ export function WalletGate({
           disabled={!primaryConnector || isConnecting}
           onClick={() => {
             if (primaryConnector) {
-              connect({
-                connector: primaryConnector,
-                chainId: requiredChainId,
-              });
+              connect(
+                { connector: primaryConnector, chainId: requiredChainId },
+                {
+                  onError: () =>
+                    toast.error(
+                      "Could not connect. Check that a wallet extension is installed and unlocked."
+                    ),
+                }
+              );
             }
           }}
         >
@@ -91,15 +111,8 @@ export function WalletGate({
         <Button
           type="button"
           variant="outline"
-          disabled={!primaryConnector || isConnecting}
-          onClick={() => {
-            if (primaryConnector) {
-              connect({
-                connector: primaryConnector,
-                chainId: requiredChainId,
-              });
-            }
-          }}
+          disabled={!primaryConnector}
+          onClick={handleSwitchAccount}
         >
           Switch wallet
         </Button>
@@ -119,7 +132,7 @@ export function WalletGate({
     return (
       <div className={`flex flex-col gap-2 ${itemsEnd} ${alignment}`}>
         <p className="text-sm text-muted-foreground">
-          Wrong network. Switch to chain {requiredChainId}.
+          Wrong network. Switch to {chainName(requiredChainId)}.
         </p>
         <Button
           type="button"

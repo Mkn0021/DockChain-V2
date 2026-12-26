@@ -19,6 +19,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Identifier } from "@/components/ui/identifier";
 import { MenuItem } from "@/components/ui/menu-item";
 import { StatusBadge, type BadgeTone } from "@/components/ui/status-badge";
 import { useSettings, useUpdateSettings } from "@/lib/api/queries/settings";
@@ -50,15 +51,22 @@ function WalletActionsMenu({
   const updateSettings = useUpdateSettings(organizationId);
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(wallet.address);
-    setCopied(true);
-    toast.success("Address copied.");
-    setTimeout(() => setCopied(false), 1500);
+    try {
+      await navigator.clipboard.writeText(wallet.address);
+      setCopied(true);
+      toast.success("Address copied.");
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast.error("Could not copy the address.");
+    }
   }
 
   function handleVerify() {
     verify.mutate(wallet.id, {
-      onSuccess: () => toast.success("Domain verified."),
+      onSuccess: (result) =>
+        result.wallet.domainVerifiedAt
+          ? toast.success("Domain verified.")
+          : toast.error("Record not found yet. DNS changes can take a while."),
       onError: (err: unknown) =>
         toast.error(
           err instanceof Error ? err.message : "Domain verification failed."
@@ -193,9 +201,11 @@ export function WalletsTable({
         accessorFn: (row: WalletRow) => row.address,
         header: "Address",
         cell: ({ row }: { row: { original: WalletRow } }) => (
-          <span className="font-mono text-xs text-muted-foreground">
-            {row.original.address}
-          </span>
+          <Identifier
+            value={row.original.address}
+            label="wallet address"
+            className="text-xs text-muted-foreground"
+          />
         ),
       },
       {

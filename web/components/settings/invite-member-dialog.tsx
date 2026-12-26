@@ -184,7 +184,6 @@ export function InviteMemberDialog({
           <SubmitButton
             className="w-auto"
             pending={mutation.isPending}
-            disabled={!form.formState.isDirty}
             form="invite-member-form"
           >
             Send invitation

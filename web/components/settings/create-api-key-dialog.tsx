@@ -101,9 +101,10 @@ export function CreateApiKeyDialog({
               name="name"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>Key Name</FieldLabel>
+                  <FieldLabel htmlFor="api-key-name">Key name</FieldLabel>
                   <Input
                     {...field}
+                    id="api-key-name"
                     placeholder="e.g. Production Worker"
                     disabled={busy}
                     aria-invalid={fieldState.invalid}
@@ -120,9 +121,12 @@ export function CreateApiKeyDialog({
               name="expiryDays"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>Expiry (Days)</FieldLabel>
+                  <FieldLabel htmlFor="api-key-expiry">
+                    Expiry (days)
+                  </FieldLabel>
                   <Input
                     {...field}
+                    id="api-key-expiry"
                     type="number"
                     min={1}
                     max={3650}

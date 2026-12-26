@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   DataTable,
   DataTableColumnHeader,
@@ -11,6 +9,7 @@ import {
   DataTableSearch,
   DataTableToolbar,
 } from "@/components/dashboard/data-table";
+import { DocumentName } from "@/components/documents/document-name";
 import {
   useDocuments,
   type DocumentListRow,
@@ -58,17 +57,10 @@ export function BatchDocumentsTable({
       accessorFn: (row: DocumentListRow) => row.id,
       header: "Document",
       cell: ({ row }: { row: { original: DocumentListRow } }) => (
-        <Link
-          href={`/${organizationSlug}/documents/${row.original.id}`}
-          className="flex flex-col hover:underline"
-        >
-          <span className="font-mono text-sm">{row.original.id}</span>
-          {row.original.externalRef ? (
-            <span className="line-clamp-1 text-xs text-muted-foreground">
-              {row.original.externalRef}
-            </span>
-          ) : null}
-        </Link>
+        <DocumentName
+          document={row.original}
+          organizationSlug={organizationSlug}
+        />
       ),
     },
     {

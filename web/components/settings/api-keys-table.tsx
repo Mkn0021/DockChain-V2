@@ -95,6 +95,7 @@ export function ApiKeysTable({
             onClick={() => setDeleteId(row.original.id)}
             className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
             title="Revoke key"
+            aria-label={`Revoke key ${row.original.name}`}
           >
             <Trash2 className="size-4" />
           </button>
