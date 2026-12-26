@@ -4,12 +4,7 @@ import { cn } from "cn";
 import { XCircle } from "lucide-react";
 import { useState } from "react";
 import { parseEther } from "viem";
-import {
-  useConnection,
-  useSendTransaction,
-  useSignTypedData,
-  useSwitchChain,
-} from "wagmi";
+import { useConnection, useSendTransaction, useSignTypedData } from "wagmi";
 
 import { FormAlert } from "@/components/auth/form-alert";
 import { toast } from "@/components/providers/toast-provider";
@@ -25,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WalletGate } from "@/components/wallets/wallet-gate";
 import { usePrepareRevoke, useSubmitRevoke } from "@/lib/api/queries/documents";
 
 const REASON_OPTIONS = [
@@ -42,16 +38,6 @@ interface DocumentRevokeDialogProps {
   documentId: string;
 }
 
-function getValidChainId(value: unknown): number {
-  const chainId = Number(value);
-
-  if (!Number.isSafeInteger(chainId) || chainId <= 0) {
-    throw new Error("Invalid chain ID.");
-  }
-
-  return chainId;
-}
-
 export function DocumentRevokeDialog({
   organizationId,
   documentId,
@@ -62,20 +48,12 @@ export function DocumentRevokeDialog({
   const [step, setStep] = useState<"form" | "signing" | "submitting">("form");
   const [submitError, setSubmitError] = useState("");
 
-  const { address, chainId } = useConnection();
-  const switchChain = useSwitchChain();
-
+  const { address } = useConnection();
   const { mutateAsync: signTypedDataAsync } = useSignTypedData();
   const { mutateAsync: sendTransactionAsync } = useSendTransaction();
 
   const prepare = usePrepareRevoke(organizationId, documentId);
   const submit = useSubmitRevoke(organizationId, documentId);
-
-  async function ensureCorrectChain(targetChainId: number) {
-    if (chainId !== targetChainId) {
-      await switchChain.mutateAsync({ chainId: targetChainId });
-    }
-  }
 
   async function handleRevoke() {
     if (!address) {
@@ -103,8 +81,6 @@ export function DocumentRevokeDialog({
         const { typedData, revocationId } = prepared;
         const { domain, message, primaryType, types } = typedData;
 
-        await ensureCorrectChain(getValidChainId(domain.chainId));
-
         const signature = await signTypedDataAsync({
           domain,
           message,
@@ -118,8 +94,6 @@ export function DocumentRevokeDialog({
         };
       } else {
         const { chainId: targetChainId, to, data, revocationId } = prepared;
-
-        await ensureCorrectChain(targetChainId);
 
         const txHash = await sendTransactionAsync({
           to: to as `0x${string}`,
@@ -232,14 +206,16 @@ export function DocumentRevokeDialog({
             Cancel
           </Button>
 
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={handleRevoke}
-            disabled={busy || !address}
-          >
-            {submitLabel}
-          </Button>
+          <WalletGate>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleRevoke}
+              disabled={busy}
+            >
+              {submitLabel}
+            </Button>
+          </WalletGate>
         </DialogFooter>
       </DialogContent>
     </Dialog>

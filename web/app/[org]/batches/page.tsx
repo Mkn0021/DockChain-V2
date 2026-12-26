@@ -14,7 +14,12 @@ export default function BatchesPage() {
     <DataTablePage
       canRead={can(role, "batch", "read")}
       headerAction={
-        canSeal ? <SealBatchDialog organizationId={organization.id} /> : null
+        canSeal ? (
+          <SealBatchDialog
+            organizationId={organization.id}
+            organizationSlug={organization.slug}
+          />
+        ) : null
       }
     >
       <BatchesTable

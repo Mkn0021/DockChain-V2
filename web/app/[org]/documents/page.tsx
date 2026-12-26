@@ -25,6 +25,7 @@ export default function DocumentsPage() {
             {canSeal ? (
               <SealBatchDialog
                 organizationId={organization.id}
+                organizationSlug={organization.slug}
                 variant="outline"
               />
             ) : null}

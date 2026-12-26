@@ -1,16 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import {
-  useConnection,
-  useConnect,
-  useSignTypedData,
-  useSwitchChain,
-} from "wagmi";
+import { useConnection, useSignTypedData, useSwitchChain } from "wagmi";
 
 import { toast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
+import { WalletGate } from "@/components/wallets/wallet-gate";
 import { ApiError } from "@/lib/api/client";
 import {
   useBatchTypedData,
@@ -33,6 +28,13 @@ interface BatchSignButtonProps {
 
 type Step = "idle" | "switching-network" | "awaiting-signature" | "submitting";
 
+const STEP_LABELS: Record<Step, string> = {
+  idle: "Sign batch",
+  "switching-network": "Switching network…",
+  "awaiting-signature": "Awaiting signature…",
+  submitting: "Submitting…",
+};
+
 export function BatchSignButton({
   organizationId,
   organizationSlug,
@@ -41,17 +43,8 @@ export function BatchSignButton({
   onSigned,
 }: BatchSignButtonProps) {
   const [step, setStep] = useState<Step>("idle");
-  const { address, addresses, chainId } = useConnection();
-  const { connectors, connect } = useConnect();
-
-  let connectedAddresses: string[] = [];
-  if (addresses && addresses.length > 0) {
-    connectedAddresses = addresses.map((a) => a as string);
-  } else if (address) {
-    connectedAddresses = [address as string];
-  }
-
-  const { switchChainAsync } = useSwitchChain();
+  const { chainId } = useConnection();
+  const { mutateAsync: switchChainAsync } = useSwitchChain();
   const { mutateAsync: signTypedData } = useSignTypedData();
   const submit = useSubmitBatchSignature(organizationId, batch.id);
   const typedData = useBatchTypedData(
@@ -59,27 +52,6 @@ export function BatchSignButton({
     batch.id,
     batch.status === "awaiting_signature"
   );
-
-  const issuerAddress = issuerWallet?.address.toLowerCase();
-  const walletMatches = Boolean(
-    issuerAddress &&
-    connectedAddresses.some(
-      (connectedAddress) => connectedAddress.toLowerCase() === issuerAddress
-    )
-  );
-
-  const expectedChainId = typedData.data?.domain.chainId;
-  const chainMatches = !expectedChainId || chainId === expectedChainId;
-
-  async function handleSwitchNetwork(targetChainId: number) {
-    try {
-      await switchChainAsync({ chainId: targetChainId });
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not switch network."
-      );
-    }
-  }
 
   async function handleSign() {
     if (!typedData.data || !issuerWallet) {
@@ -133,111 +105,32 @@ export function BatchSignButton({
 
   if (!issuerWallet) {
     return (
-      <div className="flex flex-col items-end gap-2 text-right">
-        <p className="text-sm text-muted-foreground">
-          No issuer wallet is configured for this batch.
-        </p>
-        <Link
-          href={`/${organizationSlug}/wallets`}
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Go to Wallets
-        </Link>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        No issuer wallet is configured for this batch.
+      </p>
     );
   }
 
-  if (connectedAddresses.length === 0) {
-    const [connector] = connectors;
-
-    return (
-      <div className="flex flex-col items-end gap-2">
-        <p className="text-sm text-muted-foreground">
-          Connect your wallet to sign this batch.
-        </p>
-        <Button
-          type="button"
-          disabled={!connector}
-          onClick={() => {
-            if (connector) {
-              connect({ connector, chainId: expectedChainId });
-            }
-          }}
-        >
-          Connect wallet
-        </Button>
-      </div>
-    );
-  }
-
-  if (!walletMatches) {
-    return (
-      <div className="flex flex-col items-end gap-2 text-right">
-        <p className="text-sm text-muted-foreground">
-          Switch to the issuer wallet{" "}
-          <span className="font-mono">
-            {issuerWallet.address.slice(0, 6)}…{issuerWallet.address.slice(-4)}
-          </span>{" "}
-          to sign.
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            const connector = connectors.find((c) => c.id);
-            if (connector) {
-              connect({ connector, chainId: expectedChainId });
-            }
-          }}
-        >
-          Switch wallet
-        </Button>
-      </div>
-    );
-  }
-
-  if (!chainMatches && expectedChainId) {
-    return (
-      <Button
-        type="button"
-        onClick={() => handleSwitchNetwork(expectedChainId)}
-      >
-        Switch network
-      </Button>
-    );
-  }
-
-  if (step === "awaiting-signature") {
-    return (
-      <Button type="button" disabled>
-        Awaiting signature…
-      </Button>
-    );
-  }
-
-  if (step === "switching-network") {
-    return (
-      <Button type="button" disabled>
-        Switching network…
-      </Button>
-    );
-  }
-
-  if (step === "submitting") {
-    return (
-      <Button type="button" disabled>
-        Submitting…
-      </Button>
-    );
-  }
+  const expectedChainId = typedData.data?.domain.chainId;
 
   return (
-    <Button
-      type="button"
-      onClick={handleSign}
-      disabled={!typedData.data || typedData.isPending || submit.isPending}
+    <WalletGate
+      requiredAddress={issuerWallet.address}
+      requiredChainId={expectedChainId}
+      organizationSlug={organizationSlug}
     >
-      Sign batch
-    </Button>
+      <Button
+        type="button"
+        onClick={handleSign}
+        disabled={
+          step !== "idle" ||
+          !typedData.data ||
+          typedData.isPending ||
+          submit.isPending
+        }
+      >
+        {STEP_LABELS[step]}
+      </Button>
+    </WalletGate>
   );
 }

@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 import { AnimatePresence, motion } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -24,12 +24,30 @@ export function TemplateCardWrapper({
   children,
 }: TemplateCardWrapperProps) {
   const [hovered, setHovered] = useState(false);
-  const showOverlay = hovered && Boolean(children) && !loading;
+  const [focused, setFocused] = useState(false);
+  const [noHover, setNoHover] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none)");
+    const update = () => setNoHover(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const showOverlay =
+    (hovered || focused || noHover) && Boolean(children) && !loading;
 
   return (
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setFocused(false);
+        }
+      }}
       className={cn(
         "group relative h-auto w-full rounded-lg p-2",
         "bg-white/55 shadow-bevel-card backdrop-blur-md dark:bg-white/10",

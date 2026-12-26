@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import { ChevronDown, PlusIcon } from "lucide-react";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useConnection } from "wagmi";
 
@@ -36,9 +37,11 @@ import { useWallets } from "@/lib/api/queries/wallets";
 
 export function SealBatchDialog({
   organizationId,
+  organizationSlug,
   variant = "default",
 }: {
   organizationId: string;
+  organizationSlug: string;
   variant?: "default" | "outline";
 }) {
   const [open, setOpen] = useState(false);
@@ -89,7 +92,13 @@ export function SealBatchDialog({
   } else if (activeWallets.length === 0 && !wallets.isPending) {
     walletHint = (
       <FieldDescription>
-        Register an active issuer wallet before sealing a batch.
+        Register an active issuer wallet before sealing a batch.{" "}
+        <Link
+          href={`/${organizationSlug}/wallets`}
+          className="text-primary hover:underline"
+        >
+          Go to Wallets
+        </Link>
       </FieldDescription>
     );
   } else {
@@ -134,10 +143,7 @@ export function SealBatchDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        className={cn(buttonVariants({ variant: variant }))}
-        disabled={wallets.isPending || activeWallets.length === 0}
-      >
+      <DialogTrigger className={cn(buttonVariants({ variant: variant }))}>
         <PlusIcon className="size-5" />
         Seal batch
       </DialogTrigger>
