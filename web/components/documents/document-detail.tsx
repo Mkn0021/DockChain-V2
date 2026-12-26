@@ -395,7 +395,11 @@ function DocumentActions({
       )}
 
       {!isDraft && (
-        <Button type="button" onClick={handleDownload} disabled={downloading}>
+        <Button
+          type="button"
+          onClick={handleDownload}
+          disabled={downloading || !isIssued}
+        >
           <Download className="mr-2 size-4" />
           {getDownloadLabel(downloading, isIssued)}
         </Button>

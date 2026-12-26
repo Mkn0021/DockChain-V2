@@ -12,7 +12,7 @@
 
   --spacing-navbar: 6.25rem;
 
-  --spacing-dashboard-header: 10rem;
+  --spacing-dashboard-header: 9rem;
   --spacing-dashboard-content: calc(100dvh - var(--spacing-dashboard-header));
 
   --spacing-stepper-header: 3rem;

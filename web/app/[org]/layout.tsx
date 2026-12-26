@@ -76,7 +76,7 @@ function OrgShellSkeleton() {
     <div className="flex h-dvh bg-background">
       <aside className="hidden w-64 shrink-0 border border-border bg-muted/30 lg:block xl:w-72">
         <div className="mx-auto flex h-full max-h-full w-[90%] flex-col">
-          <div className="flex h-44 w-full flex-col items-center justify-center gap-2">
+          <div className="flex h-dashboard-header w-full flex-col items-center justify-center gap-2">
             <Skeleton className="h-8 w-32" />
             <Skeleton className="h-6 w-28 rounded-2xl" />
           </div>

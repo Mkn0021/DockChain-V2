@@ -1,7 +1,8 @@
 "use client";
 
 import { cn } from "cn";
-import { PlusIcon } from "lucide-react";
+import { LayoutGrid, List, PlusIcon } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -19,7 +20,7 @@ import {
 } from "@/lib/api/queries/templates";
 import { can } from "@/lib/auth/permissions";
 
-const PAGE_SIZE = 3;
+type TemplateViewMode = "grid" | "list";
 
 interface SelectionStepProps {
   organizationId: string;
@@ -39,6 +40,7 @@ interface TemplateCardProps {
   name: string;
   description: string | null;
   selected: boolean;
+  viewMode: TemplateViewMode;
   onSelect: (
     versionId: string,
     layout: string,
@@ -47,12 +49,68 @@ interface TemplateCardProps {
   ) => void;
 }
 
+function TemplateViewToggle({
+  viewMode,
+  onChange,
+}: {
+  viewMode: TemplateViewMode;
+  onChange: (viewMode: TemplateViewMode) => void;
+}) {
+  return (
+    <LayoutGroup id="template-view-toggle">
+      <div
+        role="group"
+        aria-label="Template view"
+        className="inline-flex items-center gap-0.5 rounded-lg border border-border/50 bg-card/70 p-1 shadow-sm"
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Grid view"
+          aria-pressed={viewMode === "grid"}
+          onClick={() => onChange("grid")}
+          className="relative"
+        >
+          {viewMode === "grid" && (
+            <motion.span
+              layoutId="template-view-active"
+              className="absolute inset-0 rounded-md bg-secondary shadow-bevel"
+              transition={{ type: "spring", stiffness: 450, damping: 35 }}
+            />
+          )}
+          <LayoutGrid className="relative z-10 size-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="List view"
+          aria-pressed={viewMode === "list"}
+          onClick={() => onChange("list")}
+          className="relative"
+        >
+          {viewMode === "list" && (
+            <motion.span
+              layoutId="template-view-active"
+              className="absolute inset-0 rounded-md bg-secondary shadow-bevel"
+              transition={{ type: "spring", stiffness: 450, damping: 35 }}
+            />
+          )}
+          <List className="relative z-10 size-4" />
+        </Button>
+      </div>
+    </LayoutGroup>
+  );
+}
+
 function TemplateCard({
   organizationId,
   templateId,
   name,
   description,
   selected,
+  viewMode,
   onSelect,
 }: TemplateCardProps) {
   const detail = useTemplateDetail(organizationId, templateId);
@@ -60,6 +118,56 @@ function TemplateCard({
     ? selectLatestPublishedVersion(detail.data.versions)
     : null;
   const layout = published?.layout ?? null;
+
+  const handleSelect = () => {
+    if (published) {
+      onSelect(published.id, layout ?? "", published.fieldSchema, name);
+    }
+  };
+
+  if (viewMode === "list") {
+    return (
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-xl border border-border/40 bg-card/70 p-3 shadow-sm transition-colors hover:bg-muted/30 sm:gap-4",
+          selected && "border-primary/50 bg-primary/5 ring-1 ring-primary/20"
+        )}
+      >
+        <div className="w-16 shrink-0 overflow-hidden rounded-md bg-background sm:w-24">
+          {layout ? (
+            <div
+              aria-hidden="true"
+              className="block h-auto w-full [&_svg]:h-auto [&_svg]:w-full [&_svg]:object-contain"
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: layout }}
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className={cn(
+                "aspect-4/3 w-full bg-muted",
+                detail.isPending && "animate-pulse"
+              )}
+            />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-base font-medium md:text-lg">{name}</h3>
+          <p className="line-clamp-2 text-sm text-muted-foreground">
+            {description || "No description provided."}
+          </p>
+        </div>
+        <Button
+          className="shrink-0"
+          size="sm"
+          onClick={handleSelect}
+          disabled={!layout || !published}
+        >
+          Use This
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <TemplateCardWrapper
@@ -75,11 +183,7 @@ function TemplateCard({
       </div>
       <Button
         className="mt-4 w-full"
-        onClick={() => {
-          if (published) {
-            onSelect(published.id, layout ?? "", published.fieldSchema, name);
-          }
-        }}
+        onClick={handleSelect}
         disabled={!layout || !published}
       >
         Use This
@@ -119,7 +223,9 @@ export default function SelectionStep({
   onSelectTemplate,
 }: SelectionStepProps) {
   const [currentPage, setCurrentPage] = useState(1);
-  const { setCanGoToNextStep, setMiddleContent } = useStepper();
+  const [viewMode, setViewMode] = useState<TemplateViewMode>("grid");
+  const { setCanGoToNextStep, setHeaderContent, setMiddleContent } =
+    useStepper();
 
   const { organization, role } = useOrg();
   const canCreateTemplate = can(role, "template", "create");
@@ -128,8 +234,9 @@ export default function SelectionStep({
   const detail = useTemplateDetail(organizationId, selectedTemplateId);
 
   const all = templates.data?.data ?? [];
-  const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
   const carousel = useCarousel(all.length);
+  const { goTo, visible } = carousel;
+  const totalPages = Math.max(1, Math.ceil(all.length / visible));
 
   const publishedVersion = detail.data
     ? selectLatestPublishedVersion(detail.data.versions)
@@ -146,20 +253,34 @@ export default function SelectionStep({
   }, [selectedTemplateId, detail.isPending, publishedVersion]);
 
   useEffect(() => {
-    carousel.goTo((currentPage - 1) * PAGE_SIZE);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage]);
+    setCurrentPage((page) => Math.min(page, totalPages));
+  }, [totalPages]);
+
+  useEffect(() => {
+    goTo((currentPage - 1) * visible);
+  }, [goTo, visible, currentPage]);
 
   useEffect(() => {
     setMiddleContent(
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={setCurrentPage}
-      />
+      viewMode === "grid" ? (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      ) : null
     );
     return () => setMiddleContent(null);
-  }, [currentPage, totalPages, setMiddleContent]);
+  }, [currentPage, totalPages, viewMode, setMiddleContent]);
+
+  useEffect(() => {
+    setHeaderContent(
+      all.length > 0 && !templates.isPending ? (
+        <TemplateViewToggle viewMode={viewMode} onChange={setViewMode} />
+      ) : null
+    );
+    return () => setHeaderContent(null);
+  }, [all.length, templates.isPending, viewMode, setHeaderContent]);
 
   if (templates.isPending) {
     return (
@@ -200,34 +321,62 @@ export default function SelectionStep({
   }
 
   return (
-    <CarouselViewport
-      carousel={carousel}
-      trackClassName="-mr-6"
-      className="h-auto w-full"
-    >
-      {all.map((template) => (
-        <div
-          key={template.id}
-          className="w-full shrink-0 pr-6 sm:w-1/2 lg:w-1/3"
+    <div className="w-full">
+      {viewMode === "grid" ? (
+        <CarouselViewport
+          carousel={carousel}
+          trackClassName="-mr-6"
+          className="h-auto w-full"
         >
-          <TemplateCard
-            organizationId={organizationId}
-            templateId={template.id}
-            name={template.name}
-            description={template.description}
-            selected={selectedTemplateId === template.id}
-            onSelect={(versionId, layout, fieldSchema, name) =>
-              onSelectTemplate(
-                template.id,
-                versionId,
-                layout,
-                fieldSchema,
-                name
-              )
-            }
-          />
+          {all.map((template) => (
+            <div
+              key={template.id}
+              className="w-full shrink-0 pr-6 sm:w-1/2 lg:w-1/3"
+            >
+              <TemplateCard
+                organizationId={organizationId}
+                templateId={template.id}
+                name={template.name}
+                description={template.description}
+                selected={selectedTemplateId === template.id}
+                viewMode={viewMode}
+                onSelect={(versionId, layout, fieldSchema, name) =>
+                  onSelectTemplate(
+                    template.id,
+                    versionId,
+                    layout,
+                    fieldSchema,
+                    name
+                  )
+                }
+              />
+            </div>
+          ))}
+        </CarouselViewport>
+      ) : (
+        <div className="space-y-2">
+          {all.map((template) => (
+            <TemplateCard
+              key={template.id}
+              organizationId={organizationId}
+              templateId={template.id}
+              name={template.name}
+              description={template.description}
+              selected={selectedTemplateId === template.id}
+              viewMode={viewMode}
+              onSelect={(versionId, layout, fieldSchema, name) =>
+                onSelectTemplate(
+                  template.id,
+                  versionId,
+                  layout,
+                  fieldSchema,
+                  name
+                )
+              }
+            />
+          ))}
         </div>
-      ))}
-    </CarouselViewport>
+      )}
+    </div>
   );
 }

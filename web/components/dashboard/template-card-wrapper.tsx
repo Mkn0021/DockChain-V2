@@ -42,7 +42,7 @@ export function TemplateCardWrapper({
     >
       <div
         className={cn(
-          "relative h-full w-full overflow-hidden rounded-lg",
+          "relative h-auto w-full overflow-hidden rounded-lg",
           "bg-background dark:bg-white",
           "border border-black/10 dark:border-white/20",
           "shadow-[0_1px_1px_rgba(0,0,0,0.06),0_3px_8px_-1px_rgba(0,0,0,0.14)]",
@@ -61,7 +61,7 @@ export function TemplateCardWrapper({
             }}
             transition={{ duration: 0.25, ease: EASE }}
             style={{ willChange: "filter, opacity" }}
-            className="block h-full w-full [&_svg]:h-full [&_svg]:w-full [&_svg]:object-contain"
+            className="block h-auto w-full [&_svg]:h-auto [&_svg]:w-full [&_svg]:object-contain"
             // eslint-disable-next-line react/no-danger
             dangerouslySetInnerHTML={
               layout ? { __html: layout } : { __html: "" }

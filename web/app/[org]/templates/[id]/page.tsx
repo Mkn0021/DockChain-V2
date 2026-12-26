@@ -21,7 +21,7 @@ import { parseFieldSchema } from "@/lib/schemas/parse-field";
 function TemplateDetailSkeleton() {
   return (
     <div
-      className="mx-auto grid w-full max-w-6xl gap-8 md:grid-cols-[300px_auto_1fr] md:items-start"
+      className="mx-auto grid w-full max-w-6xl gap-8 md:grid-cols-[2fr_auto_3fr] md:items-start"
       role="status"
       aria-label="Loading template"
     >
@@ -127,7 +127,7 @@ function TemplateDetailContent({
   const fields = Object.entries(fieldTypes);
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-8 md:grid-cols-[300px_auto_1fr] md:items-start">
+    <div className="mx-auto grid w-full max-w-6xl gap-8 md:grid-cols-[2fr_auto_3fr] md:items-start">
       <div className="flex max-h-175 min-w-0 flex-col gap-2 overflow-x-hidden overflow-y-auto">
         {versions.map((version) => {
           const isSelected = activeVersion.id === version.id;

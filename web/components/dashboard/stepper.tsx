@@ -32,6 +32,8 @@ interface StepperContextValue {
   setCanGoToNextStep: (value: boolean) => void;
   onNext: OnNext;
   setOnNext: Dispatch<SetStateAction<OnNext>>;
+  headerContent: ReactNode;
+  setHeaderContent: (content: ReactNode) => void;
   middleContent: ReactNode;
   setMiddleContent: (content: ReactNode) => void;
 }
@@ -51,6 +53,7 @@ export const useStepper = () => {
 export const StepperProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [canGoToNextStep, setCanGoToNextStep] = useState(true);
   const [onNext, setOnNext] = useState<OnNext>(null);
+  const [headerContent, setHeaderContent] = useState<ReactNode>(null);
   const [middleContent, setMiddleContent] = useState<ReactNode>(null);
 
   const value = useMemo<StepperContextValue>(
@@ -59,10 +62,12 @@ export const StepperProvider: FC<{ children: ReactNode }> = ({ children }) => {
       setCanGoToNextStep,
       onNext,
       setOnNext,
+      headerContent,
+      setHeaderContent,
       middleContent,
       setMiddleContent,
     }),
-    [canGoToNextStep, onNext, middleContent]
+    [canGoToNextStep, onNext, headerContent, middleContent]
   );
 
   return (
@@ -184,6 +189,7 @@ export const StepperLayout: FC<StepperProps> = ({
     setCanGoToNextStep,
     onNext,
     setOnNext,
+    headerContent,
     middleContent,
   } = useStepper();
   const [isLoading, setIsLoading] = useState(false);
@@ -246,7 +252,9 @@ export const StepperLayout: FC<StepperProps> = ({
           </h3>
           <p className="text-muted-foreground">{steps[current].description}</p>
         </div>
-        {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
+        {(headerAction ?? headerContent) ? (
+          <div className="shrink-0">{headerAction ?? headerContent}</div>
+        ) : null}
       </div>
 
       <div className="flex-1 pb-6">

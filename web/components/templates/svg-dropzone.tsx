@@ -83,7 +83,7 @@ export function SvgDropzone({
         "relative flex h-80 flex-col items-center justify-center rounded-3xl",
         hasFile
           ? ""
-          : "cursor-pointer border-2 border-dashed border-border hover:border-muted-foreground",
+          : "cursor-pointer border-2 border-dashed border-muted-foreground hover:border-foreground/70 hover:bg-muted/10",
         invalid && !hasFile && "border-destructive hover:border-destructive",
         isLoading && "pointer-events-none"
       )}
@@ -122,7 +122,7 @@ export function SvgDropzone({
           onClick={() => inputRef.current?.click()}
           className="flex h-full w-full flex-col items-center justify-center gap-2"
         >
-          <IoCloudUploadOutline size={96} className="text-border" />
+          <IoCloudUploadOutline size={96} className="text-primary/90" />
           <h2 className="text-lg md:text-xl">Upload SVG template</h2>
           <p className="text-muted-foreground">
             Click or drop an SVG file to preview and upload
