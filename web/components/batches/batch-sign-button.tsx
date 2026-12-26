@@ -1,7 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { useConnection, useSignTypedData, useSwitchChain } from "wagmi";
+import {
+  useConnection,
+  useConnect,
+  useSignTypedData,
+  useSwitchChain,
+} from "wagmi";
 
 import { toast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
@@ -19,6 +25,7 @@ interface IssuerWalletRef {
 
 interface BatchSignButtonProps {
   organizationId: string;
+  organizationSlug: string;
   batch: BatchDetail;
   issuerWallet?: IssuerWalletRef;
   onSigned?: () => void;
@@ -28,14 +35,15 @@ type Step = "idle" | "switching-network" | "awaiting-signature" | "submitting";
 
 export function BatchSignButton({
   organizationId,
+  organizationSlug,
   batch,
   issuerWallet,
   onSigned,
 }: BatchSignButtonProps) {
   const [step, setStep] = useState<Step>("idle");
   const { address, addresses, chainId } = useConnection();
+  const { connectors, connect } = useConnect();
 
-  // Fix: map to a mutable string[] and fallback safely
   let connectedAddresses: string[] = [];
   if (addresses && addresses.length > 0) {
     connectedAddresses = addresses.map((a) => a as string);
@@ -123,8 +131,69 @@ export function BatchSignButton({
     return null;
   }
 
-  if (!issuerWallet || connectedAddresses.length === 0 || !walletMatches) {
-    return null;
+  if (!issuerWallet) {
+    return (
+      <div className="flex flex-col items-end gap-2 text-right">
+        <p className="text-sm text-muted-foreground">
+          No issuer wallet is configured for this batch.
+        </p>
+        <Link
+          href={`/${organizationSlug}/wallets`}
+          className="text-sm font-medium text-primary hover:underline"
+        >
+          Go to Wallets
+        </Link>
+      </div>
+    );
+  }
+
+  if (connectedAddresses.length === 0) {
+    const [connector] = connectors;
+
+    return (
+      <div className="flex flex-col items-end gap-2">
+        <p className="text-sm text-muted-foreground">
+          Connect your wallet to sign this batch.
+        </p>
+        <Button
+          type="button"
+          disabled={!connector}
+          onClick={() => {
+            if (connector) {
+              connect({ connector, chainId: expectedChainId });
+            }
+          }}
+        >
+          Connect wallet
+        </Button>
+      </div>
+    );
+  }
+
+  if (!walletMatches) {
+    return (
+      <div className="flex flex-col items-end gap-2 text-right">
+        <p className="text-sm text-muted-foreground">
+          Switch to the issuer wallet{" "}
+          <span className="font-mono">
+            {issuerWallet.address.slice(0, 6)}…{issuerWallet.address.slice(-4)}
+          </span>{" "}
+          to sign.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            const connector = connectors.find((c) => c.id);
+            if (connector) {
+              connect({ connector, chainId: expectedChainId });
+            }
+          }}
+        >
+          Switch wallet
+        </Button>
+      </div>
+    );
   }
 
   if (!chainMatches && expectedChainId) {

@@ -62,6 +62,7 @@ function BatchActionBar({
   txUrl,
   canSign,
   organizationId,
+  organizationSlug,
   issuerWallet,
   onSigned,
   onRetry,
@@ -71,6 +72,7 @@ function BatchActionBar({
   txUrl: string | null;
   canSign: boolean;
   organizationId: string;
+  organizationSlug: string;
   issuerWallet?: { address: string; label?: string };
   onSigned: () => void;
   onRetry: () => void;
@@ -105,6 +107,7 @@ function BatchActionBar({
       {canSign ? (
         <BatchSignButton
           organizationId={organizationId}
+          organizationSlug={organizationSlug}
           batch={batch}
           issuerWallet={issuerWallet}
           onSigned={onSigned}
@@ -230,6 +233,7 @@ function BatchDetailContent({
           txUrl={txUrl}
           canSign={canSign}
           organizationId={organizationId}
+          organizationSlug={organizationSlug}
           issuerWallet={
             wallet
               ? { address: wallet.address, label: wallet.label }

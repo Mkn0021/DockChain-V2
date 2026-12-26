@@ -97,7 +97,6 @@ export function SidebarPanel({
               icon={item.icon}
               label={item.label}
               isActive={isActivePath(pathname, slug, item.path, items)}
-              onClick={() => onNavigate(item.path)}
             />
           </motion.li>
         );

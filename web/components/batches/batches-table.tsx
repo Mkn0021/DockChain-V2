@@ -2,6 +2,7 @@
 
 import { FileText, MoreHorizontal, RotateCcw, XCircle } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { FormAlert } from "@/components/auth/form-alert";
@@ -54,6 +55,9 @@ const STATUS_OPTIONS = [
   { value: "cancelled", label: "Cancelled" },
 ] as const;
 
+type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
+const VALID_STATUSES = new Set<string>(STATUS_OPTIONS.map((o) => o.value));
+
 const STATUS_TONE: Record<BatchListRow["status"], BadgeTone> = {
   open: "default",
   awaiting_signature: "warning",
@@ -63,6 +67,122 @@ const STATUS_TONE: Record<BatchListRow["status"], BadgeTone> = {
   failed: "danger",
   cancelled: "default",
 };
+
+function readStatus(raw: string): StatusValue {
+  return VALID_STATUSES.has(raw) ? (raw as StatusValue) : "";
+}
+
+function readPositiveInt(raw: string | null, fallback: number): number {
+  const parsed = Number(raw ?? "");
+  return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : fallback;
+}
+
+function buildWalletOptions(wallets: { id: string; label: string }[]) {
+  return [
+    { value: "", label: "All wallets" },
+    ...wallets.map((w) => ({ value: w.id, label: w.label })),
+  ];
+}
+
+function buildWalletLabelMap(wallets: { id: string; label: string }[]) {
+  return new Map(wallets.map((w) => [w.id, w.label]));
+}
+
+function buildColumns({
+  organizationSlug,
+  walletLabelById,
+  canSign,
+  canCancel,
+  onCancel,
+  onRetry,
+  busy,
+}: {
+  organizationSlug: string;
+  walletLabelById: Map<string, string>;
+  canSign: boolean;
+  canCancel: boolean;
+  onCancel: (id: string) => void;
+  onRetry: (id: string) => void;
+  busy: boolean;
+}) {
+  return [
+    {
+      id: "id",
+      accessorFn: (row: BatchListRow) => row.id,
+      header: "Batch",
+      cell: ({ row }: { row: { original: BatchListRow } }) => (
+        <Link
+          href={`/${organizationSlug}/batches/${row.original.id}`}
+          className="font-mono text-sm hover:underline"
+        >
+          {row.original.id}
+        </Link>
+      ),
+    },
+    {
+      id: "wallet",
+      accessorFn: (row: BatchListRow) =>
+        walletLabelById.get(row.issuerWalletId) ?? row.issuerWalletId,
+      header: "Wallet",
+      cell: ({ row }: { row: { original: BatchListRow } }) => (
+        <span className="text-sm text-foreground/60">
+          {walletLabelById.get(row.original.issuerWalletId) ??
+            row.original.issuerWalletId}
+        </span>
+      ),
+    },
+    {
+      id: "leafCount",
+      accessorFn: (row: BatchListRow) => row.leafCount ?? 0,
+      header: "Documents",
+      cell: ({ row }: { row: { original: BatchListRow } }) => (
+        <span className="text-sm text-foreground/60">
+          {row.original.leafCount ?? "—"}
+        </span>
+      ),
+    },
+    {
+      id: "status",
+      accessorFn: (row: BatchListRow) => row.status,
+      header: ({
+        column,
+      }: {
+        column: Parameters<typeof DataTableColumnHeader>[0]["column"];
+      }) => <DataTableColumnHeader column={column} title="Status" />,
+      cell: ({ row }: { row: { original: BatchListRow } }) => (
+        <StatusBadge
+          label={row.original.status.replaceAll("_", " ")}
+          tone={STATUS_TONE[row.original.status]}
+        />
+      ),
+    },
+    {
+      id: "sealedAt",
+      accessorFn: (row: BatchListRow) => String(row.sealedAt ?? ""),
+      header: "Sealed",
+      cell: ({ row }: { row: { original: BatchListRow } }) => (
+        <span className="text-sm text-foreground/60">
+          {row.original.sealedAt ? formatDate(row.original.sealedAt) : "—"}
+        </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: "",
+      cell: ({ row }: { row: { original: BatchListRow } }) => (
+        <BatchActionsMenu
+          batch={row.original}
+          organizationSlug={organizationSlug}
+          canSign={canSign}
+          canCancel={canCancel}
+          onCancel={onCancel}
+          onRetry={onRetry}
+          busy={busy}
+        />
+      ),
+    },
+  ];
+}
 
 function BatchActionsMenu({
   batch,
@@ -154,10 +274,28 @@ export function BatchesTable({
   organizationSlug: string;
   role: string | null;
 }) {
-  const [status, setStatus] = useState<string>("");
-  const [walletId, setWalletId] = useState<string>("");
-  const [pageSize, setPageSize] = useState<number>(20);
-  const [page, setPage] = useState<number>(1);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const status = readStatus(searchParams.get("status") ?? "");
+  const walletId = searchParams.get("issuerWalletId") ?? "";
+  const page = readPositiveInt(searchParams.get("page"), 1);
+  const pageSize = readPositiveInt(searchParams.get("pageSize"), 20);
+
+  function updateParams(patch: Record<string, string | null>) {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === null || value === "") {
+        next.delete(key);
+      } else {
+        next.set(key, value);
+      }
+    }
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
+
   const [pendingCancel, setPendingCancel] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState("");
 
@@ -182,25 +320,15 @@ export function BatchesTable({
     STATUS_OPTIONS.find((o) => o.value === status)?.label ?? "All statuses";
 
   const walletOptions = useMemo(
-    () => [
-      { value: "", label: "All wallets" },
-      ...(wallets.data ?? []).map((w) => ({
-        value: w.id,
-        label: w.label,
-      })),
-    ],
+    () => buildWalletOptions(wallets.data ?? []),
     [wallets.data]
   );
   const activeWalletLabel =
     walletOptions.find((o) => o.value === walletId)?.label ?? "All wallets";
-
-  const walletLabelById = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const w of wallets.data ?? []) {
-      map.set(w.id, w.label);
-    }
-    return map;
-  }, [wallets.data]);
+  const walletLabelById = useMemo(
+    () => buildWalletLabelMap(wallets.data ?? []),
+    [wallets.data]
+  );
 
   const canSign = can(role, "batch", "sign");
   const canCancel = can(role, "batch", "cancel");
@@ -230,83 +358,15 @@ export function BatchesTable({
     });
   }
 
-  const columns = [
-    {
-      id: "id",
-      accessorFn: (row: BatchListRow) => row.id,
-      header: "Batch",
-      cell: ({ row }: { row: { original: BatchListRow } }) => (
-        <Link
-          href={`/${organizationSlug}/batches/${row.original.id}`}
-          className="font-mono text-sm hover:underline"
-        >
-          {row.original.id}
-        </Link>
-      ),
-    },
-    {
-      id: "wallet",
-      accessorFn: (row: BatchListRow) =>
-        walletLabelById.get(row.issuerWalletId) ?? row.issuerWalletId,
-      header: "Wallet",
-      cell: ({ row }: { row: { original: BatchListRow } }) => (
-        <span className="text-sm text-foreground/60">
-          {walletLabelById.get(row.original.issuerWalletId) ??
-            row.original.issuerWalletId}
-        </span>
-      ),
-    },
-    {
-      id: "leafCount",
-      accessorFn: (row: BatchListRow) => row.leafCount ?? 0,
-      header: "Documents",
-      cell: ({ row }: { row: { original: BatchListRow } }) => (
-        <span className="text-sm text-foreground/60">
-          {row.original.leafCount ?? "—"}
-        </span>
-      ),
-    },
-    {
-      id: "status",
-      accessorFn: (row: BatchListRow) => row.status,
-      header: ({
-        column,
-      }: {
-        column: Parameters<typeof DataTableColumnHeader>[0]["column"];
-      }) => <DataTableColumnHeader column={column} title="Status" />,
-      cell: ({ row }: { row: { original: BatchListRow } }) => (
-        <StatusBadge
-          label={row.original.status.replaceAll("_", " ")}
-          tone={STATUS_TONE[row.original.status]}
-        />
-      ),
-    },
-    {
-      id: "sealedAt",
-      accessorFn: (row: BatchListRow) => String(row.sealedAt ?? ""),
-      header: "Sealed",
-      cell: ({ row }: { row: { original: BatchListRow } }) => (
-        <span className="text-sm text-foreground/60">
-          {row.original.sealedAt ? formatDate(row.original.sealedAt) : "—"}
-        </span>
-      ),
-    },
-    {
-      id: "actions",
-      header: "",
-      cell: ({ row }: { row: { original: BatchListRow } }) => (
-        <BatchActionsMenu
-          batch={row.original}
-          organizationSlug={organizationSlug}
-          canSign={canSign}
-          canCancel={canCancel}
-          onCancel={(id) => setPendingCancel(id)}
-          onRetry={handleRetry}
-          busy={busy}
-        />
-      ),
-    },
-  ];
+  const columns = buildColumns({
+    canCancel,
+    canSign,
+    busy,
+    onCancel: setPendingCancel,
+    onRetry: handleRetry,
+    organizationSlug,
+    walletLabelById,
+  });
 
   return (
     <>
@@ -316,19 +376,15 @@ export function BatchesTable({
             label={activeStatusLabel}
             options={STATUS_OPTIONS}
             value={status}
-            onChange={(next) => {
-              setStatus(next);
-              setPage(1);
-            }}
+            onChange={(next) => updateParams({ status: next, page: "1" })}
           />
           <DataTableFilter
             label={activeWalletLabel}
             options={walletOptions}
             value={walletId}
-            onChange={(next) => {
-              setWalletId(next);
-              setPage(1);
-            }}
+            onChange={(next) =>
+              updateParams({ issuerWalletId: next, page: "1" })
+            }
           />
           <DataTableCount total={total} unit="batches" />
         </DataTableToolbar>
@@ -355,13 +411,12 @@ export function BatchesTable({
             last: lastRow,
             total,
             pageSize,
-            onPageSizeChange: (size) => {
-              setPageSize(size);
-              setPage(1);
-            },
+            onPageSizeChange: (size) =>
+              updateParams({ pageSize: String(size), page: "1" }),
             currentPage: page,
             totalPages,
-            onPageChange: setPage,
+            onPageChange: (nextPage) =>
+              updateParams({ page: String(nextPage) }),
           }}
           unit="batches"
         />
@@ -370,10 +425,11 @@ export function BatchesTable({
       <AlertDialog
         open={pendingCancel !== null}
         onOpenChange={(open) => {
-          if (!open) {
-            setPendingCancel(null);
-            setCancelError("");
+          if (open) {
+            return;
           }
+          setPendingCancel(null);
+          setCancelError("");
         }}
       >
         <AlertDialogContent>

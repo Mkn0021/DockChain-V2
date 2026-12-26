@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
 import { Pencil } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -17,6 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
@@ -27,7 +28,6 @@ import {
 const formSchema = z.object({
   recipientName: z.string().optional(),
   recipientEmail: z.string().email().optional().or(z.literal("")),
-  externalRef: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -40,13 +40,13 @@ export function EditDocumentDialog({
   document: DocumentDetail;
 }) {
   const patch = usePatchDocument(organizationId, document.id);
+  const [open, setOpen] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       recipientName: document.recipient?.name ?? "",
       recipientEmail: document.recipient?.email ?? "",
-      externalRef: document.externalRef ?? "",
     },
   });
 
@@ -54,7 +54,6 @@ export function EditDocumentDialog({
     form.reset({
       recipientName: document.recipient?.name ?? "",
       recipientEmail: document.recipient?.email ?? "",
-      externalRef: document.externalRef ?? "",
     });
   }, [document, form]);
 
@@ -68,6 +67,7 @@ export function EditDocumentDialog({
       {
         onSuccess: () => {
           toast.success("Document updated.");
+          setOpen(false);
         },
         onError: (err) =>
           toast.error(err instanceof Error ? err.message : "Failed to update."),
@@ -76,7 +76,7 @@ export function EditDocumentDialog({
   });
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         className={cn(
           "inline-flex items-center gap-2 rounded-full border border-transparent bg-secondary px-6 py-4 text-base font-medium text-secondary-foreground shadow-[inset_0_2px_0_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.22)] transition-all hover:bg-[color-mix(in_oklch,var(--secondary),black_4%)] active:scale-[0.97]"
@@ -94,40 +94,32 @@ export function EditDocumentDialog({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div>
-              <label
-                htmlFor="recipient-name"
-                className="mb-1 block text-sm font-medium"
-              >
-                Recipient name
-              </label>
+            <Field
+              data-invalid={
+                form.formState.errors.recipientName ? true : undefined
+              }
+            >
+              <FieldLabel htmlFor="recipient-name">Recipient name</FieldLabel>
               <Input id="recipient-name" {...form.register("recipientName")} />
-            </div>
-            <div>
-              <label
-                htmlFor="recipient-email"
-                className="mb-1 block text-sm font-medium"
-              >
-                Recipient email
-              </label>
+              {form.formState.errors.recipientName && (
+                <FieldError errors={[form.formState.errors.recipientName]} />
+              )}
+            </Field>
+            <Field
+              data-invalid={
+                form.formState.errors.recipientEmail ? true : undefined
+              }
+            >
+              <FieldLabel htmlFor="recipient-email">Recipient email</FieldLabel>
               <Input
                 id="recipient-email"
                 type="email"
                 {...form.register("recipientEmail")}
               />
-            </div>
-            <div>
-              <label
-                htmlFor="external-reference"
-                className="mb-1 block text-sm font-medium"
-              >
-                External reference
-              </label>
-              <Input
-                id="external-reference"
-                {...form.register("externalRef")}
-              />
-            </div>
+              {form.formState.errors.recipientEmail && (
+                <FieldError errors={[form.formState.errors.recipientEmail]} />
+              )}
+            </Field>
           </div>
           <DialogFooter>
             <SubmitButton pending={patch.isPending}>Save Changes</SubmitButton>

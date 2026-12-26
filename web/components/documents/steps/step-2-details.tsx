@@ -82,20 +82,34 @@ export default function DetailsStep({
       const allRequired = schemaFields
         .filter((f) => f.required)
         .every((f) => String(values[f.key] ?? "").trim().length > 0);
-      setCanGoToNextStep(allRequired);
+      const hasName = recipientName.trim().length > 0;
+      const hasEmail = recipientEmail.trim().length > 0;
+      setCanGoToNextStep(allRequired && hasName === hasEmail);
     } else if (mode === "bulk") {
       const valid =
         bulkRows.length > 0 &&
-        bulkRows.every((row) =>
-          schemaFields
+        bulkRows.every((row) => {
+          const fieldsOk = schemaFields
             .filter((f) => f.required)
-            .every((f) => String(row.fields[f.key] ?? "").trim().length > 0)
-        );
+            .every((f) => String(row.fields[f.key] ?? "").trim().length > 0);
+          const rowHasName = row.recipientName.trim().length > 0;
+          const rowHasEmail = row.recipientEmail.trim().length > 0;
+          return fieldsOk && rowHasName === rowHasEmail;
+        });
       setCanGoToNextStep(valid);
     } else {
       setCanGoToNextStep(Boolean(csvFile));
     }
-  }, [mode, schemaFields, form, bulkRows, csvFile, setCanGoToNextStep]);
+  }, [
+    mode,
+    schemaFields,
+    form,
+    bulkRows,
+    csvFile,
+    recipientName,
+    recipientEmail,
+    setCanGoToNextStep,
+  ]);
 
   useEffect(() => {
     if (mode !== "single") {

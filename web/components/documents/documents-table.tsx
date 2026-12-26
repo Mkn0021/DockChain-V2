@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import {
   DataTable,
@@ -29,6 +29,8 @@ const STATUS_OPTIONS = [
   { value: "revoked", label: "Revoked" },
 ] as const;
 
+type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
+
 const STATUS_TONE: Record<DocumentListRow["status"], BadgeTone> = {
   draft: "default",
   ready: "info",
@@ -37,6 +39,8 @@ const STATUS_TONE: Record<DocumentListRow["status"], BadgeTone> = {
   revoked: "danger",
 };
 
+const VALID_STATUSES = new Set<string>(STATUS_OPTIONS.map((o) => o.value));
+
 export function DocumentsTable({
   organizationId,
   organizationSlug,
@@ -44,10 +48,35 @@ export function DocumentsTable({
   organizationId: string;
   organizationSlug: string;
 }) {
-  const [status, setStatus] = useState<string>("");
-  const [pageSize, setPageSize] = useState<number>(10);
-  const [page, setPage] = useState<number>(1);
-  const [search, setSearch] = useState<string>("");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const rawStatus = searchParams.get("status") ?? "";
+  const status: StatusValue = VALID_STATUSES.has(rawStatus)
+    ? (rawStatus as StatusValue)
+    : "";
+  const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+  const pageSize = Math.max(
+    1,
+    Number(searchParams.get("pageSize") ?? "10") || 10
+  );
+  const search = searchParams.get("q") ?? "";
+
+  function updateParams(patch: Record<string, string | null>) {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === null || value === "") {
+        next.delete(key);
+      } else {
+        next.set(key, value);
+      }
+    }
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  }
 
   const offset = (page - 1) * pageSize;
   const query = useDocuments(organizationId, {
@@ -125,10 +154,7 @@ export function DocumentsTable({
   return (
     <DataTableProvider
       search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      onSearchChange={(value) => updateParams({ q: value, page: "1" })}
       isPending={query.isPending}
     >
       <DataTableToolbar>
@@ -137,10 +163,7 @@ export function DocumentsTable({
           label={activeStatusLabel}
           options={STATUS_OPTIONS}
           value={status}
-          onChange={(next) => {
-            setStatus(next);
-            setPage(1);
-          }}
+          onChange={(next) => updateParams({ status: next, page: "1" })}
         />
         <DataTableCount total={total} unit="documents" />
       </DataTableToolbar>
@@ -156,7 +179,7 @@ export function DocumentsTable({
         emptyMessage="No documents yet."
         skeletonRows={Math.min(10, pageSize)}
         skeletonWidths={["w-20", "w-16", "w-16", "w-20"]}
-        bodyKey={`${status}-${page}`}
+        bodyKey={`${status}-${page}-${search}`}
         dimWhenRefetching
         isRefetching={query.isFetching && !query.isPending}
       />
@@ -167,13 +190,11 @@ export function DocumentsTable({
           last: lastRow,
           total,
           pageSize,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setPage(1);
-          },
+          onPageSizeChange: (size) =>
+            updateParams({ pageSize: String(size), page: "1" }),
           currentPage: page,
           totalPages,
-          onPageChange: setPage,
+          onPageChange: (nextPage) => updateParams({ page: String(nextPage) }),
         }}
         unit="documents"
       />

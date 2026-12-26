@@ -2,16 +2,16 @@
 
 import { cn } from "cn";
 import {
+  Calendar,
   CheckCircle,
   Download,
   ExternalLink,
   FileText,
   Hash,
-  Calendar,
-  User,
   Mail,
-  Trash2,
   ShieldAlert,
+  Trash2,
+  User,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -260,10 +260,13 @@ function DocumentActions({
   const router = useRouter();
   const isDraft = doc.status === "draft";
   const isIssued = doc.status === "issued";
+  const canPreview = ["ready", "batched", "issued", "revoked"].includes(
+    doc.status
+  );
   const canRevoke = isIssued || doc.status === "batched";
 
   async function handleDownload() {
-    if (isDraft) {
+    if (!canPreview) {
       toast.error("Move this document to Ready to download a preview.");
       return;
     }
@@ -394,12 +397,8 @@ function DocumentActions({
         </>
       )}
 
-      {!isDraft && (
-        <Button
-          type="button"
-          onClick={handleDownload}
-          disabled={downloading || !isIssued}
-        >
+      {canPreview && (
+        <Button type="button" onClick={handleDownload} disabled={downloading}>
           <Download className="mr-2 size-4" />
           {getDownloadLabel(downloading, isIssued)}
         </Button>

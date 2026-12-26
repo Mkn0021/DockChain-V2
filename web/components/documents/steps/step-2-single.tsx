@@ -33,6 +33,13 @@ export default function SingleBody({
   recipientEmail,
   onChangeRecipient,
 }: SingleBodyProps) {
+  const hasName = recipientName.trim().length > 0;
+  const hasEmail = recipientEmail.trim().length > 0;
+  const recipientError =
+    hasName === hasEmail
+      ? null
+      : "Enter both recipient name and email, or leave both empty.";
+
   return (
     <form
       className="grid grid-cols-1 gap-6 md:grid-cols-2"
@@ -110,6 +117,12 @@ export default function SingleBody({
           onChange={(e) => onChangeRecipient(recipientName, e.target.value)}
         />
       </div>
+
+      {recipientError ? (
+        <p className="text-sm text-destructive md:col-span-2">
+          {recipientError}
+        </p>
+      ) : null}
 
       <div>
         <label htmlFor="expires_at" className="mb-1 block text-sm font-medium">
