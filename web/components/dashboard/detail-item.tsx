@@ -20,7 +20,8 @@ export function DetailItem({
   return (
     <div
       className={cn(
-        "group -mx-3 flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-colors select-none hover:bg-muted/70",
+        "group -mx-3 flex items-center gap-3 rounded-xl p-3 transition-colors",
+        props.onClick && "cursor-pointer select-none hover:bg-muted/70",
         className
       )}
       {...props}

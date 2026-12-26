@@ -2,7 +2,10 @@
 
 import { cn } from "cn";
 
+import { useOrg } from "@/components/dashboard/org-provider";
+import { CopyField } from "@/components/settings/copy-field";
 import { StatusBadge, type BadgeTone } from "@/components/ui/status-badge";
+import { useWallets } from "@/lib/api/queries/wallets";
 
 import type { ReactNode } from "react";
 
@@ -37,6 +40,44 @@ const STATUS_GUIDE: {
     status: "revoked",
     tone: "danger",
     description: "Permanently invalidated by the issuer.",
+  },
+];
+
+const BATCH_STATUS_GUIDE: typeof STATUS_GUIDE = [
+  {
+    status: "open",
+    tone: "default",
+    description: "Created but not sealed yet.",
+  },
+  {
+    status: "awaiting signature",
+    tone: "warning",
+    description: "Sealed. Sign it with the issuer wallet, or cancel it.",
+  },
+  {
+    status: "signed",
+    tone: "info",
+    description: "Signed and queued for submission.",
+  },
+  {
+    status: "submitted",
+    tone: "info",
+    description: "Sent on-chain and waiting for confirmation.",
+  },
+  {
+    status: "confirmed",
+    tone: "success",
+    description: "Anchored. Its documents are issued.",
+  },
+  {
+    status: "failed",
+    tone: "danger",
+    description: "Submission failed. Open the batch to retry.",
+  },
+  {
+    status: "cancelled",
+    tone: "default",
+    description: "Cancelled. Its documents went back to ready.",
   },
 ];
 
@@ -111,6 +152,13 @@ function HelpSection({
 }
 
 export default function HelpPage() {
+  const { organization } = useOrg();
+  const wallets = useWallets(organization.id);
+  // Show the organization's real record when it has a wallet with a domain.
+  const wallet = wallets.data?.find((w) => w.domain);
+  const host = `_dockchain.${wallet?.domain ?? "yourdomain.com"}`;
+  const value = `v=1;wallet=${wallet?.address ?? "0xYourWalletAddress"}`;
+
   return (
     <div className="mx-auto max-w-5xl space-y-10 py-6">
       <HelpSection
@@ -151,6 +199,22 @@ export default function HelpPage() {
       </HelpSection>
 
       <HelpSection
+        title="Batch Statuses"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {BATCH_STATUS_GUIDE.map((item) => (
+          <div key={item.status} className="space-y-4">
+            <div className="flex">
+              <StatusBadge label={item.status} tone={item.tone} />
+            </div>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {item.description}
+            </p>
+          </div>
+        ))}
+      </HelpSection>
+
+      <HelpSection
         title="Wallet & Issuing Setup"
         className="grid gap-4 md:grid-cols-2"
       >
@@ -174,14 +238,13 @@ export default function HelpPage() {
             <div>
               <span className="text-muted-foreground">Type:</span> TXT
             </div>
-            <div>
-              <span className="text-muted-foreground">Host:</span>{" "}
-              _dockchain.yourdomain.com
+            <div className="break-all">
+              <span className="text-muted-foreground">Host:</span> {host}
             </div>
             <div className="break-all">
-              <span className="text-muted-foreground">Value:</span>{" "}
-              v=1;wallet=0xYourWalletAddress
+              <span className="text-muted-foreground">Value:</span> {value}
             </div>
+            {wallet ? <CopyField value={value} /> : null}
           </div>
         </div>
       </HelpSection>

@@ -50,7 +50,7 @@ export function StatsRow({ organizationId, organizationSlug }: StatsRowProps) {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         title="Issued"
-        value={issuedDocs.data?.meta.total ?? 0}
+        value={issuedDocs.data?.meta.total ?? "—"}
         icon={FileText}
         iconClassName="bg-info/10 text-info"
         href={`/${organizationSlug}/documents?status=issued`}
@@ -58,7 +58,7 @@ export function StatsRow({ organizationId, organizationSlug }: StatsRowProps) {
 
       <StatCard
         title="Ready to Batch"
-        value={readyDocs.data?.meta.total ?? 0}
+        value={readyDocs.data?.meta.total ?? "—"}
         icon={Box}
         iconClassName="bg-violet-500/10 text-violet-600"
         href={`/${organizationSlug}/documents?status=ready`}
@@ -66,7 +66,7 @@ export function StatsRow({ organizationId, organizationSlug }: StatsRowProps) {
 
       <StatCard
         title="Awaiting Sign"
-        value={awaitingBatches.data?.meta.total ?? 0}
+        value={awaitingBatches.data?.meta.total ?? "—"}
         icon={PenLine}
         iconClassName="bg-emerald-500/10 text-emerald-600"
         href={`/${organizationSlug}/batches?status=awaiting_signature`}
@@ -74,7 +74,7 @@ export function StatsRow({ organizationId, organizationSlug }: StatsRowProps) {
 
       <StatCard
         title="Revoked"
-        value={revokedDocs.data?.meta.total ?? 0}
+        value={revokedDocs.data?.meta.total ?? "—"}
         icon={RefreshCw}
         iconClassName="bg-rose-500/10 text-rose-600"
         href={`/${organizationSlug}/documents?status=revoked`}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -31,6 +32,14 @@ export default async function OnboardingPage({
         <Suspense>
           <CreateOrganizationForm />
         </Suspense>
+        {organizations.length > 0 ? (
+          <Link
+            href={(await getHomePath()) ?? "/"}
+            className="mt-4 text-sm font-medium text-muted-foreground hover:text-foreground hover:underline"
+          >
+            Back to dashboard
+          </Link>
+        ) : null}
       </Section>
     </div>
   );

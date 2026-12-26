@@ -51,8 +51,11 @@ export function SetupChecklist({
     },
   ];
 
+  const unknown = [wallets, templates, documents, batches].some(
+    (query) => !query.data
+  );
   const allDone = steps.every((s) => s.done);
-  if (allDone) {
+  if (unknown || allDone) {
     return null;
   }
 

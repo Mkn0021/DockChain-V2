@@ -3,14 +3,13 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useRef,
   useState,
-  type Dispatch,
   type FC,
   type ReactNode,
-  type SetStateAction,
 } from "react";
 import { BsCheck } from "react-icons/bs";
 import { MdNavigateNext } from "react-icons/md";
@@ -28,7 +27,7 @@ type OnNext = (() => Promise<boolean>) | null;
 
 interface StepperContextValue {
   onNext: OnNext;
-  setOnNext: Dispatch<SetStateAction<OnNext>>;
+  setOnNext: (handler: OnNext) => void;
   headerContent: ReactNode;
   setHeaderContent: (content: ReactNode) => void;
   middleContent: ReactNode;
@@ -48,7 +47,11 @@ export const useStepper = () => {
 };
 
 export const StepperProvider: FC<{ children: ReactNode }> = ({ children }) => {
-  const [onNext, setOnNext] = useState<OnNext>(null);
+  const [onNext, setOnNextState] = useState<OnNext>(null);
+  const setOnNext = useCallback(
+    (handler: OnNext) => setOnNextState(() => handler),
+    []
+  );
   const [headerContent, setHeaderContent] = useState<ReactNode>(null);
   const [middleContent, setMiddleContent] = useState<ReactNode>(null);
 
@@ -61,7 +64,7 @@ export const StepperProvider: FC<{ children: ReactNode }> = ({ children }) => {
       middleContent,
       setMiddleContent,
     }),
-    [onNext, headerContent, middleContent]
+    [onNext, setOnNext, headerContent, middleContent]
   );
 
   return (

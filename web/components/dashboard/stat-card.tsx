@@ -1,8 +1,9 @@
 import { cn } from "cn";
-import { ArrowUp, Minus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Card, CardContent } from "@/components/ui/card";
+
+import type { LucideIcon } from "lucide-react";
 
 interface StatCardProps {
   title: string;
@@ -45,11 +46,6 @@ export function StatCard({
           <p className="mt-1 text-3xl leading-none font-semibold tracking-tight tabular-nums">
             {value}
           </p>
-        </div>
-
-        <div className="absolute right-5 bottom-5 flex items-center gap-1">
-          <ArrowUp className="size-4 text-emerald-600" strokeWidth={2.5} />
-          <Minus className="size-4 text-muted-foreground/50" />
         </div>
       </CardContent>
     </Card>

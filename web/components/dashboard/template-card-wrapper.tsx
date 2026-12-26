@@ -36,7 +36,9 @@ export function TemplateCardWrapper({
   }, []);
 
   const showOverlay =
-    (hovered || focused || noHover) && Boolean(children) && !loading;
+    (hovered || ((focused || noHover) && !selected)) &&
+    Boolean(children) &&
+    !loading;
 
   return (
     <div

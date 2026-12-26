@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, type ReactElement } from "react";
+
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,10 +14,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-import type { ReactNode } from "react";
-
 interface ConfirmDialogProps {
-  trigger: ReactNode;
+  trigger?: ReactElement<Record<string, unknown>>;
   title: string;
   consequence: string;
   confirmLabel: string;
@@ -37,26 +37,50 @@ export function ConfirmDialog({
   pending = false,
   onConfirm,
 }: ConfirmDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const busy = pending || confirming;
+
+  function setOpen(next: boolean) {
+    setInternalOpen(next);
+    onOpenChange?.(next);
+  }
+
+  async function handleConfirm() {
+    setConfirming(true);
+    try {
+      await onConfirm();
+      setOpen(false);
+    } catch {
+      // already handled by the caller
+    } finally {
+      setConfirming(false);
+    }
+  }
+
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogTrigger render={<span className="contents" />}>
-        {trigger}
-      </AlertDialogTrigger>
+    <AlertDialog
+      open={open ?? internalOpen}
+      onOpenChange={(next) => {
+        if (next || !busy) {
+          setOpen(next);
+        }
+      }}
+    >
+      {trigger ? <AlertDialogTrigger render={trigger} /> : null}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{consequence}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
           <SubmitButton
             type="button"
             variant={destructive ? "destructive" : "default"}
-            pending={pending}
+            pending={busy}
             className="w-auto"
-            onClick={async () => {
-              await onConfirm();
-            }}
+            onClick={handleConfirm}
           >
             {confirmLabel}
           </SubmitButton>

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
 
 interface Options {
@@ -10,7 +10,6 @@ interface Options {
 
 export function useTableParams(options: Options = {}) {
   const { defaultPageSize = 10, extraKeys = [] } = options;
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -41,9 +40,13 @@ export function useTableParams(options: Options = {}) {
         }
       }
       const qs = next.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      window.history.replaceState(
+        null,
+        "",
+        qs ? `${pathname}?${qs}` : pathname
+      );
     },
-    [pathname, router, searchParams]
+    [pathname, searchParams]
   );
 
   const setPage = (nextPage: number) => update({ page: String(nextPage) });
@@ -58,7 +61,7 @@ export function useTableParams(options: Options = {}) {
       next.set("pageSize", String(pageSize));
     }
     const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
   };
 
   return {

@@ -1,11 +1,14 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { cn } from "cn";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { toast } from "@/components/providers/toast-provider";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SkeletonButton, SkeletonText } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth/client";
 
@@ -23,8 +26,11 @@ interface InvitationData {
 
 function CenteredMessage({ message }: { message: string }) {
   return (
-    <Card className="w-full max-w-md p-8 text-center text-sm text-muted-foreground">
-      {message}
+    <Card className="w-full max-w-md items-center gap-4 p-8 text-center text-sm text-muted-foreground">
+      <p>{message}</p>
+      <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
+        Go to home page
+      </Link>
     </Card>
   );
 }
@@ -162,14 +168,20 @@ export function AcceptInvitationCard({
         >
           {acceptMutation.isPending ? "Accepting…" : "Accept"}
         </Button>
-        <Button
-          variant="outline"
-          className="flex-1"
-          disabled={busy}
-          onClick={() => declineMutation.mutate()}
-        >
-          {declineMutation.isPending ? "Declining…" : "Decline"}
-        </Button>
+        <ConfirmDialog
+          trigger={
+            <Button variant="outline" className="flex-1" disabled={busy}>
+              Decline
+            </Button>
+          }
+          title="Decline invitation?"
+          consequence="You will need a new invitation to join this organization."
+          confirmLabel="Decline"
+          destructive
+          onConfirm={async () => {
+            await declineMutation.mutateAsync();
+          }}
+        />
       </div>
     </Card>
   );

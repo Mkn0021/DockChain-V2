@@ -51,7 +51,9 @@ export function DashboardHeader({
               transition={titleTransition}
               style={{ willChange: "filter, opacity, transform" }}
             >
-              <SectionHeader className="mb-1">{title}</SectionHeader>
+              <SectionHeader as="h1" className="mb-1">
+                {title}
+              </SectionHeader>
               {subtitle && (
                 <p className="text-sm text-muted-foreground">{subtitle}</p>
               )}

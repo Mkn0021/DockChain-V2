@@ -8,7 +8,7 @@ import { AppWagmiProvider } from "@/components/providers/wagmi-provider";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "DockChain",
+  title: { default: "DockChain", template: "%s · DockChain" },
   description: "Blockchain-based document signing and storage solution.",
 };
 

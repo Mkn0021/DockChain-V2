@@ -15,12 +15,20 @@ import { Section, SectionHeader } from "../ui/section";
 import { Separator } from "../ui/separator";
 
 const socials = [
-  { icon: FaTelegram, url: "https://t.me/mkn0021" },
-  { icon: FaYoutube, url: "https://youtube.com/@mkn0021" },
-  { icon: FaTwitter, url: "https://x.com/mkn0021" },
-  { icon: FaGithub, url: "https://github.com/mkn0021" },
-  { icon: FaDiscord, url: "https://discord.com/users/mkn0021" },
-  { icon: FaLinkedin, url: "https://linkedin.com/in/mkn0021" },
+  { icon: FaTelegram, url: "https://t.me/mkn0021", name: "Telegram" },
+  { icon: FaYoutube, url: "https://youtube.com/@mkn0021", name: "YouTube" },
+  { icon: FaTwitter, url: "https://x.com/mkn0021", name: "X" },
+  { icon: FaGithub, url: "https://github.com/mkn0021", name: "GitHub" },
+  {
+    icon: FaDiscord,
+    url: "https://discord.com/users/mkn0021",
+    name: "Discord",
+  },
+  {
+    icon: FaLinkedin,
+    url: "https://linkedin.com/in/mkn0021",
+    name: "LinkedIn",
+  },
 ];
 
 export function Footer() {
@@ -40,7 +48,7 @@ export function Footer() {
               buttonVariants({ variant: "default" }),
               "w-full sm:w-auto"
             )}
-            href="/login"
+            href="/login?mode=signup"
           >
             Sign up
           </Link>
@@ -65,13 +73,14 @@ export function Footer() {
         <Logo className="hidden text-white sm:block" />
 
         <div className="flex w-full justify-center gap-4 sm:w-auto sm:justify-end">
-          {socials.map(({ icon: Icon, url }) => (
+          {socials.map(({ icon: Icon, url, name }) => (
             <Link
               key={url}
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={url}
+              aria-label={name}
+              className="rounded-md p-1 opacity-80 transition-opacity hover:opacity-100"
             >
               <Icon size={28} color="white" />
             </Link>
