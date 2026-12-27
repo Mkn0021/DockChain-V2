@@ -30,20 +30,20 @@ export function StatCard({
         className
       )}
     >
-      <CardContent className="flex h-full flex-row items-center gap-5 p-5">
+      <CardContent className="flex h-full flex-col items-start justify-center gap-2 p-4 sm:flex-row sm:items-center sm:justify-start sm:gap-5 sm:p-5">
         <div
           className={cn(
-            "flex size-16 shrink-0 items-center justify-center rounded-full bg-info/10 text-info",
+            "flex size-8 shrink-0 items-center justify-center rounded-full bg-info/10 text-info sm:size-16",
             iconClassName
           )}
         >
-          <Icon className="size-7" strokeWidth={2.2} />
+          <Icon className="size-4 sm:size-7" strokeWidth={2.2} />
         </div>
 
         <div className="min-w-0">
           <p className="text-sm font-medium text-muted-foreground">{title}</p>
 
-          <p className="mt-1 text-3xl leading-none font-semibold tracking-tight tabular-nums">
+          <p className="mt-1 text-2xl leading-none font-semibold tracking-tight tabular-nums sm:text-3xl">
             {value}
           </p>
         </div>

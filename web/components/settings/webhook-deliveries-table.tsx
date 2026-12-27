@@ -51,6 +51,7 @@ export function WebhookDeliveriesTable({
     {
       id: "status",
       accessorFn: (row: DeliveryRow) => row.status,
+      meta: { label: "Status" },
       header: ({
         column,
       }: {

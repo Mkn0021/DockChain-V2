@@ -19,6 +19,7 @@ import { use, useState } from "react";
 import { parseEther } from "viem";
 import { useConnection, useSendTransaction, useSwitchChain } from "wagmi";
 
+import { ActionRow } from "@/components/dashboard/action-row";
 import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
@@ -109,7 +110,7 @@ export default function WalletDetailPage({
     <div className="mx-auto max-w-5xl space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink href={`/${orgSlug}/wallets`} label="Wallets" />
-        <div className="flex items-center gap-2">
+        <ActionRow>
           {isPending ? (
             <>
               <SkeletonButton className="w-36" />
@@ -122,7 +123,7 @@ export default function WalletDetailPage({
               organizationId={organization.id}
             />
           )}
-        </div>
+        </ActionRow>
       </div>
 
       {isPending ? (
@@ -344,7 +345,7 @@ function WalletDetailContent({
 
             {wallet.domain ? (
               <div className="space-y-4">
-                <div className="grid grid-cols-[100px_1fr] gap-4">
+                <div className="grid gap-4 sm:grid-cols-[100px_1fr]">
                   <div>
                     <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                       Type

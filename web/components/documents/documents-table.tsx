@@ -86,6 +86,7 @@ export function DocumentsTable({
     {
       id: "status",
       accessorFn: (row: DocumentListRow) => row.status,
+      meta: { label: "Status" },
       header: ({
         column,
       }: {

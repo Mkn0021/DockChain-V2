@@ -44,19 +44,19 @@ export function RecentDocuments({
             aria-busy="true"
             aria-label="Loading documents"
           >
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-border bg-muted/30 px-6 py-3 sm:grid-cols-[minmax(0,1fr)_120px_100px]">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-muted/30 px-6 py-3 sm:grid-cols-[minmax(0,1fr)_120px_100px]">
               <SkeletonText className="h-3 w-16" />
               <SkeletonText className="h-3 w-12" />
-              <SkeletonText className="h-3 w-14 justify-self-end" />
+              <SkeletonText className="h-3 w-14 justify-self-end max-sm:hidden" />
             </div>
 
             <div className="flex flex-col">
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i}>
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 px-6 py-3.5 sm:grid-cols-[minmax(0,1fr)_120px_100px]">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-6 py-3.5 sm:grid-cols-[minmax(0,1fr)_120px_100px]">
                     <SkeletonText className="h-4 w-24 max-w-full" />
                     <SkeletonBadge className="h-7 w-20" />
-                    <SkeletonText className="h-4 w-20 justify-self-end" />
+                    <SkeletonText className="h-4 w-20 justify-self-end max-sm:hidden" />
                   </div>
                   {i !== 4 && <Separator className="bg-border/60" />}
                 </div>
@@ -83,16 +83,16 @@ export function RecentDocuments({
         )}
         {!query.isPending && rows.length > 0 && (
           <div className="m-4 mt-0 flex flex-col rounded-lg border border-border/70 bg-background shadow-sm">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-border bg-muted/30 px-6 py-3 text-xs tracking-wider text-muted-foreground uppercase sm:grid-cols-[minmax(0,1fr)_120px_100px]">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-muted/30 px-6 py-3 text-xs tracking-wider text-muted-foreground uppercase sm:grid-cols-[minmax(0,1fr)_120px_100px]">
               <div>Document</div>
               <div>Status</div>
-              <div className="text-right">Created</div>
+              <div className="text-right max-sm:hidden">Created</div>
             </div>
 
             <div className="flex flex-col">
               {rows.map((doc, index) => (
                 <div key={doc.id}>
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 px-6 py-3.5 transition-colors hover:bg-muted/30 sm:grid-cols-[minmax(0,1fr)_120px_100px]">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-6 py-3.5 transition-colors hover:bg-muted/30 sm:grid-cols-[minmax(0,1fr)_120px_100px]">
                     <DocumentName
                       document={doc}
                       organizationSlug={organizationSlug}
@@ -103,7 +103,7 @@ export function RecentDocuments({
                         tone={DOCUMENT_STATUS_TONE[doc.status]}
                       />
                     </div>
-                    <div className="text-right text-sm text-muted-foreground">
+                    <div className="text-right text-sm text-muted-foreground max-sm:hidden">
                       {formatDate(doc.createdAt)}
                     </div>
                   </div>

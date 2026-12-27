@@ -70,6 +70,7 @@ function getColumns(setSelectedLog: (log: AuditLogRow) => void) {
     {
       id: "action",
       accessorFn: (row: AuditLogRow) => row.action,
+      meta: { label: "Action" },
       header: ({
         column,
       }: {
@@ -135,7 +136,7 @@ function AuditLogDetailsDialog({
 }) {
   return (
     <Dialog open={!!selectedLog} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-full max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Audit Log Details</DialogTitle>
           <DialogDescription>
@@ -240,21 +241,21 @@ function AuditLogToolbar({
         placeholder="Filter by action…"
         value={action}
         onCommit={(value) => onChange("action", value)}
-        className="h-table-toolbar w-45"
+        className="h-table-toolbar w-full max-sm:px-3 sm:w-45"
       />
       <FilterInput
         label="Filter by actor ID"
         placeholder="Actor ID…"
         value={actorId}
         onCommit={(value) => onChange("actorId", value)}
-        className="h-table-toolbar w-35"
+        className="h-table-toolbar w-full max-sm:px-3 sm:w-35"
       />
       <FilterInput
         label="Filter by target ID"
         placeholder="Target ID…"
         value={targetId}
         onCommit={(value) => onChange("targetId", value)}
-        className="h-table-toolbar w-35"
+        className="h-table-toolbar w-full max-sm:px-3 sm:w-35"
       />
       <DataTableCount total={total} unit="logs" />
     </DataTableToolbar>

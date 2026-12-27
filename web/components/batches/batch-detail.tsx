@@ -35,6 +35,8 @@ import { BATCH_STATUS_TONE } from "@/lib/status-tone";
 import { formatDateTime } from "@/lib/utils";
 import { explorerTxUrl } from "@/lib/wallet/config";
 
+import { ActionRow } from "../dashboard/action-row";
+
 import { BatchDocumentsTable } from "./batch-documents-table";
 import { BatchSignButton } from "./batch-sign-button";
 
@@ -93,7 +95,7 @@ function BatchActionBar({
   onCancel: () => Promise<void>;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <ActionRow className="max-sm:*:[div]:basis-full">
       {batch.status === "confirmed" && txUrl ? (
         <Link
           href={txUrl}
@@ -142,7 +144,7 @@ function BatchActionBar({
           onSigned={onSigned}
         />
       ) : null}
-    </div>
+    </ActionRow>
   );
 }
 
@@ -319,7 +321,7 @@ function BatchDetailContent({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <div className="flex justify-end">
         <BatchActionBar
           batch={batch}
           txUrl={txUrl}

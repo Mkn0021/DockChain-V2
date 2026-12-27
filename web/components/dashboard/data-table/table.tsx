@@ -177,7 +177,7 @@ export function DataTable<T extends RowData>({
   if (isError) {
     bodyContent = (
       <TableRow>
-        <TableCell colSpan={columns.length} className="p-0">
+        <TableCell colSpan={columns.length} className="p-0 @max-2xl:block">
           <DataTableError
             title={errorTitle}
             message={errorMessage}
@@ -197,7 +197,7 @@ export function DataTable<T extends RowData>({
   } else if (rows.length === 0) {
     bodyContent = emptyState ? (
       <TableRow>
-        <TableCell colSpan={columns.length} className="p-0">
+        <TableCell colSpan={columns.length} className="p-0 @max-2xl:block">
           {emptyState}
         </TableCell>
       </TableRow>
@@ -206,12 +206,45 @@ export function DataTable<T extends RowData>({
     );
   } else {
     bodyContent = rows.map((row) => (
-      <TableRow key={row.id}>
-        {row.getAllCells().map((cell) => (
-          <TableCell key={cell.id} className="px-6 py-4">
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-          </TableCell>
-        ))}
+      <TableRow key={row.id} className="@max-2xl:relative @max-2xl:py-3">
+        {row.getAllCells().map((cell, index) => {
+          const { header, meta } = cell.column.columnDef;
+          const label =
+            typeof header === "string"
+              ? header
+              : (meta as { label?: string } | undefined)?.label;
+          const isTitle = index === 0;
+          const isActions = cell.column.id === "actions";
+
+          return (
+            <TableCell
+              key={cell.id}
+              className={cn(
+                "px-6 py-4",
+                isTitle &&
+                  "@max-2xl:block @max-2xl:py-1 @max-2xl:pr-14 @max-2xl:pl-4",
+                isActions &&
+                  "@max-2xl:absolute @max-2xl:top-2 @max-2xl:right-2 @max-2xl:p-0",
+                !(isTitle || isActions) &&
+                  "@max-2xl:flex @max-2xl:items-center @max-2xl:justify-between @max-2xl:gap-4 @max-2xl:px-4 @max-2xl:py-1"
+              )}
+            >
+              {isTitle || isActions ? null : (
+                <span className="hidden shrink-0 text-xs text-muted-foreground @max-2xl:block">
+                  {label}
+                </span>
+              )}
+              <div
+                className={cn(
+                  "contents @max-2xl:block @max-2xl:min-w-0 @max-2xl:wrap-anywhere @max-2xl:whitespace-normal",
+                  !isTitle && "@max-2xl:text-right"
+                )}
+              >
+                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+              </div>
+            </TableCell>
+          );
+        })}
       </TableRow>
     ));
   }
@@ -219,13 +252,13 @@ export function DataTable<T extends RowData>({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-md border border-border bg-card transition-opacity",
+        "@container overflow-hidden rounded-md border border-border bg-card transition-opacity",
         dimWhenRefetching && isRefetching && !isPending && "opacity-60",
         className
       )}
     >
-      <Table>
-        <TableHeader>
+      <Table className="@max-2xl:block @max-2xl:[&_tbody]:block @max-2xl:[&_tbody_tr]:block">
+        <TableHeader className="@max-2xl:hidden">
           {table.getHeaderGroups().map((hg) => (
             <TableRow key={hg.id} className="hover:bg-transparent">
               {hg.headers.map((header) => (

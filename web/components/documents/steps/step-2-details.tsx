@@ -76,7 +76,7 @@ export default function DetailsStep({
             aria-pressed={mode === id}
             onClick={() => onChangeMode(id)}
             className={cn(
-              "flex flex-col items-start gap-2 rounded-2xl border border-border/40 p-5 text-left transition-all",
+              "grid grid-cols-[auto_1fr] items-center gap-x-4 rounded-2xl border border-border/40 p-4 text-left transition-all sm:flex sm:flex-col sm:items-start sm:gap-2 sm:p-5",
               mode === id
                 ? "bg-primary shadow-bevel"
                 : "bg-background shadow-sm"
@@ -84,7 +84,7 @@ export default function DetailsStep({
           >
             <div
               className={cn(
-                "flex size-10 items-center justify-center rounded-full",
+                "row-span-2 flex size-10 items-center justify-center rounded-full",
                 mode === id ? "bg-background/20 text-background/80" : "bg-muted"
               )}
             >

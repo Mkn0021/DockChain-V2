@@ -26,8 +26,8 @@ export function DetailItem({
       )}
       {...props}
     >
-      <div className="flex size-14 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary shadow-bevel ring-2 ring-border/40">
-        <Icon className="size-8" />
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary shadow-bevel ring-2 ring-border/40 sm:size-14">
+        <Icon className="size-6 sm:size-8" />
       </div>
       <div className="flex min-w-0 flex-col">
         <dt className="text-sm leading-tight text-muted-foreground transition-colors group-hover:text-foreground">

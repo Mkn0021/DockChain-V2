@@ -109,6 +109,7 @@ export function WebhooksTable({
     {
       id: "status",
       accessorFn: (row: WebhookRow) => row.status,
+      meta: { label: "Status" },
       header: ({
         column,
       }: {

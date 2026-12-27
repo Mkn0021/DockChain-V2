@@ -23,7 +23,7 @@ export default function SettingsInvitationsPage() {
   return (
     <div className="space-y-4">
       {canInvite ? (
-        <div className="flex justify-end">
+        <div className="flex justify-end *:w-full sm:*:w-auto">
           <InviteMemberDialog
             organizationId={organization.id}
             currentMemberCount={total}

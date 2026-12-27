@@ -199,6 +199,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
     {
       id: "name",
       accessorFn: (row: MemberRow) => row.user.name,
+      meta: { label: "Member" },
       header: ({
         column,
       }: {
@@ -207,7 +208,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
       cell: ({ row }: { row: { original: MemberRow } }) => (
         <div className="flex flex-col">
           <span className="text-sm font-medium">{row.original.user.name}</span>
-          <span className="text-xs text-muted-foreground md:hidden">
+          <span className="text-xs text-muted-foreground md:hidden @max-2xl:hidden">
             {row.original.user.email}
           </span>
         </div>
@@ -216,6 +217,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
     {
       id: "email",
       accessorFn: (row: MemberRow) => row.user.email,
+      meta: { label: "Email" },
       header: ({
         column,
       }: {
@@ -226,7 +228,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
         </div>
       ),
       cell: ({ row }: { row: { original: MemberRow } }) => (
-        <span className="hidden text-sm text-foreground/60 md:block">
+        <span className="hidden text-sm text-foreground/60 md:block @max-2xl:block">
           {row.original.user.email}
         </span>
       ),
@@ -234,6 +236,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
     {
       id: "role",
       accessorFn: (row: MemberRow) => row.role,
+      meta: { label: "Role" },
       header: ({
         column,
       }: {

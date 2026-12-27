@@ -86,7 +86,7 @@ export function CreateApiKeyDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <form onSubmit={onSubmit} className="space-y-6">
           <DialogHeader>
             <DialogTitle>Create API Key</DialogTitle>

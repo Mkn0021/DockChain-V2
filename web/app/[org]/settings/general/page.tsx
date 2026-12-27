@@ -53,7 +53,7 @@ function GeneralSettingsSkeleton() {
     <div
       aria-hidden
       aria-busy="true"
-      className="grid grid-cols-1 gap-8 md:grid-cols-2 py-6"
+      className="grid grid-cols-1 gap-8 py-6 md:grid-cols-2"
     >
       <GeneralFormSkeleton />
       <DangerZoneSkeleton />
@@ -83,7 +83,7 @@ export default function SettingsGeneralPage() {
   const canDelete = can(role, "organization", "delete");
 
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 py-6">
+    <div className="grid grid-cols-1 gap-8 py-6 md:grid-cols-2">
       <GeneralForm
         organizationId={org.id}
         initialName={org.name}

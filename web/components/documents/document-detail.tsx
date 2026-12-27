@@ -40,6 +40,8 @@ import { can } from "@/lib/auth/permissions";
 import { DOCUMENT_STATUS_TONE } from "@/lib/status-tone";
 import { formatDateTime } from "@/lib/utils";
 
+import { ActionRow } from "../dashboard/action-row";
+
 import { DocumentRevokeDialog } from "./document-revoke-dialog";
 import { EditDocumentDialog } from "./edit-document-dialog";
 
@@ -194,7 +196,7 @@ export function DocumentDetailView({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <ActionRow>
           {isPending ? (
             <>
               <SkeletonButton className="w-28" />
@@ -214,7 +216,7 @@ export function DocumentDetailView({
               resend={resend}
             />
           )}
-        </div>
+        </ActionRow>
       </div>
 
       {isPending ? (

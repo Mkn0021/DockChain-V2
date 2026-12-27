@@ -152,6 +152,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
     {
       id: "email",
       accessorFn: (row: InvitationRow) => row.email,
+      meta: { label: "Email" },
       header: ({
         column,
       }: {
@@ -164,6 +165,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
     {
       id: "role",
       accessorFn: (row: InvitationRow) => row.role ?? "",
+      meta: { label: "Role" },
       header: ({
         column,
       }: {
@@ -182,6 +184,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
     {
       id: "status",
       accessorFn: (row: InvitationRow) => row.status,
+      meta: { label: "Status" },
       header: ({
         column,
       }: {

@@ -131,6 +131,7 @@ function buildColumns({
     {
       id: "status",
       accessorFn: (row: BatchListRow) => row.status,
+      meta: { label: "Status" },
       header: ({
         column,
       }: {

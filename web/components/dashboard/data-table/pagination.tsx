@@ -51,7 +51,7 @@ export function DataTablePagination({
   const isDisabled = disabled ?? ctx.isPending;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-6 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground sm:justify-between sm:px-6">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-foreground/70">
           {first}–{last} of {total}
@@ -83,7 +83,7 @@ export function DataTablePagination({
       </div>
 
       <Pagination
-        className="-mr-4"
+        className="sm:-mr-4 max-sm:[&_svg]:size-7"
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={onPageChange}

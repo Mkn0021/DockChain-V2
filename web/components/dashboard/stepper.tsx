@@ -119,11 +119,11 @@ export function StepIndicator({
   return (
     <div
       className={`flex items-center border-b border-border pb-4 ${
-        isLast ? "" : "flex-1"
+        isLast ? "" : "flex-1 max-sm:min-w-0"
       }`}
     >
       <div
-        className={`relative flex size-8 items-center justify-center rounded-full transition-colors duration-300 ${circleClass}`}
+        className={`relative flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${circleClass}`}
       >
         <AnimatePresence initial={false}>
           <motion.span
@@ -147,10 +147,8 @@ export function StepIndicator({
             animate={{ opacity: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, filter: "blur(6px)" }}
             transition={{ duration: 0.2, ease: EASE_STANDARD }}
-            className={`ml-2 whitespace-nowrap ${
-              isActive
-                ? "block text-foreground"
-                : "hidden text-muted-foreground sm:block"
+            className={`ml-2 hidden whitespace-nowrap sm:block ${
+              isActive ? "text-foreground" : "text-muted-foreground"
             }`}
           >
             {step.title}
@@ -159,7 +157,7 @@ export function StepIndicator({
       </AnimatePresence>
 
       {!isLast && (
-        <div className="relative mx-2 flex-1 border-t border-border">
+        <div className="relative mx-1 flex-1 border-t border-border sm:mx-2">
           <motion.div
             initial={false}
             animate={{ scaleX: isCompleted ? 1 : 0 }}
@@ -239,7 +237,7 @@ export const StepperLayout: FC<StepperProps> = ({
         ))}
       </div>
 
-      <div className="flex h-stepper-title shrink-0 items-start justify-between gap-4 py-6">
+      <div className="flex min-h-stepper-title shrink-0 items-start justify-between gap-4 py-6">
         <div>
           <h3 className="text-left text-lg md:text-xl">
             {steps[current].title}
@@ -266,7 +264,7 @@ export const StepperLayout: FC<StepperProps> = ({
         </AnimatePresence>
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-4 shrink-0 border-t border-border bg-background/40 px-4 pt-4 pb-4 backdrop-blur md:-mx-8 md:px-8">
+      <div className="sticky bottom-0 z-30 -mx-4 shrink-0 border-t border-border bg-background/90 px-4 pt-4 pb-4 backdrop-blur md:-mx-8 md:px-8">
         <div className="flex items-center justify-between">
           <Button
             type="button"

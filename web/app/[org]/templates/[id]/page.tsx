@@ -5,6 +5,7 @@ import { Edit, FileText, Tag } from "lucide-react";
 import Link from "next/link";
 import { use, useState } from "react";
 
+import { ActionRow } from "@/components/dashboard/action-row";
 import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
@@ -69,7 +70,7 @@ export default function TemplateDetailPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink href={`/${orgSlug}/templates`} label="Templates" />
         {!isPending && query.data && !query.data.archivedAt ? (
-          <div className="flex flex-wrap items-center gap-2">
+          <ActionRow>
             {can(role, "template", "update") ? (
               <Link
                 href={`/${orgSlug}/templates/${templateId}/edit`}
@@ -88,7 +89,7 @@ export default function TemplateDetailPage({
                 Issue document
               </Link>
             ) : null}
-          </div>
+          </ActionRow>
         ) : null}
       </div>
 

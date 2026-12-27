@@ -160,6 +160,7 @@ export function TemplatesTable({
       {
         id: "name",
         accessorFn: (row: TemplateRow) => row.name,
+        meta: { label: "Template" },
         header: ({
           column,
         }: {

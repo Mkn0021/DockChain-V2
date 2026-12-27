@@ -179,6 +179,7 @@ export function WalletsTable({
       {
         id: "label",
         accessorFn: (row: WalletRow) => row.label,
+        meta: { label: "Label" },
         header: ({
           column,
         }: {
@@ -211,6 +212,7 @@ export function WalletsTable({
       {
         id: "status",
         accessorFn: (row: WalletRow) => row.status,
+        meta: { label: "Status" },
         header: ({
           column,
         }: {

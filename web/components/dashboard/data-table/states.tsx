@@ -24,7 +24,7 @@ export function DataTableSkeleton({
           {Array.from({ length: columns }).map((__, colIndex) => (
             <TableCell
               key={`skeleton-${rowIndex}-${colIndex}`}
-              className="px-6 py-4"
+              className="px-6 py-4 @max-2xl:block @max-2xl:px-4 @max-2xl:py-1.5"
             >
               <Skeleton
                 className={cn(
@@ -54,7 +54,7 @@ export function DataTableEmpty({
     <TableRow>
       <TableCell
         colSpan={colSpan}
-        className="h-24 px-6 text-center text-sm text-muted-foreground"
+        className="h-24 px-6 text-center text-sm text-muted-foreground @max-2xl:block @max-2xl:content-center"
       >
         {message}
       </TableCell>

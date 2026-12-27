@@ -66,6 +66,7 @@ export function BatchDocumentsTable({
     {
       id: "createdAt",
       accessorFn: (row: DocumentListRow) => row.createdAt,
+      meta: { label: "Created" },
       header: ({
         column,
       }: {
