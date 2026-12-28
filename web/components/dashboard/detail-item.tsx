@@ -5,7 +5,7 @@ import type { ReactNode, HTMLAttributes } from "react";
 
 interface DetailItemProps extends HTMLAttributes<HTMLDivElement> {
   icon: LucideIcon | React.FC<{ className?: string }>;
-  label: string;
+  label: ReactNode;
   value: ReactNode;
   className?: string;
 }

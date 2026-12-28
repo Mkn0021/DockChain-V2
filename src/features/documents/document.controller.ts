@@ -207,7 +207,7 @@ export const documentController = new Elysia({
       const result = await DocumentService.getPdfUrl(
         params.organizationId,
         params.documentId,
-        query.preview === true
+        query.preview === true || query.preview === "true"
       );
 
       if ("bytes" in result) {
@@ -223,7 +223,7 @@ export const documentController = new Elysia({
       auth: true,
       detail: {
         description:
-          "Returns a short-lived signed URL to the document PDF. Use `preview=true` to render a watermarked version for ready or batched documents; previews are never cached.",
+          "Returns a short-lived signed URL to the document PDF. Use `preview=true` to render a watermarked version for ready, batched, issued, or revoked documents; previews are never cached.",
         summary: "Download or preview a document PDF",
         tags: ["Documents"],
       },

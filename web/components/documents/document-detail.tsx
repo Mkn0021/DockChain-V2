@@ -186,15 +186,7 @@ export function DocumentDetailView({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <BackLink href={`/${organizationSlug}/documents`} label="Documents" />
-          {isPending ? null : (
-            <StatusBadge
-              label={doc.status}
-              tone={DOCUMENT_STATUS_TONE[doc.status]}
-            />
-          )}
-        </div>
+        <BackLink href={`/${organizationSlug}/documents`} label="Documents" />
 
         <ActionRow>
           {isPending ? (
@@ -423,11 +415,21 @@ function DocumentDetailContent({
   const metaDetails = [
     {
       icon: Hash,
-      label: "Document ID",
+      id: "document-id",
+      label: (
+        <span className="flex items-center gap-2">
+          Document ID
+          <StatusBadge
+            label={doc.status}
+            tone={DOCUMENT_STATUS_TONE[doc.status]}
+          />
+        </span>
+      ),
       value: <Identifier value={doc.id} label="document ID" />,
     },
     {
       icon: FileText,
+      id: "template",
       label: "Template",
       value: (
         <Link
@@ -440,14 +442,21 @@ function DocumentDetailContent({
     },
     {
       icon: Calendar,
+      id: "expires",
       label: "Expires",
       value: doc.expiresAt ? formatDateTime(doc.expiresAt) : "Never",
     },
-    { icon: Calendar, label: "Created", value: formatDateTime(doc.createdAt) },
+    {
+      icon: Calendar,
+      id: "created",
+      label: "Created",
+      value: formatDateTime(doc.createdAt),
+    },
     ...(doc.recipient
       ? [
           {
             icon: User,
+            id: "recipient",
             label: "Recipient",
             value: `${doc.recipient.name}${doc.recipient.email ? ` · ${doc.recipient.email}` : ""}`,
           },
@@ -457,6 +466,7 @@ function DocumentDetailContent({
       ? [
           {
             icon: FileText,
+            id: "batch",
             label: "Batch",
             value: (
               <Link
@@ -499,7 +509,7 @@ function DocumentDetailContent({
       <div className="flex flex-col gap-6 py-6">
         <dl className="flex flex-col gap-2">
           {metaDetails.map((detail) => (
-            <DetailItem key={detail.label} {...detail} />
+            <DetailItem key={detail.id} {...detail} />
           ))}
         </dl>
       </div>
