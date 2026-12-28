@@ -22,7 +22,7 @@ export function StatusBadge({ label, tone, className }: StatusBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-3 py-1 text-xs font-medium capitalize",
+        "inline-flex items-center rounded-full px-3 py-1 text-xs font-medium capitalize shadow-bevel",
         TONE_STYLES[tone],
         className
       )}

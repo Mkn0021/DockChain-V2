@@ -100,7 +100,7 @@ export function Sidebar({ open, onClose, isMobile }: SidebarProps) {
         )}
       >
         <div className="mx-auto flex h-full max-h-full w-[90%] flex-col">
-          <div className="flex h-dashboard-header w-full flex-col items-center justify-center gap-2">
+          <div className="mb-10 flex h-dashboard-header w-full flex-col items-center gap-2 pt-8.5">
             <Logo className="text-primary" />
             <span className="max-w-full truncate rounded-2xl bg-primary px-4 text-sm text-background">
               {organization.name}

@@ -46,7 +46,7 @@ function InvitationCardSkeleton() {
         <SkeletonText className="mx-auto h-8 w-56" />
         <SkeletonText className="mx-auto h-4 w-64" />
       </div>
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 flex flex-col gap-2 max-sm:*:w-full sm:flex-row">
         <SkeletonButton className="flex-1" />
         <SkeletonButton className="flex-1" />
       </div>
@@ -160,7 +160,7 @@ export function AcceptInvitationCard({
         </p>
       </div>
 
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 flex flex-col gap-2 max-sm:*:w-full sm:flex-row">
         <Button
           className="flex-1"
           disabled={busy}

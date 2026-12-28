@@ -27,7 +27,7 @@
     0 1px 1px rgba(0, 0, 0, 0.06), 0 3px 8px -1px rgba(0, 0, 0, 0.14);
 
   --spacing-navbar: 6.25rem;
-  --spacing-dashboard-header: 9rem;
+  --spacing-dashboard-header: 7.75rem;
   --spacing-dashboard-content: calc(100dvh - var(--spacing-dashboard-header));
 
   --spacing-stepper-header: 3rem;
