@@ -67,7 +67,7 @@ const WALLET_STATUS_TONE: Record<string, BadgeTone> = {
 function WalletDetailSkeleton() {
   return (
     <div
-      className="mx-auto grid w-full gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-start"
+      className="mx-auto grid w-full gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-start"
       role="status"
       aria-label="Loading wallet"
     >
@@ -107,7 +107,7 @@ export default function WalletDetailPage({
   const isPending = query.isPending || !query.data;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8 pb-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink href={`/${orgSlug}/wallets`} label="Wallets" />
         <ActionRow>
@@ -335,7 +335,7 @@ function WalletDetailContent({
         </Alert>
       )}
 
-      <div className="mx-auto grid w-full grid-cols-1 gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-start">
+      <div className="mx-auto grid w-full grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-start">
         <div className="flex min-w-0 flex-col gap-6">
           <div className="rounded-xl border border-border bg-card p-6 shadow-bevel">
             <h3 className="mb-4 flex items-center gap-2 font-medium">
@@ -378,7 +378,7 @@ function WalletDetailContent({
             {wallet.domain && canVerify ? (
               <Button
                 type="button"
-                className="mt-4"
+                className="mt-4 w-full md:w-fit"
                 onClick={handleVerify}
                 disabled={verify.isPending}
               >
@@ -400,7 +400,7 @@ function WalletDetailContent({
                   <Button
                     type="button"
                     variant="destructive"
-                    className="w-full"
+                    className="w-full md:w-fit"
                   >
                     <Trash2 className="mr-2 size-4" />
                     Delete wallet

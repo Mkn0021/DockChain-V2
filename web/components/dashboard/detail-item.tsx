@@ -20,7 +20,7 @@ export function DetailItem({
   return (
     <div
       className={cn(
-        "group -mx-3 flex items-center gap-3 rounded-xl p-3 transition-colors",
+        "group flex min-w-0 items-center gap-3 rounded-xl p-3 transition-colors",
         props.onClick && "cursor-pointer select-none hover:bg-muted/70",
         className
       )}
@@ -29,7 +29,7 @@ export function DetailItem({
       <div className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary shadow-bevel ring-2 ring-border/40 sm:size-14">
         <Icon className="size-6 sm:size-8" />
       </div>
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <dt className="text-sm leading-tight text-muted-foreground transition-colors group-hover:text-foreground">
           {label}
         </dt>
