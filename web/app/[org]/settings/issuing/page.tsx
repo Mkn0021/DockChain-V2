@@ -13,11 +13,11 @@ export default function SettingsIssuingPage() {
   }
 
   return (
-    <div className="max-w-5xl">
+    <main className="max-w-5xl">
       <IssuingForm
         organizationId={organization.id}
         canEdit={can(role, "settings", "update")}
       />
-    </div>
+    </main>
   );
 }

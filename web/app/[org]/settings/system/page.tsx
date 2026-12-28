@@ -13,8 +13,8 @@ export default function SettingsSystemPage() {
   }
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <main className="max-w-5xl space-y-8">
       <SystemGrid />
-    </div>
+    </main>
   );
 }

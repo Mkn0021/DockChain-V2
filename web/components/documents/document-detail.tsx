@@ -138,7 +138,7 @@ function getDownloadLabel(downloading: boolean, isIssued: boolean) {
 function DocumentDetailSkeleton() {
   return (
     <div
-      className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-center"
+      className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-center"
       role="status"
       aria-label="Loading document"
     >
@@ -482,7 +482,7 @@ function DocumentDetailContent({
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[1.2fr_auto_1fr] md:items-center">
+    <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-center">
       <TemplateCardWrapper
         layout={doc.templatePreview}
         selected={false}
@@ -506,7 +506,7 @@ function DocumentDetailContent({
 
       <MaskedDivider />
 
-      <div className="flex flex-col gap-6 py-6">
+      <div className="flex flex-col gap-6">
         <dl className="flex flex-col gap-2">
           {metaDetails.map((detail) => (
             <DetailItem key={detail.id} {...detail} />

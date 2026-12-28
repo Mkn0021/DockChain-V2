@@ -163,7 +163,6 @@ function IssuingFormInner({
     <form
       id="issuing-form"
       noValidate
-      className="py-6"
       onSubmit={form.handleSubmit((values) => {
         mutation.mutate(
           {

@@ -264,7 +264,7 @@ export const StepperLayout: FC<StepperProps> = ({
         </AnimatePresence>
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-4 shrink-0 border-t border-border bg-background/90 px-4 pt-4 pb-4 backdrop-blur md:-mx-8 md:px-8">
+      <div className="sticky bottom-0 z-30 -mb-6 shrink-0 border-t border-border bg-background/90 py-4 backdrop-blur">
         <div className="flex items-center justify-between">
           <Button
             type="button"

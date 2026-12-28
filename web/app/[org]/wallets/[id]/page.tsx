@@ -107,7 +107,7 @@ export default function WalletDetailPage({
   const isPending = query.isPending || !query.data;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 pb-6">
+    <div className="mx-auto max-w-5xl space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink href={`/${orgSlug}/wallets`} label="Wallets" />
         <ActionRow>

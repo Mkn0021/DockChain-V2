@@ -95,7 +95,7 @@ function BatchActionBar({
   onCancel: () => Promise<void>;
 }) {
   return (
-    <ActionRow className="max-sm:*:[div]:basis-full">
+    <ActionRow className="items-end max-sm:*:[div]:basis-full">
       {batch.status === "confirmed" && txUrl ? (
         <Link
           href={txUrl}
@@ -123,7 +123,7 @@ function BatchActionBar({
       {batch.status === "awaiting_signature" && canCancel ? (
         <ConfirmDialog
           trigger={
-            <Button type="button" variant="ghost">
+            <Button type="button" variant="outline">
               Cancel batch
             </Button>
           }

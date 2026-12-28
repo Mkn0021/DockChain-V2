@@ -289,7 +289,7 @@ export default function ReviewStep({
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-8 pb-10 md:grid-cols-[1.2fr_auto_1fr] md:items-start">
+    <div className="mx-auto grid w-full max-w-5xl gap-8 pb-10 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-start">
       <div className="sticky top-6 flex w-full items-start justify-center">
         {renderPreview()}
       </div>

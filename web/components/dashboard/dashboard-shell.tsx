@@ -36,7 +36,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="w-full flex-1 overflow-auto px-6 outline-none md:px-12 lg:px-20"
         >
-          <PageTransition>{children}</PageTransition>
+          <div className="pb-6">
+            <PageTransition>{children}</PageTransition>
+          </div>
         </main>
       </div>
       <UnsavedChangesDialog />

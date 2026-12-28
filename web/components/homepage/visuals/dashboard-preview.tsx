@@ -359,7 +359,7 @@ export function DashboardPreview({ phase, reached }: Props) {
             </Rise>
           </div>
 
-          <div className="mt-5 grid grid-cols-[1fr_auto_1fr_1fr] gap-8 md:grid-cols-[1.2fr_auto_1fr]">
+          <div className="mt-5 grid grid-cols-[1fr_auto_1fr_1fr] gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)]">
             <Rise delay={1}>
               <Documents issued={confirmed} />
             </Rise>

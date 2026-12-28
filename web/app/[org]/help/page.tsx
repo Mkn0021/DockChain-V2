@@ -154,13 +154,12 @@ function HelpSection({
 export default function HelpPage() {
   const { organization } = useOrg();
   const wallets = useWallets(organization.id);
-  // Show the organization's real record when it has a wallet with a domain.
   const wallet = wallets.data?.find((w) => w.domain);
   const host = `_dockchain.${wallet?.domain ?? "yourdomain.com"}`;
   const value = `v=1;wallet=${wallet?.address ?? "0xYourWalletAddress"}`;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-10 py-6">
+    <main className="mx-auto max-w-5xl space-y-10">
       <HelpSection
         title="Document Lifecycle"
         className="relative flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between"
@@ -270,6 +269,6 @@ export default function HelpPage() {
           </div>
         ))}
       </HelpSection>
-    </div>
+    </main>
   );
 }

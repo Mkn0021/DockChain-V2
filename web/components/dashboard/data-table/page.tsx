@@ -20,13 +20,13 @@ export function DataTablePage({
   }
 
   return (
-    <div className="space-y-4 py-6">
+    <main className="space-y-4">
       {headerAction ? (
         <div className="flex justify-end *:w-full sm:*:w-auto">
           {headerAction}
         </div>
       ) : null}
       {children}
-    </div>
+    </main>
   );
 }

@@ -66,7 +66,7 @@ export default function TemplateDetailPage({
   const isPending = query.isPending || !query.data;
 
   return (
-    <div className="space-y-8 py-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink href={`/${orgSlug}/templates`} label="Templates" />
         {!isPending && query.data && !query.data.archivedAt ? (

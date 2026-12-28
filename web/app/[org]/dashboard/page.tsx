@@ -26,7 +26,7 @@ export default function DashboardPage() {
   useTemplates(organization.id, 1, 0);
 
   return (
-    <div className="mx-auto max-w-6xl pb-6">
+    <main className="mx-auto max-w-6xl">
       <div className="flex flex-col gap-8">
         <ActionRow className="justify-end">
           {canCreateTemplate && (
@@ -58,7 +58,7 @@ export default function DashboardPage() {
           organizationSlug={organization.slug}
         />
 
-        <div className="grid gap-8 pt-2 lg:grid-cols-[1.2fr_auto_1fr] lg:items-start">
+        <div className="grid gap-8 pt-2 lg:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] lg:items-start">
           <div className="w-full">
             <RecentDocuments
               organizationId={organization.id}
@@ -76,6 +76,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
