@@ -207,6 +207,7 @@ export function VerifyResultCard({
           </span>
         }
         className={cn(
+          "[&_dd]:wrap-anywhere [&_dd]:whitespace-normal max-sm:[&_dd]:text-base max-sm:[&>div:first-child]:size-11 max-sm:[&>div:first-child>svg]:size-6",
           row.failed &&
             "text-destructive [&_svg]:text-destructive [&>div:first-child]:bg-destructive/10 [&>div:first-child]:text-destructive"
         )}
@@ -215,7 +216,7 @@ export function VerifyResultCard({
   };
 
   return (
-    <div className="grid w-full grid-cols-1 gap-6 px-8 py-6 md:grid-cols-[1fr_auto_1fr]">
+    <div className="grid w-full grid-cols-1 gap-1 px-5 py-4 md:grid-cols-[1fr_auto_1fr] md:gap-6 md:px-8 md:py-6">
       <dl className="flex min-w-0 flex-col gap-1">{leftRows.map(renderRow)}</dl>
 
       <MaskedDivider className="my-0" />

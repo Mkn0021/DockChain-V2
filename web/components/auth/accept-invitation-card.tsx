@@ -146,7 +146,7 @@ export function AcceptInvitationCard({
   const busy = acceptMutation.isPending || declineMutation.isPending;
 
   return (
-    <Card className="w-full max-w-md p-8">
+    <Card className="w-full max-w-md p-6 wrap-anywhere sm:p-8">
       <div className="space-y-2 text-center">
         <h1 className="text-2xl font-semibold">
           Join {invitation.organizationName}

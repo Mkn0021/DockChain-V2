@@ -1,9 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { AcceptInvitationCard } from "@/components/auth/accept-invitation-card";
-import { GradientBackground } from "@/components/ui/gradient-background";
-import { Navbar } from "@/components/ui/navbar";
-import { Section } from "@/components/ui/section";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { getSession } from "@/lib/auth/server";
 
 export default async function AcceptInvitationPage({
@@ -19,12 +17,8 @@ export default async function AcceptInvitationPage({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      <GradientBackground />
-      <Navbar className="absolute top-0 left-0 z-20 w-full" />
-      <Section className="relative z-20 h-full items-center justify-center">
-        <AcceptInvitationCard invitationId={id} />
-      </Section>
-    </div>
+    <AuthShell>
+      <AcceptInvitationCard invitationId={id} />
+    </AuthShell>
   );
 }

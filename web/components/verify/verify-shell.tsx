@@ -55,7 +55,7 @@ export function VerifyResultHeader({
   onReset: () => void;
 }) {
   return (
-    <div className="flex w-full items-start justify-between gap-4">
+    <div className="grid w-full grid-cols-[auto_1fr] items-start gap-4 sm:flex">
       {Icon ? (
         <span
           className={cn(
@@ -67,7 +67,7 @@ export function VerifyResultHeader({
         </span>
       ) : null}
       <div className="flex flex-1 flex-col gap-1">
-        <h1 className="text-3xl font-medium tracking-tight text-foreground">
+        <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
           {title}
         </h1>
         {subtitle && (
@@ -79,7 +79,7 @@ export function VerifyResultHeader({
         onClick={onReset}
         className={cn(
           buttonVariants({ variant: "outline" }),
-          "shrink-0 rounded-full"
+          "col-span-full shrink-0 rounded-full"
         )}
       >
         Verify again
