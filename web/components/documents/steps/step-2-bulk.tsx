@@ -7,7 +7,7 @@ import { Controller, useFieldArray, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Select } from "@/components/ui/select";
 import {
   inputTypeForField,
   labelFor,
@@ -108,34 +108,43 @@ export default function BulkBody({ schemaFields, form }: BulkBodyProps) {
                 <Controller
                   control={form.control}
                   name={`bulkRows.${index}.fields.${field.key}`}
-                  render={({ field: input, fieldState }) => (
-                    <>
-                      {field.type === "enum" ? (
-                        <NativeSelect
-                          {...input}
-                          id={`${row.id}-${field.key}`}
-                          aria-invalid={fieldState.invalid}
-                        >
-                          <option value="">Select…</option>
-                          {(field.options ?? []).map((option) => (
-                            <option key={option} value={option}>
-                              {option}
-                            </option>
-                          ))}
-                        </NativeSelect>
-                      ) : (
-                        <Input
-                          {...input}
-                          id={`${row.id}-${field.key}`}
-                          type={inputTypeForField(field)}
-                          aria-invalid={fieldState.invalid}
-                        />
-                      )}
-                      {fieldState.error && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
-                    </>
-                  )}
+                  render={({ field: input, fieldState }) => {
+                    const handleBlur = input.onBlur;
+                    const handleValueChange = input.onChange;
+
+                    return (
+                      <>
+                        {field.type === "enum" ? (
+                          <Select
+                            id={`${row.id}-${field.key}`}
+                            name={input.name}
+                            onBlur={handleBlur}
+                            ref={input.ref}
+                            value={input.value}
+                            options={[
+                              { value: "", label: "Select…" },
+                              ...(field.options ?? []).map((option) => ({
+                                value: option,
+                                label: option,
+                              })),
+                            ]}
+                            onValueChange={handleValueChange}
+                            aria-invalid={fieldState.invalid}
+                          />
+                        ) : (
+                          <Input
+                            {...input}
+                            id={`${row.id}-${field.key}`}
+                            type={inputTypeForField(field)}
+                            aria-invalid={fieldState.invalid}
+                          />
+                        )}
+                        {fieldState.error && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </>
+                    );
+                  }}
                 />
               </div>
             ))}

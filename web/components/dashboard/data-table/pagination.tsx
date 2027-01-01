@@ -1,16 +1,7 @@
 "use client";
 
-import { cn } from "cn";
-import { ChevronDown } from "lucide-react";
-
-import { buttonVariants } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { MenuItem } from "@/components/ui/menu-item";
 import { Pagination } from "@/components/ui/pagination";
+import { Select } from "@/components/ui/select";
 
 import { useDataTableContext } from "./provider";
 
@@ -57,29 +48,17 @@ export function DataTablePagination({
           {first}–{last} of {total}
           {unit ? ` ${unit}` : ""}
         </span>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-          >
-            <span>{pageSize} / page</span>
-            <ChevronDown className="size-3.5 opacity-50" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            matchTriggerWidth
-            align="start"
-            className="min-w-fit [&>*:first-child]:rounded-t-2xl"
-          >
-            {PAGE_SIZE_OPTIONS.map((size) => (
-              <MenuItem
-                key={size}
-                size="sm"
-                label={`${size} / page`}
-                isActive={pageSize === size}
-                onClick={() => onPageSizeChange(size)}
-              />
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Select
+          value={pageSize}
+          options={PAGE_SIZE_OPTIONS.map((size) => ({
+            value: size,
+            label: `${size} / page`,
+          }))}
+          onValueChange={onPageSizeChange}
+          buttonSize="sm"
+          className="w-auto"
+          contentClassName="min-w-fit"
+        />
       </div>
 
       <Pagination

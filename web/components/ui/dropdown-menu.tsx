@@ -86,18 +86,26 @@ function DropdownMenu({
   );
 }
 
+interface DropdownMenuTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  ref?: React.RefCallback<HTMLButtonElement>;
+}
+
 function DropdownMenuTrigger({
   className,
   onClick,
   onKeyDown,
   children,
+  ref: forwardedRef,
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: DropdownMenuTriggerProps) {
   const { open, setOpen, triggerRef, contentRef } = useDropdownMenu();
 
   return (
     <button
-      ref={triggerRef}
+      ref={(element) => {
+        triggerRef.current = element;
+        forwardedRef?.(element);
+      }}
       type="button"
       aria-haspopup="menu"
       aria-expanded={open}

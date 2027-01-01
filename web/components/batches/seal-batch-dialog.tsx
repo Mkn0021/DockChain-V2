@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { ChevronDown, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -20,17 +20,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { MenuItem } from "@/components/ui/menu-item";
+import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useSealBatch } from "@/lib/api/queries/batches";
 import { useDocuments } from "@/lib/api/queries/documents";
@@ -173,36 +168,21 @@ export function SealBatchDialog({
 
           <FieldGroup>
             <Field>
-              <FieldLabel>Issuer wallet</FieldLabel>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  disabled={
-                    wallets.isPending || activeWallets.length === 0 || busy
-                  }
-                  className={cn(
-                    buttonVariants({ variant: "outline" }),
-                    "h-11 w-full justify-between font-normal"
-                  )}
-                >
-                  <span className="truncate">{triggerLabel}</span>
-                  <ChevronDown className="size-4 opacity-50" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  matchTriggerWidth
-                  align="start"
-                  className="[&>*:first-child]:rounded-t-2xl"
-                >
-                  {activeWallets.map((wallet) => (
-                    <MenuItem
-                      key={wallet.id}
-                      size="sm"
-                      label={`${wallet.label} · ${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`}
-                      isActive={selectedWalletId === wallet.id}
-                      onClick={() => setWalletId(wallet.id)}
-                    />
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <FieldLabel htmlFor="issuer-wallet">Issuer wallet</FieldLabel>
+              <Select
+                id="issuer-wallet"
+                value={selectedWalletId}
+                options={activeWallets.map((wallet) => ({
+                  value: wallet.id,
+                  label: `${wallet.label} · ${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`,
+                }))}
+                onValueChange={setWalletId}
+                placeholder={triggerLabel}
+                disabled={
+                  wallets.isPending || activeWallets.length === 0 || busy
+                }
+                className="h-11 w-full"
+              />
               {walletHint}
             </Field>
           </FieldGroup>

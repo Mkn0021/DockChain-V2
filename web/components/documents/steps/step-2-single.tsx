@@ -4,7 +4,7 @@ import { Controller, type UseFormReturn } from "react-hook-form";
 
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Select } from "@/components/ui/select";
 import {
   inputTypeForField,
   labelFor,
@@ -29,39 +29,50 @@ export default function SingleBody({ schemaFields, form }: SingleBodyProps) {
           key={field.key}
           control={form.control}
           name={`fields.${field.key}`}
-          render={({ field: rhf, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={`fields.${field.key}`}>
-                {labelFor(field)}
-                {field.required ? (
-                  <span className="text-destructive"> *</span>
-                ) : null}
-              </FieldLabel>
-              {field.type === "enum" ? (
-                <NativeSelect
-                  {...rhf}
-                  id={`fields.${field.key}`}
-                  aria-invalid={fieldState.invalid}
-                >
-                  <option value="">Select…</option>
-                  {(field.options ?? []).map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </NativeSelect>
-              ) : (
-                <Input
-                  {...rhf}
-                  aria-invalid={fieldState.invalid}
-                  id={`fields.${field.key}`}
-                  type={inputTypeForField(field)}
-                  placeholder={`Enter ${labelFor(field)}`}
-                />
-              )}
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field: rhf, fieldState }) => {
+            const handleBlur = rhf.onBlur;
+            const handleValueChange = rhf.onChange;
+
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={`fields.${field.key}`}>
+                  {labelFor(field)}
+                  {field.required ? (
+                    <span className="text-destructive"> *</span>
+                  ) : null}
+                </FieldLabel>
+                {field.type === "enum" ? (
+                  <Select
+                    id={`fields.${field.key}`}
+                    name={rhf.name}
+                    onBlur={handleBlur}
+                    ref={rhf.ref}
+                    value={rhf.value}
+                    options={[
+                      { value: "", label: "Select…" },
+                      ...(field.options ?? []).map((opt) => ({
+                        value: opt,
+                        label: opt,
+                      })),
+                    ]}
+                    onValueChange={handleValueChange}
+                    aria-invalid={fieldState.invalid}
+                  />
+                ) : (
+                  <Input
+                    {...rhf}
+                    aria-invalid={fieldState.invalid}
+                    id={`fields.${field.key}`}
+                    type={inputTypeForField(field)}
+                    placeholder={`Enter ${labelFor(field)}`}
+                  />
+                )}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
         />
       ))}
 

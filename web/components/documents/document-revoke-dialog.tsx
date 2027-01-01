@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Select } from "@/components/ui/select";
 import { WalletGate } from "@/components/wallets/wallet-gate";
 import { usePrepareRevoke, useSubmitRevoke } from "@/lib/api/queries/documents";
 
@@ -182,19 +182,13 @@ export function DocumentRevokeDialog({
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="revoke-reason">Reason</Label>
-
-            <NativeSelect
+            <Select
               id="revoke-reason"
               value={reason}
-              onChange={(event) => setReason(event.target.value as ReasonCode)}
+              options={REASON_OPTIONS}
+              onValueChange={setReason}
               disabled={busy}
-            >
-              {REASON_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </NativeSelect>
+            />
           </div>
 
           <div className="space-y-1.5">

@@ -1,10 +1,8 @@
 "use client";
 
-import { cn } from "cn";
-import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,14 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { MenuItem } from "@/components/ui/menu-item";
+import { Select } from "@/components/ui/select";
 import {
   fieldDialogSchema,
   FIELD_TYPES,
@@ -171,36 +164,17 @@ function FieldDialogFields({
 
       <Field>
         <FieldLabel htmlFor="field-type">Type</FieldLabel>
-        <DropdownMenu open={typeOpen} onOpenChange={onTypeOpenChange}>
-          <DropdownMenuTrigger
-            id="field-type"
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "h-11 w-full"
-            )}
-          >
-            <span>{typeLabel}</span>
-            <ChevronDown className="size-4 opacity-50" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            matchTriggerWidth
-            align="start"
-            className="min-w-fit [&>*:first-child]:rounded-t-2xl"
-          >
-            {fieldTypeOptions.map((option) => (
-              <MenuItem
-                key={option.value}
-                size="sm"
-                label={option.label}
-                isActive={type === option.value}
-                onClick={() => {
-                  onTypeChange(option.value);
-                  onTypeOpenChange(false);
-                }}
-              />
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Select
+          id="field-type"
+          value={type}
+          options={fieldTypeOptions}
+          onValueChange={onTypeChange}
+          triggerLabel={typeLabel}
+          open={typeOpen}
+          onOpenChange={onTypeOpenChange}
+          className="h-11 w-full"
+          contentClassName="min-w-fit"
+        />
       </Field>
 
       {type === "enum" ? (

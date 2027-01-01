@@ -1,16 +1,6 @@
 "use client";
 
-import { cn } from "cn";
-import { ChevronDown } from "lucide-react";
-import { useState } from "react";
-
-import { buttonVariants } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { MenuItem } from "@/components/ui/menu-item";
+import { Select } from "@/components/ui/select";
 
 export interface DataTableFilterOption {
   value: string;
@@ -34,34 +24,16 @@ export function DataTableFilter({
   matchTriggerWidth = true,
   align = "start",
 }: DataTableFilterProps) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        className={cn(buttonVariants({ variant: "outline" }), "h-11")}
-      >
-        <span>{label}</span>
-        <ChevronDown className="size-4 opacity-50" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        matchTriggerWidth={matchTriggerWidth}
-        align={align}
-        className="min-w-fit [&>*:first-child]:rounded-t-2xl"
-      >
-        {options.map((opt) => (
-          <MenuItem
-            key={opt.value || "all"}
-            size="sm"
-            label={opt.label}
-            isActive={value === opt.value}
-            onClick={() => {
-              onChange(opt.value);
-              setOpen(false);
-            }}
-          />
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Select
+      value={value}
+      options={options}
+      onValueChange={onChange}
+      triggerLabel={label}
+      matchTriggerWidth={matchTriggerWidth}
+      align={align}
+      className="h-11 w-auto"
+      contentClassName="min-w-fit"
+    />
   );
 }
