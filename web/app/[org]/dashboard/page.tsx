@@ -58,7 +58,7 @@ export default function DashboardPage() {
           organizationSlug={organization.slug}
         />
 
-        <div className="grid gap-8 pt-2 lg:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] lg:items-start">
+        <div className="grid grid-cols-1 gap-8 pt-2 lg:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] lg:items-start">
           <div className="w-full">
             <RecentDocuments
               organizationId={organization.id}

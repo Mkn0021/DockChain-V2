@@ -363,7 +363,7 @@ function BatchDetailContent({
         </div>
       )}
 
-      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {details.map((detail) => (
           <DetailItem key={detail.label} {...detail} />
         ))}
@@ -376,7 +376,7 @@ function BatchDetailContent({
         >
           <AlertTriangle className="size-4" />
           <AlertTitle>Batch failed</AlertTitle>
-          <AlertDescription className="font-mono text-xs">
+          <AlertDescription className="max-h-40 overflow-y-auto font-mono text-xs">
             {batch.lastError ||
               "The anchor submission failed before the batch could confirm."}
           </AlertDescription>

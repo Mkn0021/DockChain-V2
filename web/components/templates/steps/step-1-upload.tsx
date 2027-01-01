@@ -62,7 +62,7 @@ export default function UploadStep({
   }, [name, description, layout, setOnNext]);
 
   return (
-    <div className="grid w-full max-w-6xl items-stretch gap-8 lg:grid-cols-2">
+    <div className="grid w-full max-w-6xl grid-cols-1 items-stretch gap-8 lg:grid-cols-2">
       <SvgDropzone
         value={layout}
         onChange={onChangeLayout}

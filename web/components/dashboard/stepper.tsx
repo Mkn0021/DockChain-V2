@@ -265,7 +265,7 @@ export const StepperLayout: FC<StepperProps> = ({
       </div>
 
       <div className="sticky bottom-0 z-30 -mb-6 shrink-0 border-t border-border bg-background/90 py-4 backdrop-blur">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-y-3">
           <Button
             type="button"
             variant="secondary"
@@ -274,7 +274,11 @@ export const StepperLayout: FC<StepperProps> = ({
           >
             <MdNavigateNext size={24} className="rotate-180" />
           </Button>
-          {middleContent}
+          {middleContent ? (
+            <div className="flex justify-center max-sm:order-first max-sm:w-full">
+              {middleContent}
+            </div>
+          ) : null}
           <Button
             type="button"
             onClick={handleNext}

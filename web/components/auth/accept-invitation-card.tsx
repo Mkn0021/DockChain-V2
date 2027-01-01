@@ -148,7 +148,7 @@ export function AcceptInvitationCard({
   return (
     <Card className="w-full max-w-md p-6 wrap-anywhere sm:p-8">
       <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-xl font-semibold text-balance sm:text-2xl">
           Join {invitation.organizationName}
         </h1>
         <p className="text-sm text-muted-foreground">

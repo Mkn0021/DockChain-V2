@@ -188,9 +188,10 @@ export function VerifyResultCard({
     (a, b) => Number(Boolean(b.failed)) - Number(Boolean(a.failed))
   );
 
+  const isSingleItem = sortedRows.length <= 1;
   const half = Math.ceil(sortedRows.length / 2);
-  const leftRows = sortedRows.slice(0, half);
-  const rightRows = sortedRows.slice(half);
+  const leftRows = isSingleItem ? sortedRows : sortedRows.slice(0, half);
+  const rightRows = isSingleItem ? [] : sortedRows.slice(half);
 
   const renderRow = (row: DetailRow) => {
     const RowIcon =
@@ -215,8 +216,18 @@ export function VerifyResultCard({
     );
   };
 
+  if (isSingleItem) {
+    return (
+      <div className="flex w-full flex-col gap-1 p-2 md:py-6 lg:px-8">
+        <dl className="flex min-w-0 flex-col gap-1">
+          {leftRows.map(renderRow)}
+        </dl>
+      </div>
+    );
+  }
+
   return (
-    <div className="grid w-full grid-cols-1 gap-1 px-5 py-4 md:grid-cols-[1fr_auto_1fr] md:gap-6 md:px-8 md:py-6">
+    <div className="grid w-full grid-cols-1 gap-1 p-2 md:grid-cols-[1fr_auto_1fr] md:gap-4 md:py-6 lg:gap-6 lg:px-8">
       <dl className="flex min-w-0 flex-col gap-1">{leftRows.map(renderRow)}</dl>
 
       <MaskedDivider className="my-0" />

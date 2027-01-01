@@ -187,9 +187,7 @@ function BlockchainOfflineAlert({ chain }: { chain: ChainHealth }) {
             ? "Start local chain and deploy registry:"
             : "RPC offline. Check the endpoint and retry."}
         </span>
-        {isLocalChain && (
-          <CopyField value="bun run blockchain:local" className="w-fit" />
-        )}
+        {isLocalChain && <CopyField value="bun run blockchain:local" />}
       </AlertDescription>
     </Alert>
   );

@@ -8,6 +8,7 @@ interface DetailItemProps extends HTMLAttributes<HTMLDivElement> {
   label: ReactNode;
   value: ReactNode;
   className?: string;
+  wrap?: boolean;
 }
 
 export function DetailItem({
@@ -15,6 +16,7 @@ export function DetailItem({
   label,
   value,
   className,
+  wrap = false,
   ...props
 }: DetailItemProps) {
   return (
@@ -34,7 +36,7 @@ export function DetailItem({
           {label}
         </dt>
         <dd
-          className="truncate text-lg"
+          className={cn("text-lg", wrap ? "wrap-anywhere" : "truncate")}
           title={typeof value === "string" ? value : undefined}
         >
           {value}

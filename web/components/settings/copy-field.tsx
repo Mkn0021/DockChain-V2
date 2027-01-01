@@ -23,7 +23,7 @@ export function CopyField({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-md border border-border bg-muted/50 p-2",
+        "flex w-full items-center gap-2 rounded-md border border-border bg-muted/50 p-2 sm:w-fit",
         className
       )}
     >

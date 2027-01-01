@@ -38,6 +38,7 @@ import {
 import { useTemplateDetail } from "@/lib/api/queries/templates";
 import { can } from "@/lib/auth/permissions";
 import { DOCUMENT_STATUS_TONE } from "@/lib/status-tone";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { formatDateTime } from "@/lib/utils";
 
 import { ActionRow } from "../dashboard/action-row";
@@ -138,7 +139,7 @@ function getDownloadLabel(downloading: boolean, isIssued: boolean) {
 function DocumentDetailSkeleton() {
   return (
     <div
-      className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-center"
+      className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-center"
       role="status"
       aria-label="Loading document"
     >
@@ -411,6 +412,16 @@ function DocumentDetailContent({
 }) {
   const fields = Object.entries(doc.fields ?? {});
   const template = useTemplateDetail(doc.organizationId, doc.templateId);
+  const isNarrow = useMediaQuery("(max-width: 767px)");
+  const fieldItems = fields.map(([key, value]) => (
+    <DetailItem
+      key={key}
+      icon={FileText}
+      label={key.replaceAll("_", " ")}
+      value={value === null || value === undefined ? "—" : String(value)}
+      wrap
+    />
+  ));
 
   const metaDetails = [
     {
@@ -431,6 +442,7 @@ function DocumentDetailContent({
       icon: FileText,
       id: "template",
       label: "Template",
+      wrap: true,
       value: (
         <Link
           href={`/${organizationSlug}/templates/${doc.templateId}`}
@@ -458,6 +470,7 @@ function DocumentDetailContent({
             icon: User,
             id: "recipient",
             label: "Recipient",
+            wrap: true,
             value: `${doc.recipient.name}${doc.recipient.email ? ` · ${doc.recipient.email}` : ""}`,
           },
         ]
@@ -482,27 +495,23 @@ function DocumentDetailContent({
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-center">
-      <TemplateCardWrapper
-        layout={doc.templatePreview}
-        selected={false}
-        className="w-full"
-      >
-        {fields.length > 0 && (
-          <div className="flex max-h-full w-full flex-col gap-2 overflow-y-auto p-4 text-left">
-            {fields.map(([key, value]) => (
-              <DetailItem
-                key={key}
-                icon={FileText}
-                label={key.replaceAll("_", " ")}
-                value={
-                  value === null || value === undefined ? "—" : String(value)
-                }
-              />
-            ))}
-          </div>
+    <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-center">
+      <div className="flex min-w-0 flex-col gap-4">
+        <TemplateCardWrapper
+          layout={doc.templatePreview}
+          selected={false}
+          className="w-full"
+        >
+          {!isNarrow && fields.length > 0 && (
+            <dl className="flex max-h-full w-full flex-col gap-2 overflow-y-auto p-4 text-left">
+              {fieldItems}
+            </dl>
+          )}
+        </TemplateCardWrapper>
+        {isNarrow && fields.length > 0 && (
+          <dl className="flex flex-col gap-2">{fieldItems}</dl>
         )}
-      </TemplateCardWrapper>
+      </div>
 
       <MaskedDivider />
 

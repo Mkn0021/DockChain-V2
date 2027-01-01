@@ -77,6 +77,7 @@ export function WalletGate({
         </p>
         <Button
           type="button"
+          className="w-full sm:w-auto"
           disabled={!primaryConnector || isConnecting}
           onClick={() => {
             if (primaryConnector) {
