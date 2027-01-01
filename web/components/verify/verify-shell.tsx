@@ -4,8 +4,14 @@ import { cn } from "cn";
 
 import { buttonVariants } from "@/components/ui/button";
 import { FramedCard, FramedCardInner } from "@/components/ui/framed-card";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  SkeletonButton,
+  SkeletonDetailItem,
+  SkeletonText,
+} from "@/components/ui/skeleton";
 
+import type { BadgeTone } from "@/components/ui/status-badge";
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 const SKELETON_ROWS = [
@@ -19,6 +25,14 @@ const SKELETON_ROWS = [
   "row-8",
 ];
 
+const TONE_CLASS: Record<BadgeTone, string> = {
+  default: "bg-muted text-muted-foreground",
+  info: "bg-info/10 text-info",
+  success: "bg-success/10 text-success",
+  warning: "bg-warning/10 text-warning",
+  danger: "bg-destructive/10 text-destructive",
+};
+
 export function VerifyFrame({ children }: { children: ReactNode }) {
   return (
     <FramedCard>
@@ -31,15 +45,29 @@ export function VerifyResultHeader({
   title,
   subtitle,
   onReset,
+  icon: Icon,
+  tone = "default",
 }: {
+  icon?: LucideIcon;
+  tone?: BadgeTone;
   title: string;
   subtitle?: string;
   onReset: () => void;
 }) {
   return (
-    <div className="flex w-full items-start justify-between gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-medium tracking-tight text-foreground">
+    <div className="grid w-full grid-cols-[auto_1fr] items-start gap-4 sm:flex">
+      {Icon ? (
+        <span
+          className={cn(
+            "flex size-12 shrink-0 items-center justify-center rounded-full",
+            TONE_CLASS[tone]
+          )}
+        >
+          <Icon aria-hidden="true" className="size-6" />
+        </span>
+      ) : null}
+      <div className="flex flex-1 flex-col gap-1">
+        <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
           {title}
         </h1>
         {subtitle && (
@@ -50,8 +78,8 @@ export function VerifyResultHeader({
         type="button"
         onClick={onReset}
         className={cn(
-          buttonVariants({ variant: "default" }),
-          "shrink-0 rounded-full"
+          buttonVariants({ variant: "outline" }),
+          "col-span-full shrink-0 rounded-full"
         )}
       >
         Verify again
@@ -77,23 +105,17 @@ export function VerifySkeleton() {
     >
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-9 w-64" />
-          <Skeleton className="h-4 w-80" />
+          <SkeletonText className="h-9 w-64" />
+          <SkeletonText className="h-4 w-80" />
         </div>
         <div className="flex items-center justify-between gap-4">
-          <Skeleton className="h-10 w-28 rounded-full" />
-          <Skeleton className="h-10 w-32 rounded-full" />
+          <SkeletonButton size="lg" className="w-28" />
+          <SkeletonButton size="lg" className="w-32" />
         </div>
       </div>
       <div className="grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2">
         {SKELETON_ROWS.map((key) => (
-          <div key={key} className="flex items-center gap-3 p-3">
-            <Skeleton className="size-14 shrink-0 rounded-md" />
-            <div className="flex flex-1 flex-col gap-2">
-              <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-5 w-40" />
-            </div>
-          </div>
+          <SkeletonDetailItem key={key} />
         ))}
       </div>
     </div>

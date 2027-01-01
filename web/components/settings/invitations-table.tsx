@@ -14,6 +14,7 @@ import {
 } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +28,7 @@ import {
   type InvitationRow,
 } from "@/lib/api/queries/invitations";
 import { can } from "@/lib/auth/permissions";
+import { useTableParams } from "@/lib/use-table-params";
 import { formatDate } from "@/lib/utils";
 
 const ROLE_TONE: Record<string, BadgeTone> = {
@@ -56,36 +58,51 @@ function InvitationActionsMenu({
   invitation: InvitationRow;
   canCancel: boolean;
   isPending: boolean;
-  onCancel: (invitationId: string) => void;
+  onCancel: (invitationId: string) => Promise<unknown>;
 }) {
   const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   if (!canCancel || invitation.status !== "pending") {
     return null;
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        aria-label="Actions"
-        className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <MoreHorizontal className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-fit">
-        <MenuItem
-          size="sm"
-          icon={Trash2}
-          label="Cancel invitation"
-          disabled={isPending}
-          onClick={() => {
-            onCancel(invitation.id);
-            setOpen(false);
-          }}
-          className="rounded-2xl text-destructive hover:bg-destructive/10 hover:text-destructive"
-        />
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger
+          aria-label="Actions"
+          className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <MoreHorizontal className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-fit">
+          <MenuItem
+            size="sm"
+            icon={Trash2}
+            label="Cancel invitation"
+            disabled={isPending}
+            onClick={() => {
+              setConfirmOpen(true);
+              setOpen(false);
+            }}
+            className="rounded-2xl text-destructive hover:bg-destructive/10 hover:text-destructive"
+          />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Cancel invitation?"
+        consequence={`The invitation for ${invitation.email} will be invalidated.`}
+        confirmLabel="Cancel invitation"
+        destructive
+        pending={isPending}
+        onConfirm={async () => {
+          await onCancel(invitation.id);
+        }}
+      />
+    </>
   );
 }
 
@@ -93,14 +110,13 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
   const { role } = useOrg();
   const query = useInvitations(organizationId);
   const cancelMutation = useCancelInvitation(organizationId);
-  const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const { page, pageSize, search, setPage, setPageSize, setSearch } =
+    useTableParams({ defaultPageSize: 10 });
 
   const canCancel = can(role, "invitation", "cancel");
 
   function handleCancel(invitationId: string) {
-    cancelMutation.mutate(invitationId, {
+    return cancelMutation.mutateAsync(invitationId, {
       onSuccess: () => toast.success("Invitation canceled."),
       onError: (e: unknown) =>
         toast.error(
@@ -136,6 +152,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
     {
       id: "email",
       accessorFn: (row: InvitationRow) => row.email,
+      meta: { label: "Email" },
       header: ({
         column,
       }: {
@@ -148,6 +165,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
     {
       id: "role",
       accessorFn: (row: InvitationRow) => row.role ?? "",
+      meta: { label: "Role" },
       header: ({
         column,
       }: {
@@ -166,6 +184,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
     {
       id: "status",
       accessorFn: (row: InvitationRow) => row.status,
+      meta: { label: "Status" },
       header: ({
         column,
       }: {
@@ -205,10 +224,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
   return (
     <DataTableProvider
       search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      onSearchChange={setSearch}
       isPending={query.isPending}
     >
       <DataTableToolbar>
@@ -224,6 +240,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
         errorMessage={
           query.error instanceof Error ? query.error.message : undefined
         }
+        onRetry={() => query.refetch()}
         emptyMessage={
           search.trim()
             ? "No invitations match your search."
@@ -239,10 +256,7 @@ export function InvitationsTable({ organizationId }: InvitationsTableProps) {
           last: lastRow,
           total,
           pageSize,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setPage(1);
-          },
+          onPageSizeChange: setPageSize,
           currentPage: page,
           totalPages,
           onPageChange: setPage,

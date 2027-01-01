@@ -28,6 +28,8 @@ export function VerifyResultView({
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <VerifyResultHeader
+        icon={content.icon}
+        tone={content.tone}
         title={content.title}
         subtitle={subtitle ?? content.explanation}
         onReset={() => {

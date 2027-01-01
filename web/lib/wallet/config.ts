@@ -5,7 +5,7 @@ import { injected } from "wagmi/connectors";
 import { env } from "@/lib/env";
 
 const supportedChains = [anvil, baseSepolia] as const;
-const activeChain =
+export const activeChain =
   supportedChains.find((c) => c.id === env.NEXT_PUBLIC_CHAIN_ID) ?? anvil;
 
 export const wagmiConfig = createConfig({
@@ -25,6 +25,9 @@ export const wagmiConfig = createConfig({
     ),
   },
 });
+
+export const chainName = (id: number) =>
+  supportedChains.find((c) => c.id === id)?.name ?? `chain ${id}`;
 
 export const registryAddress = env.NEXT_PUBLIC_REGISTRY_ADDRESS;
 

@@ -34,7 +34,7 @@ export function VerifyEntry() {
   }
 
   return (
-    <div className="grid w-full grid-cols-1 items-center gap-12 md:grid-cols-2 md:gap-16">
+    <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
       <div className="dark flex w-full max-w-xl flex-col gap-8">
         <div className="flex flex-col gap-4">
           <h1 className="text-4xl font-medium tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
@@ -51,7 +51,7 @@ export function VerifyEntry() {
         </div>
       </div>
 
-      <div className="flex w-full justify-center md:justify-end">
+      <div className="flex w-full justify-start lg:justify-end">
         <div className="w-full max-w-xl">
           <FramedCard>
             <FramedCardInner>

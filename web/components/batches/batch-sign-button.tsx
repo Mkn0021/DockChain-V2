@@ -5,6 +5,7 @@ import { useConnection, useSignTypedData, useSwitchChain } from "wagmi";
 
 import { toast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
+import { WalletGate } from "@/components/wallets/wallet-gate";
 import { ApiError } from "@/lib/api/client";
 import {
   useBatchTypedData,
@@ -19,6 +20,7 @@ interface IssuerWalletRef {
 
 interface BatchSignButtonProps {
   organizationId: string;
+  organizationSlug: string;
   batch: BatchDetail;
   issuerWallet?: IssuerWalletRef;
   onSigned?: () => void;
@@ -26,24 +28,23 @@ interface BatchSignButtonProps {
 
 type Step = "idle" | "switching-network" | "awaiting-signature" | "submitting";
 
+const STEP_LABELS: Record<Step, string> = {
+  idle: "Sign batch",
+  "switching-network": "Switching network…",
+  "awaiting-signature": "Awaiting signature…",
+  submitting: "Submitting…",
+};
+
 export function BatchSignButton({
   organizationId,
+  organizationSlug,
   batch,
   issuerWallet,
   onSigned,
 }: BatchSignButtonProps) {
   const [step, setStep] = useState<Step>("idle");
-  const { address, addresses, chainId } = useConnection();
-
-  // Fix: map to a mutable string[] and fallback safely
-  let connectedAddresses: string[] = [];
-  if (addresses && addresses.length > 0) {
-    connectedAddresses = addresses.map((a) => a as string);
-  } else if (address) {
-    connectedAddresses = [address as string];
-  }
-
-  const { switchChainAsync } = useSwitchChain();
+  const { chainId } = useConnection();
+  const { mutateAsync: switchChainAsync } = useSwitchChain();
   const { mutateAsync: signTypedData } = useSignTypedData();
   const submit = useSubmitBatchSignature(organizationId, batch.id);
   const typedData = useBatchTypedData(
@@ -51,27 +52,6 @@ export function BatchSignButton({
     batch.id,
     batch.status === "awaiting_signature"
   );
-
-  const issuerAddress = issuerWallet?.address.toLowerCase();
-  const walletMatches = Boolean(
-    issuerAddress &&
-    connectedAddresses.some(
-      (connectedAddress) => connectedAddress.toLowerCase() === issuerAddress
-    )
-  );
-
-  const expectedChainId = typedData.data?.domain.chainId;
-  const chainMatches = !expectedChainId || chainId === expectedChainId;
-
-  async function handleSwitchNetwork(targetChainId: number) {
-    try {
-      await switchChainAsync({ chainId: targetChainId });
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not switch network."
-      );
-    }
-  }
 
   async function handleSign() {
     if (!typedData.data || !issuerWallet) {
@@ -123,52 +103,34 @@ export function BatchSignButton({
     return null;
   }
 
-  if (!issuerWallet || connectedAddresses.length === 0 || !walletMatches) {
-    return null;
-  }
-
-  if (!chainMatches && expectedChainId) {
+  if (!issuerWallet) {
     return (
-      <Button
-        type="button"
-        onClick={() => handleSwitchNetwork(expectedChainId)}
-      >
-        Switch network
-      </Button>
+      <p className="text-sm text-muted-foreground">
+        No issuer wallet is configured for this batch.
+      </p>
     );
   }
 
-  if (step === "awaiting-signature") {
-    return (
-      <Button type="button" disabled>
-        Awaiting signature…
-      </Button>
-    );
-  }
-
-  if (step === "switching-network") {
-    return (
-      <Button type="button" disabled>
-        Switching network…
-      </Button>
-    );
-  }
-
-  if (step === "submitting") {
-    return (
-      <Button type="button" disabled>
-        Submitting…
-      </Button>
-    );
-  }
+  const expectedChainId = typedData.data?.domain.chainId;
 
   return (
-    <Button
-      type="button"
-      onClick={handleSign}
-      disabled={!typedData.data || typedData.isPending || submit.isPending}
+    <WalletGate
+      requiredAddress={issuerWallet.address}
+      requiredChainId={expectedChainId}
+      organizationSlug={organizationSlug}
     >
-      Sign batch
-    </Button>
+      <Button
+        type="button"
+        onClick={handleSign}
+        disabled={
+          step !== "idle" ||
+          !typedData.data ||
+          typedData.isPending ||
+          submit.isPending
+        }
+      >
+        {STEP_LABELS[step]}
+      </Button>
+    </WalletGate>
   );
 }

@@ -14,6 +14,7 @@ import {
 } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +31,7 @@ import {
   useUpdateMemberRole,
 } from "@/lib/api/queries/members";
 import { can } from "@/lib/auth/permissions";
+import { useTableParams } from "@/lib/use-table-params";
 
 const ASSIGNABLE_ROLES: MemberRole[] = ["admin", "issuer", "viewer"];
 export const MAX_MEMBERS = 100;
@@ -67,66 +69,94 @@ function MemberActionsMenu({
   canRemove: boolean;
   isUpdating: boolean;
   isRemoving: boolean;
-  onRoleChange: (memberId: string, role: MemberRole) => void;
-  onRemove: (memberId: string) => void;
+  onRoleChange: (memberId: string, role: MemberRole) => Promise<unknown>;
+  onRemove: (memberId: string) => Promise<unknown>;
 }) {
   const [open, setOpen] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [confirmRole, setConfirmRole] = useState<MemberRole | null>(null);
   const close = () => setOpen(false);
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        aria-label="Actions"
-        className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <MoreHorizontal className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-fit">
-        {canUpdate ? (
-          <>
-            <DropdownMenuLabel className="px-3 text-[10px]">
-              Change role
-            </DropdownMenuLabel>
-            {ASSIGNABLE_ROLES.map((r) => (
-              <MenuItem
-                key={r}
-                size="sm"
-                label={`Make ${r}`}
-                disabled={member.role === r || isUpdating}
-                onClick={() => {
-                  onRoleChange(member.id, r);
-                  close();
-                }}
-              />
-            ))}
-            {canRemove ? (
-              <DropdownMenuSeparator className="-mx-2 my-1" />
-            ) : null}
-          </>
-        ) : null}
-        {canRemove ? (
-          <MenuItem
-            size="sm"
-            icon={Trash2}
-            label="Remove member"
-            disabled={isRemoving}
-            onClick={() => {
-              onRemove(member.id);
-              close();
-            }}
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          />
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger
+          aria-label="Actions"
+          className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <MoreHorizontal className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-fit">
+          {canUpdate ? (
+            <>
+              <DropdownMenuLabel className="px-3 text-[10px]">
+                Change role
+              </DropdownMenuLabel>
+              {ASSIGNABLE_ROLES.map((r) => (
+                <MenuItem
+                  key={r}
+                  size="sm"
+                  label={`Make ${r}`}
+                  disabled={member.role === r || isUpdating}
+                  onClick={() => {
+                    setConfirmRole(r);
+                    close();
+                  }}
+                />
+              ))}
+              {canRemove ? (
+                <DropdownMenuSeparator className="-mx-2 my-1" />
+              ) : null}
+            </>
+          ) : null}
+          {canRemove ? (
+            <MenuItem
+              size="sm"
+              icon={Trash2}
+              label="Remove member"
+              disabled={isRemoving}
+              onClick={() => {
+                setConfirmRemove(true);
+                close();
+              }}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            />
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmDialog
+        open={confirmRemove}
+        onOpenChange={setConfirmRemove}
+        title="Remove member?"
+        consequence={`${member.user.name} will lose access to this organization immediately.`}
+        confirmLabel="Remove member"
+        destructive
+        pending={isRemoving}
+        onConfirm={async () => {
+          await onRemove(member.id);
+        }}
+      />
+      <ConfirmDialog
+        open={confirmRole !== null}
+        onOpenChange={(open) => !open && setConfirmRole(null)}
+        title="Change member role?"
+        consequence={`${member.user.name} will become ${confirmRole ?? ""}.`}
+        confirmLabel="Change role"
+        pending={isUpdating}
+        onConfirm={async () => {
+          if (confirmRole) {
+            await onRoleChange(member.id, confirmRole);
+          }
+        }}
+      />
+    </>
   );
 }
 
 export function MembersTable({ organizationId }: { organizationId: string }) {
   const { user, role } = useOrg();
-  const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const { page, pageSize, search, setPage, setPageSize, setSearch } =
+    useTableParams({ defaultPageSize: 10 });
 
   const offset = (page - 1) * pageSize;
   const query = useMembers(organizationId, pageSize, offset);
@@ -137,7 +167,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
   const canRemove = can(role, "member", "delete");
 
   function handleRoleChange(memberId: string, next: MemberRole) {
-    updateRole.mutate(
+    return updateRole.mutateAsync(
       { memberId, role: next },
       {
         onSuccess: () => toast.success("Role updated."),
@@ -150,7 +180,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
   }
 
   function handleRemove(memberId: string) {
-    removeMutation.mutate(memberId, {
+    return removeMutation.mutateAsync(memberId, {
       onSuccess: () => toast.success("Member removed."),
       onError: (e: unknown) =>
         toast.error(
@@ -169,6 +199,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
     {
       id: "name",
       accessorFn: (row: MemberRow) => row.user.name,
+      meta: { label: "Member" },
       header: ({
         column,
       }: {
@@ -177,7 +208,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
       cell: ({ row }: { row: { original: MemberRow } }) => (
         <div className="flex flex-col">
           <span className="text-sm font-medium">{row.original.user.name}</span>
-          <span className="text-xs text-muted-foreground md:hidden">
+          <span className="text-xs text-muted-foreground md:hidden @max-2xl:hidden">
             {row.original.user.email}
           </span>
         </div>
@@ -186,6 +217,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
     {
       id: "email",
       accessorFn: (row: MemberRow) => row.user.email,
+      meta: { label: "Email" },
       header: ({
         column,
       }: {
@@ -196,7 +228,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
         </div>
       ),
       cell: ({ row }: { row: { original: MemberRow } }) => (
-        <span className="hidden text-sm text-foreground/60 md:block">
+        <span className="hidden text-sm text-foreground/60 md:block @max-2xl:block">
           {row.original.user.email}
         </span>
       ),
@@ -204,6 +236,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
     {
       id: "role",
       accessorFn: (row: MemberRow) => row.role,
+      meta: { label: "Role" },
       header: ({
         column,
       }: {
@@ -243,14 +276,11 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
   return (
     <DataTableProvider
       search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      onSearchChange={setSearch}
       isPending={query.isPending}
     >
       <DataTableToolbar>
-        <DataTableSearch placeholder="Search by name or email…" />
+        <DataTableSearch placeholder="Search this page…" />
         <DataTableCount total={total} unit="members" />
       </DataTableToolbar>
 
@@ -262,7 +292,10 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
         errorMessage={
           query.error instanceof Error ? query.error.message : undefined
         }
-        emptyMessage="No members match."
+        onRetry={() => query.refetch()}
+        emptyMessage={
+          search.trim() ? "No members match your search." : "No members match."
+        }
         skeletonRows={Math.min(pageSize, 10)}
         skeletonWidths={["w-24", "w-32", "w-16", "w-8"]}
         dimWhenRefetching
@@ -275,10 +308,7 @@ export function MembersTable({ organizationId }: { organizationId: string }) {
           last: lastRow,
           total,
           pageSize,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setPage(1);
-          },
+          onPageSizeChange: setPageSize,
           currentPage: page,
           totalPages,
           onPageChange: setPage,

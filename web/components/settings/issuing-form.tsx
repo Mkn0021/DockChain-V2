@@ -1,18 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { cn } from "cn";
-import { ChevronDown } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 
 import { FormAlert } from "@/components/auth/form-alert";
 import { toast } from "@/components/providers/toast-provider";
-import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
@@ -21,7 +14,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { MenuItem } from "@/components/ui/menu-item";
+import { Select } from "@/components/ui/select";
 import {
   SkeletonButton,
   SkeletonInput,
@@ -40,6 +33,7 @@ import {
   issuingFormSchema,
   type IssuingFormValues,
 } from "@/lib/schemas/settings-issuing";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 interface IssuingFormProps {
   organizationId: string;
@@ -156,6 +150,7 @@ function IssuingFormInner({
   });
 
   const { isDirty } = form.formState;
+  useUnsavedChanges(isDirty);
 
   return (
     <form
@@ -305,12 +300,14 @@ function IssuingFormInner({
           control={form.control}
           name="defaultWalletId"
           render={({ field }) => {
-            const selected = activeWallets.find((w) => w.id === field.value);
+            const handleBlur = field.onBlur;
             let triggerLabel: string;
             if (walletsPending) {
               triggerLabel = "Loading wallets…";
-            } else if (selected) {
-              triggerLabel = selected.label;
+            } else if (field.value) {
+              triggerLabel =
+                activeWallets.find((wallet) => wallet.id === field.value)
+                  ?.label ?? "No default wallet";
             } else {
               triggerLabel = "No default wallet";
             }
@@ -318,40 +315,28 @@ function IssuingFormInner({
             return (
               <Field>
                 <FieldLabel htmlFor="default-wallet">Default wallet</FieldLabel>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    id="default-wallet"
-                    disabled={!canEdit || mutation.isPending || walletsPending}
-                    className={cn(
-                      buttonVariants({ variant: "outline" }),
-                      "w-full justify-between font-normal"
-                    )}
-                  >
-                    <span>{triggerLabel}</span>
-                    <ChevronDown className="size-4 opacity-50" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    matchTriggerWidth
-                    align="start"
-                    className="[&>*:first-child]:rounded-t-2xl"
-                  >
-                    <MenuItem
-                      size="sm"
-                      label="No default wallet"
-                      isActive={!field.value}
-                      onClick={() => field.onChange(null)}
-                    />
-                    {activeWallets.map((wallet) => (
-                      <MenuItem
-                        key={wallet.id}
-                        size="sm"
-                        label={`${wallet.label} · ${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`}
-                        isActive={field.value === wallet.id}
-                        onClick={() => field.onChange(wallet.id)}
-                      />
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <Select
+                  id="default-wallet"
+                  name={field.name}
+                  onBlur={handleBlur}
+                  ref={field.ref}
+                  value={field.value ?? ""}
+                  options={[
+                    {
+                      value: "",
+                      label: walletsPending
+                        ? "Loading wallets…"
+                        : "No default wallet",
+                    },
+                    ...activeWallets.map((wallet) => ({
+                      value: wallet.id,
+                      label: `${wallet.label} · ${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`,
+                    })),
+                  ]}
+                  onValueChange={(value) => field.onChange(value || null)}
+                  triggerLabel={triggerLabel}
+                  disabled={!canEdit || mutation.isPending || walletsPending}
+                />
                 <FieldDescription>
                   Only active wallets can be selected.
                 </FieldDescription>
@@ -364,42 +349,25 @@ function IssuingFormInner({
           control={form.control}
           name="dataAvailability"
           render={({ field }) => {
-            const selected = DATA_AVAILABILITY_OPTIONS.find(
-              (o) => o.value === field.value
-            );
+            const handleBlur = field.onBlur;
+            const handleValueChange = field.onChange;
+
             return (
               <Field>
                 <FieldLabel htmlFor="data-availability">
                   Data availability
                 </FieldLabel>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    id="data-availability"
-                    disabled={!canEdit || mutation.isPending}
-                    className={cn(
-                      buttonVariants({ variant: "outline" }),
-                      "w-full justify-between font-normal"
-                    )}
-                  >
-                    <span>{selected?.label ?? "Select…"}</span>
-                    <ChevronDown className="size-4 opacity-50" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    matchTriggerWidth
-                    align="start"
-                    className="[&>*:first-child]:rounded-t-2xl"
-                  >
-                    {DATA_AVAILABILITY_OPTIONS.map((opt) => (
-                      <MenuItem
-                        key={opt.value}
-                        size="sm"
-                        label={opt.label}
-                        isActive={field.value === opt.value}
-                        onClick={() => field.onChange(opt.value)}
-                      />
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <Select
+                  id="data-availability"
+                  name={field.name}
+                  onBlur={handleBlur}
+                  ref={field.ref}
+                  value={field.value}
+                  options={DATA_AVAILABILITY_OPTIONS}
+                  onValueChange={handleValueChange}
+                  placeholder="Select…"
+                  disabled={!canEdit || mutation.isPending}
+                />
                 <FieldDescription>
                   On-chain encrypted stores the package on-chain; off-chain only
                   keeps it in object storage.

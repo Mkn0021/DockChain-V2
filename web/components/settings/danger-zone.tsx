@@ -89,7 +89,7 @@ export function DangerZone({
           >
             Delete organization
           </AlertDialogTrigger>
-          <AlertDialogContent className="min-w-fit">
+          <AlertDialogContent className="sm:min-w-fit">
             <AlertDialogHeader>
               <AlertDialogTitle>
                 Delete &ldquo;{organizationName}&rdquo;?

@@ -28,7 +28,9 @@ const COPY = {
 export const AuthPanel = () => {
   const searchParams = useSearchParams();
   const redirectTo = safeRedirect(searchParams.get("redirect"));
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>(
+    searchParams.get("mode") === "signup" ? "signup" : "login"
+  );
   const copy = COPY[mode];
 
   const toggleMode = useCallback(

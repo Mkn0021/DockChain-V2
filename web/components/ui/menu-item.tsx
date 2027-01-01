@@ -40,7 +40,7 @@ export function MenuItem(props: MenuItemProps) {
   } = props;
 
   const classes = cn(
-    "flex w-full items-center rounded-md text-left font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-50",
+    "flex w-full items-center rounded-md text-left font-medium transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
     size === "sm" ? "gap-2 px-3 py-2 text-sm" : "gap-4 px-6 py-4 text-base",
     isActive
       ? "bg-primary/10 text-primary shadow-bevel"
@@ -64,6 +64,7 @@ export function MenuItem(props: MenuItemProps) {
     return (
       <Link
         {...(rest as ComponentProps<typeof Link>)}
+        role="menuitem"
         title={label}
         aria-current={isActive ? "page" : undefined}
         className={classes}
@@ -76,6 +77,7 @@ export function MenuItem(props: MenuItemProps) {
   return (
     <button
       type="button"
+      role="menuitem"
       {...(rest as ComponentProps<"button">)}
       title={label}
       aria-current={isActive ? "page" : undefined}

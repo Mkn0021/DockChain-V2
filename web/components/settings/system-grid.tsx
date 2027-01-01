@@ -24,7 +24,7 @@ function SystemHealthSkeleton() {
         {["rpc", "indexer", "relayer"].map((item) => (
           <Skeleton
             key={item}
-            className="h-28 rounded-2xl border border-border"
+            className="h-stat-card rounded-2xl border border-border"
           />
         ))}
       </div>
@@ -95,7 +95,7 @@ export function SystemGrid() {
   }
 
   return (
-    <div className="my-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex justify-end">
         <Button
           type="button"
@@ -174,7 +174,8 @@ function BlockchainOfflineAlert({ chain }: { chain: ChainHealth }) {
     return null;
   }
 
-  const isLocalChain = chain.chainId === 31_337;
+  const isLocalChain =
+    process.env.NODE_ENV === "development" && chain.chainId === 31_337;
 
   return (
     <Alert variant="destructive">
@@ -186,9 +187,7 @@ function BlockchainOfflineAlert({ chain }: { chain: ChainHealth }) {
             ? "Start local chain and deploy registry:"
             : "RPC offline. Check the endpoint and retry."}
         </span>
-        {isLocalChain && (
-          <CopyField value="bun run blockchain:local" className="w-fit" />
-        )}
+        {isLocalChain && <CopyField value="bun run blockchain:local" />}
       </AlertDescription>
     </Alert>
   );
@@ -205,7 +204,9 @@ function RegistryContractCard({ chain }: { chain: ChainHealth }) {
   }
 
   const deploymentCommand =
-    chain.rpcReachable && !chain.registryCodeExists
+    process.env.NODE_ENV === "development" &&
+    chain.rpcReachable &&
+    !chain.registryCodeExists
       ? REGISTRY_DEPLOY_COMMANDS[chain.chainId]
       : undefined;
 

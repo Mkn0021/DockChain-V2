@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 
 import { getPageInfo } from "@/lib/dashboard/get-page-info";
+import { EASE_STANDARD } from "@/lib/utils";
 
 import { SectionHeader } from "../ui/section";
 
@@ -24,7 +25,7 @@ const titleVariants = {
 
 const titleTransition = {
   duration: 0.15,
-  ease: [0.4, 0, 0.2, 1] as const,
+  ease: EASE_STANDARD,
 };
 
 export function DashboardHeader({
@@ -50,9 +51,13 @@ export function DashboardHeader({
               transition={titleTransition}
               style={{ willChange: "filter, opacity, transform" }}
             >
-              <SectionHeader className="mb-1">{title}</SectionHeader>
+              <SectionHeader as="h1" className="mb-1 text-2xl">
+                {title}
+              </SectionHeader>
               {subtitle && (
-                <p className="text-sm text-muted-foreground">{subtitle}</p>
+                <p className="hidden text-sm text-muted-foreground sm:block">
+                  {subtitle}
+                </p>
               )}
             </motion.div>
           </AnimatePresence>

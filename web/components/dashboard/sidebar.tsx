@@ -2,10 +2,11 @@
 
 import { motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { FaArrowLeft } from "react-icons/fa";
 
-import { cn } from "@/lib/utils";
+import { confirmLeave } from "@/lib/use-unsaved-changes";
+import { cn, EASE_STANDARD } from "@/lib/utils";
 
 import Logo from "../ui/logo";
 import { MenuItem } from "../ui/menu-item";
@@ -23,11 +24,12 @@ import { SidebarPanel } from "./sidebar-panel";
 interface SidebarProps {
   open: boolean;
   onClose: () => void;
+  isMobile: boolean;
 }
 
 const panelTransition = {
   duration: 0.3,
-  ease: [0.4, 0, 0.2, 1] as const,
+  ease: EASE_STANDARD,
 };
 
 const getPanelX = (isActive: boolean, isRoot: boolean): number | string => {
@@ -40,7 +42,8 @@ const getPanelX = (isActive: boolean, isRoot: boolean): number | string => {
   return "100%";
 };
 
-export function Sidebar({ open, onClose }: SidebarProps) {
+export function Sidebar({ open, onClose, isMobile }: SidebarProps) {
+  const drawerRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const router = useRouter();
   const { organization } = useOrg();
@@ -52,9 +55,34 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     }
   }, [pathname, onClose]);
 
+  useEffect(() => {
+    if (!(open && isMobile)) {
+      return;
+    }
+    const opener = document.activeElement as HTMLElement | null;
+    drawerRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      // Wait for the page behind to stop being inert.
+      requestAnimationFrame(() => opener?.focus());
+    };
+  }, [open, isMobile, onClose]);
+
   const navigate = useCallback(
     (path: string) => {
-      router.push(`/${organization.slug}${path}`);
+      const href = `/${organization.slug}${path}`;
+      if (href === window.location.pathname) {
+        router.push(href);
+        return;
+      }
+      confirmLeave(() => router.push(href));
     },
     [router, organization.slug]
   );
@@ -62,13 +90,17 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   return (
     <>
       <aside
+        ref={drawerRef}
+        tabIndex={-1}
+        aria-label="Sidebar"
+        inert={isMobile && !open}
         className={cn(
           "fixed inset-y-0 left-0 z-50 w-64 shrink-0 transform border border-border bg-muted transition-transform duration-300 ease-in-out lg:static lg:transform-none lg:bg-muted/30 xl:w-72",
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
         <div className="mx-auto flex h-full max-h-full w-[90%] flex-col">
-          <div className="flex h-44 w-full flex-col items-center justify-center gap-2">
+          <div className="mb-10 flex h-dashboard-header w-full flex-col items-center gap-2 pt-8.5">
             <Logo className="text-primary" />
             <span className="max-w-full truncate rounded-2xl bg-primary px-4 text-sm text-background">
               {organization.name}

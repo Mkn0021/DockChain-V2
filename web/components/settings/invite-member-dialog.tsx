@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
-import { ChevronDown, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -25,6 +25,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useInviteMember } from "@/lib/api/queries/invitations";
 import {
@@ -32,13 +33,6 @@ import {
   inviteFormSchema,
   type InviteFormValues,
 } from "@/lib/schemas/invite-member";
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { MenuItem } from "../ui/menu-item";
 
 import { MAX_MEMBERS } from "./members-table";
 
@@ -131,42 +125,35 @@ export function InviteMemberDialog({
             <Controller
               control={form.control}
               name="role"
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>Role</FieldLabel>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
+              render={({ field, fieldState }) => {
+                const handleBlur = field.onBlur;
+                const handleValueChange = field.onChange;
+
+                return (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="invite-role">Role</FieldLabel>
+                    <Select
+                      id="invite-role"
+                      name={field.name}
+                      onBlur={handleBlur}
+                      ref={field.ref}
+                      value={field.value}
+                      options={INVITE_ROLES.map((value) => ({
+                        value,
+                        label: value,
+                      }))}
+                      onValueChange={handleValueChange}
                       disabled={field.disabled}
-                      className={cn(
-                        buttonVariants({ variant: "outline" }),
-                        "w-full justify-between font-normal",
-                        fieldState.invalid && "border-destructive"
-                      )}
-                    >
-                      <span className="capitalize">{field.value}</span>
-                      <ChevronDown className="size-4 opacity-50" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      matchTriggerWidth
-                      align="start"
-                      className="[&>*:first-child]:rounded-t-2xl"
-                    >
-                      {INVITE_ROLES.map((value) => (
-                        <MenuItem
-                          key={value}
-                          label={value}
-                          isActive={field.value === value}
-                          onClick={() => field.onChange(value)}
-                          className="capitalize"
-                        />
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
+                      aria-invalid={fieldState.invalid}
+                      className="capitalize"
+                      optionClassName="capitalize"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                );
+              }}
             />
           </FieldGroup>
           <FormAlert message={submitError} />
@@ -184,7 +171,6 @@ export function InviteMemberDialog({
           <SubmitButton
             className="w-auto"
             pending={mutation.isPending}
-            disabled={!form.formState.isDirty}
             form="invite-member-form"
           >
             Send invitation

@@ -5,6 +5,7 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
 import { SealBatchDialog } from "@/components/batches/seal-batch-dialog";
+import { ActionRow } from "@/components/dashboard/action-row";
 import { DataTablePage } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { DocumentsTable } from "@/components/documents/documents-table";
@@ -21,10 +22,11 @@ export default function DocumentsPage() {
       canRead={can(role, "document", "read")}
       headerAction={
         canCreate || canSeal ? (
-          <div className="flex flex-wrap items-center gap-2">
+          <ActionRow>
             {canSeal ? (
               <SealBatchDialog
                 organizationId={organization.id}
+                organizationSlug={organization.slug}
                 variant="outline"
               />
             ) : null}
@@ -37,7 +39,7 @@ export default function DocumentsPage() {
                 Issue document
               </Link>
             ) : null}
-          </div>
+          </ActionRow>
         ) : null
       }
     >

@@ -1,11 +1,9 @@
 "use client";
 
 import { FileText, Layers, Tag, type LucideIcon } from "lucide-react";
-import { useEffect } from "react";
 
 import { DetailItem, MaskedDivider } from "@/components/dashboard/detail-item";
 import InfoBox from "@/components/dashboard/info-box";
-import { useStepper } from "@/components/dashboard/stepper";
 import { TemplateCardWrapper } from "@/components/dashboard/template-card-wrapper";
 import { StatusBadge } from "@/components/ui/status-badge";
 
@@ -32,12 +30,6 @@ export default function FinalizeStep({
   fields,
   version,
 }: FinalizeStepProps) {
-  const { setCanGoToNextStep } = useStepper();
-
-  useEffect(() => {
-    setCanGoToNextStep(true);
-  }, [setCanGoToNextStep]);
-
   const details: DetailRow[] = [
     {
       icon: Tag,
@@ -71,7 +63,7 @@ export default function FinalizeStep({
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-8 pb-6 md:grid-cols-[1.2fr_auto_1fr] md:items-center">
+    <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] md:items-center">
       <TemplateCardWrapper
         layout={layout}
         selected={false}

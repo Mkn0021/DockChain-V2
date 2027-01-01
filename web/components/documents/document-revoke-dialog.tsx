@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { WalletGate } from "@/components/wallets/wallet-gate";
 import { usePrepareRevoke, useSubmitRevoke } from "@/lib/api/queries/documents";
 
 const REASON_OPTIONS = [
@@ -42,16 +44,6 @@ interface DocumentRevokeDialogProps {
   documentId: string;
 }
 
-function getValidChainId(value: unknown): number {
-  const chainId = Number(value);
-
-  if (!Number.isSafeInteger(chainId) || chainId <= 0) {
-    throw new Error("Invalid chain ID.");
-  }
-
-  return chainId;
-}
-
 export function DocumentRevokeDialog({
   organizationId,
   documentId,
@@ -63,19 +55,12 @@ export function DocumentRevokeDialog({
   const [submitError, setSubmitError] = useState("");
 
   const { address, chainId } = useConnection();
-  const switchChain = useSwitchChain();
-
+  const { mutateAsync: switchChainAsync } = useSwitchChain();
   const { mutateAsync: signTypedDataAsync } = useSignTypedData();
   const { mutateAsync: sendTransactionAsync } = useSendTransaction();
 
   const prepare = usePrepareRevoke(organizationId, documentId);
   const submit = useSubmitRevoke(organizationId, documentId);
-
-  async function ensureCorrectChain(targetChainId: number) {
-    if (chainId !== targetChainId) {
-      await switchChain.mutateAsync({ chainId: targetChainId });
-    }
-  }
 
   async function handleRevoke() {
     if (!address) {
@@ -103,7 +88,11 @@ export function DocumentRevokeDialog({
         const { typedData, revocationId } = prepared;
         const { domain, message, primaryType, types } = typedData;
 
-        await ensureCorrectChain(getValidChainId(domain.chainId));
+        // Wallets reject typed data whose chain is not the active one.
+        const domainChainId = Number(domain.chainId);
+        if (domainChainId && domainChainId !== chainId) {
+          await switchChainAsync({ chainId: domainChainId });
+        }
 
         const signature = await signTypedDataAsync({
           domain,
@@ -119,7 +108,9 @@ export function DocumentRevokeDialog({
       } else {
         const { chainId: targetChainId, to, data, revocationId } = prepared;
 
-        await ensureCorrectChain(targetChainId);
+        if (targetChainId !== chainId) {
+          await switchChainAsync({ chainId: targetChainId });
+        }
 
         const txHash = await sendTransactionAsync({
           to: to as `0x${string}`,
@@ -191,20 +182,13 @@ export function DocumentRevokeDialog({
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="revoke-reason">Reason</Label>
-
-            <select
+            <Select
               id="revoke-reason"
               value={reason}
-              onChange={(event) => setReason(event.target.value as ReasonCode)}
+              options={REASON_OPTIONS}
+              onValueChange={setReason}
               disabled={busy}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-            >
-              {REASON_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div className="space-y-1.5">
@@ -232,14 +216,16 @@ export function DocumentRevokeDialog({
             Cancel
           </Button>
 
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={handleRevoke}
-            disabled={busy || !address}
-          >
-            {submitLabel}
-          </Button>
+          <WalletGate>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleRevoke}
+              disabled={busy}
+            >
+              {submitLabel}
+            </Button>
+          </WalletGate>
         </DialogFooter>
       </DialogContent>
     </Dialog>

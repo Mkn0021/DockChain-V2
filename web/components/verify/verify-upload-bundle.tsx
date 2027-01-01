@@ -74,7 +74,7 @@ export function VerifyUploadBundle({
   }
 
   return (
-    <div className="flex w-full flex-col gap-5 p-8">
+    <div className="flex w-full flex-col gap-5 px-4 py-6 md:p-8">
       <div className="flex flex-col gap-1 text-center">
         <h2 className="text-lg font-medium text-foreground">
           Verify an offline bundle

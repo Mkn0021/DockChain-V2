@@ -15,6 +15,7 @@ import {
   Skeleton,
   SkeletonBadge,
   SkeletonDetailItem,
+  SkeletonText,
 } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useWebhook } from "@/lib/api/queries/webhooks";
@@ -74,10 +75,10 @@ export default function WebhookDetailPage({
           <div className="rounded-xl border border-border bg-card p-6 md:p-8">
             <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
               <div className="max-w-2xl space-y-4">
-                <Skeleton className="h-8 w-56" />
+                <SkeletonText className="h-8 w-56" />
                 <div className="flex items-start gap-2">
                   <Skeleton className="mt-0.5 size-4 shrink-0 rounded" />
-                  <Skeleton className="h-4 w-72 max-w-full" />
+                  <SkeletonText className="h-4 w-72 max-w-full" />
                 </div>
                 <div className="flex flex-wrap gap-2 pt-2">
                   <SkeletonBadge />
@@ -94,7 +95,7 @@ export default function WebhookDetailPage({
           </div>
 
           <div className="space-y-4">
-            <Skeleton className="h-6 w-40" />
+            <SkeletonText className="h-6 w-40" />
             <Skeleton className="h-64 w-full rounded-xl border border-border" />
           </div>
         </>

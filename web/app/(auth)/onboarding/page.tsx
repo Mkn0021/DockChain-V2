@@ -1,10 +1,11 @@
+import { cn } from "cn";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { AuthShell } from "@/components/auth/auth-shell";
 import { CreateOrganizationForm } from "@/components/auth/create-organization-form";
-import { GradientBackground } from "@/components/ui/gradient-background";
-import { Navbar } from "@/components/ui/navbar";
-import { Section } from "@/components/ui/section";
+import { buttonVariants } from "@/components/ui/button";
 import { getHomePath, getOrganizations, getSession } from "@/lib/auth/server";
 
 export default async function OnboardingPage({
@@ -24,14 +25,21 @@ export default async function OnboardingPage({
   }
 
   return (
-    <div className="relative min-h-dvh w-full overflow-hidden">
-      <GradientBackground />
-      <Navbar className="absolute top-2 left-0 z-20 w-full" />
-      <Section className="relative z-20 mt-8 h-dvh items-center justify-center">
-        <Suspense>
-          <CreateOrganizationForm />
-        </Suspense>
-      </Section>
-    </div>
+    <AuthShell>
+      <Suspense>
+        <CreateOrganizationForm />
+      </Suspense>
+      {organizations.length > 0 ? (
+        <Link
+          href={(await getHomePath()) ?? "/"}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "bg-background"
+          )}
+        >
+          Back to dashboard
+        </Link>
+      ) : null}
+    </AuthShell>
   );
 }

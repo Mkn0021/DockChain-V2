@@ -1,8 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-
 import {
   DataTable,
   DataTableColumnHeader,
@@ -12,10 +9,12 @@ import {
   DataTableSearch,
   DataTableToolbar,
 } from "@/components/dashboard/data-table";
+import { DocumentName } from "@/components/documents/document-name";
 import {
   useDocuments,
   type DocumentListRow,
 } from "@/lib/api/queries/documents";
+import { useTableParams } from "@/lib/use-table-params";
 import { formatDate } from "@/lib/utils";
 
 export function BatchDocumentsTable({
@@ -27,9 +26,8 @@ export function BatchDocumentsTable({
   organizationSlug: string;
   batchId: string;
 }) {
-  const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const { page, pageSize, search, setPage, setPageSize, setSearch } =
+    useTableParams({ defaultPageSize: 10 });
 
   const offset = (page - 1) * pageSize;
   const query = useDocuments(organizationId, {
@@ -39,11 +37,12 @@ export function BatchDocumentsTable({
   });
 
   const allRows = (query.data?.data ?? []) as DocumentListRow[];
-  const rows = search
+  const needle = search.trim().toLowerCase();
+  const rows = needle
     ? allRows.filter(
         (r) =>
-          r.id.includes(search) ||
-          r.externalRef?.toLowerCase().includes(search.toLowerCase())
+          r.id.toLowerCase().includes(needle) ||
+          r.externalRef?.toLowerCase().includes(needle)
       )
     : allRows;
 
@@ -58,22 +57,16 @@ export function BatchDocumentsTable({
       accessorFn: (row: DocumentListRow) => row.id,
       header: "Document",
       cell: ({ row }: { row: { original: DocumentListRow } }) => (
-        <Link
-          href={`/${organizationSlug}/documents/${row.original.id}`}
-          className="flex flex-col hover:underline"
-        >
-          <span className="font-mono text-sm">{row.original.id}</span>
-          {row.original.externalRef ? (
-            <span className="line-clamp-1 text-xs text-muted-foreground">
-              {row.original.externalRef}
-            </span>
-          ) : null}
-        </Link>
+        <DocumentName
+          document={row.original}
+          organizationSlug={organizationSlug}
+        />
       ),
     },
     {
       id: "createdAt",
       accessorFn: (row: DocumentListRow) => row.createdAt,
+      meta: { label: "Created" },
       header: ({
         column,
       }: {
@@ -90,14 +83,11 @@ export function BatchDocumentsTable({
   return (
     <DataTableProvider
       search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      onSearchChange={setSearch}
       isPending={query.isPending}
     >
       <DataTableToolbar>
-        <DataTableSearch placeholder="Documents in this batch…" />
+        <DataTableSearch placeholder="Search this page…" />
         <DataTableCount total={total} unit="documents" />
       </DataTableToolbar>
 
@@ -109,7 +99,12 @@ export function BatchDocumentsTable({
         errorMessage={
           query.error instanceof Error ? query.error.message : undefined
         }
-        emptyMessage="No documents in this batch."
+        onRetry={() => query.refetch()}
+        emptyMessage={
+          needle
+            ? "No documents match your search."
+            : "No documents in this batch."
+        }
         skeletonRows={Math.min(pageSize, 10)}
         skeletonWidths={["w-24", "w-20"]}
         dimWhenRefetching
@@ -122,10 +117,7 @@ export function BatchDocumentsTable({
           last: lastRow,
           total,
           pageSize,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setPage(1);
-          },
+          onPageSizeChange: setPageSize,
           currentPage: page,
           totalPages,
           onPageChange: setPage,

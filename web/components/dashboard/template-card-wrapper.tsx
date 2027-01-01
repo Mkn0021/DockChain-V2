@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 import { AnimatePresence, motion } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -24,17 +24,36 @@ export function TemplateCardWrapper({
   children,
 }: TemplateCardWrapperProps) {
   const [hovered, setHovered] = useState(false);
-  const showOverlay = hovered && Boolean(children) && !loading;
+  const [focused, setFocused] = useState(false);
+  const [noHover, setNoHover] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none)");
+    const update = () => setNoHover(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const showOverlay =
+    (hovered || ((focused || noHover) && !selected)) &&
+    Boolean(children) &&
+    !loading;
 
   return (
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setFocused(false);
+        }
+      }}
       className={cn(
         "group relative h-auto w-full rounded-lg p-2",
-        "bg-white/55 backdrop-blur-md dark:bg-white/10",
+        "bg-white/55 shadow-bevel-card backdrop-blur-md dark:bg-white/10",
         "border border-black/9 dark:border-white/15",
-        "shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(0,0,0,0.04)]",
         "transition-colors duration-200",
         selected && "border-primary/80 bg-primary/4",
         className
@@ -42,10 +61,9 @@ export function TemplateCardWrapper({
     >
       <div
         className={cn(
-          "relative h-full w-full overflow-hidden rounded-lg",
-          "bg-background dark:bg-white",
+          "relative h-auto w-full overflow-hidden rounded-lg",
+          "bg-background shadow-card dark:bg-white",
           "border border-black/10 dark:border-white/20",
-          "shadow-[0_1px_1px_rgba(0,0,0,0.06),0_3px_8px_-1px_rgba(0,0,0,0.14)]",
           "transition-shadow duration-200",
           "group-hover:shadow-[0_1px_2px_rgba(0,0,0,0.07),0_5px_12px_-2px_rgba(0,0,0,0.18)]",
           "dark:shadow-[0_1px_1px_rgba(0,0,0,0.3),0_3px_8px_-1px_rgba(0,0,0,0.4)]"
@@ -61,7 +79,7 @@ export function TemplateCardWrapper({
             }}
             transition={{ duration: 0.25, ease: EASE }}
             style={{ willChange: "filter, opacity" }}
-            className="block h-full w-full [&_svg]:h-full [&_svg]:w-full [&_svg]:object-contain"
+            className="block h-auto w-full [&_svg]:h-auto [&_svg]:w-full [&_svg]:object-contain"
             // eslint-disable-next-line react/no-danger
             dangerouslySetInnerHTML={
               layout ? { __html: layout } : { __html: "" }

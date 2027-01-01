@@ -7,7 +7,7 @@ import { toast } from "@/components/providers/toast-provider";
 import { AccessDenied } from "@/components/settings/access-denied";
 import { PageError } from "@/components/settings/page-states";
 import { TemplateWizard } from "@/components/templates/template-wizard";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import {
   selectLatestPublishedVersion,
@@ -38,7 +38,7 @@ export default function EditTemplatePage() {
   if (detail.isPending) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
+        <SkeletonText className="h-8 w-48" />
         <Skeleton className="h-64 w-full" />
       </div>
     );

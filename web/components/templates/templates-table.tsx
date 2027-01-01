@@ -15,6 +15,7 @@ import {
 } from "@/components/dashboard/data-table";
 import { useOrg } from "@/components/dashboard/org-provider";
 import { toast } from "@/components/providers/toast-provider";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +25,7 @@ import {
 import { MenuItem } from "@/components/ui/menu-item";
 import { useArchiveTemplate, useTemplates } from "@/lib/api/queries/templates";
 import { can } from "@/lib/auth/permissions";
+import { useTableParams } from "@/lib/use-table-params";
 import { formatDate } from "@/lib/utils";
 
 interface TemplateRow {
@@ -50,9 +52,10 @@ function TemplateActionsMenu({
   canUpdate: boolean;
   canArchive: boolean;
   isPending: boolean;
-  onArchive: (id: string) => void;
+  onArchive: (id: string) => Promise<unknown>;
 }) {
   const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const isArchived = template.archivedAt !== null;
   const showEdit = canUpdate && !isArchived;
   const showArchive = canArchive && !isArchived;
@@ -62,45 +65,59 @@ function TemplateActionsMenu({
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        aria-label="Actions"
-        className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <MoreHorizontal className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-fit [&>*:first-child]:rounded-t-2xl"
-      >
-        {showEdit ? (
-          <MenuItem
-            as="link"
-            href={`/${organizationSlug}/templates/${template.id}/edit`}
-            onClick={() => setOpen(false)}
-            size="sm"
-            icon={Pencil}
-            label="Edit template"
-          />
-        ) : null}
-        {showEdit && showArchive ? (
-          <DropdownMenuSeparator className="-mx-2 my-1" />
-        ) : null}
-        {showArchive ? (
-          <MenuItem
-            size="sm"
-            icon={Trash2}
-            label="Archive template"
-            disabled={isPending}
-            onClick={() => {
-              onArchive(template.id);
-              setOpen(false);
-            }}
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          />
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger
+          aria-label="Actions"
+          className="inline-flex size-8 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <MoreHorizontal className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className="w-fit [&>*:first-child]:rounded-t-2xl"
+        >
+          {showEdit ? (
+            <MenuItem
+              as="link"
+              href={`/${organizationSlug}/templates/${template.id}/edit`}
+              onClick={() => setOpen(false)}
+              size="sm"
+              icon={Pencil}
+              label="Edit template"
+            />
+          ) : null}
+          {showEdit && showArchive ? (
+            <DropdownMenuSeparator className="-mx-2 my-1" />
+          ) : null}
+          {showArchive ? (
+            <MenuItem
+              size="sm"
+              icon={Trash2}
+              label="Archive template"
+              disabled={isPending}
+              onClick={() => {
+                setConfirmOpen(true);
+                setOpen(false);
+              }}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            />
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Archive template?"
+        consequence="Archiving hides this template from new documents. Existing documents are unaffected."
+        confirmLabel="Archive template"
+        destructive
+        pending={isPending}
+        onConfirm={async () => {
+          await onArchive(template.id);
+        }}
+      />
+    </>
   );
 }
 
@@ -112,9 +129,8 @@ export function TemplatesTable({
   organizationSlug: string;
 }) {
   const { role } = useOrg();
-  const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const { page, pageSize, search, setPage, setPageSize, setSearch } =
+    useTableParams({ defaultPageSize: 10 });
 
   const offset = (page - 1) * pageSize;
   const query = useTemplates(organizationId, pageSize, offset);
@@ -124,7 +140,7 @@ export function TemplatesTable({
   const canArchive = can(role, "template", "delete");
 
   function handleArchive(id: string) {
-    archiveMutation.mutate(id, {
+    return archiveMutation.mutateAsync(id, {
       onSuccess: () => toast.success("Template archived."),
       onError: (e: unknown) =>
         toast.error(
@@ -144,6 +160,7 @@ export function TemplatesTable({
       {
         id: "name",
         accessorFn: (row: TemplateRow) => row.name,
+        meta: { label: "Template" },
         header: ({
           column,
         }: {
@@ -161,17 +178,13 @@ export function TemplatesTable({
               ) : null}
             </>
           );
-          const canEdit = canUpdate && template.archivedAt === null;
-
-          return canEdit ? (
+          return (
             <Link
               href={`/${organizationSlug}/templates/${template.id}`}
               className="flex flex-col hover:underline"
             >
               {content}
             </Link>
-          ) : (
-            <div className="flex flex-col">{content}</div>
           );
         },
       },
@@ -207,14 +220,11 @@ export function TemplatesTable({
   return (
     <DataTableProvider
       search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      onSearchChange={setSearch}
       isPending={query.isPending}
     >
       <DataTableToolbar>
-        <DataTableSearch placeholder="Search templates…" />
+        <DataTableSearch placeholder="Search this page…" />
         <DataTableCount total={total} unit="templates" />
       </DataTableToolbar>
 
@@ -226,7 +236,12 @@ export function TemplatesTable({
         errorMessage={
           query.error instanceof Error ? query.error.message : undefined
         }
-        emptyMessage="No templates yet."
+        onRetry={() => query.refetch()}
+        emptyMessage={
+          search.trim()
+            ? "No templates match your search."
+            : "No templates yet."
+        }
         skeletonRows={Math.min(pageSize, 10)}
         skeletonWidths={["w-32", "w-24", "w-8"]}
         dimWhenRefetching
@@ -239,10 +254,7 @@ export function TemplatesTable({
           last: lastRow,
           total,
           pageSize,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setPage(1);
-          },
+          onPageSizeChange: setPageSize,
           currentPage: page,
           totalPages,
           onPageChange: setPage,

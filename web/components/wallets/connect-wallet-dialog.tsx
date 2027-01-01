@@ -39,6 +39,7 @@ import {
   walletConnectSchema,
   type WalletConnectValues,
 } from "@/lib/schemas/wallet-connect";
+import { activeChain } from "@/lib/wallet/config";
 
 export function ConnectWalletDialog({
   organizationId,
@@ -49,7 +50,11 @@ export function ConnectWalletDialog({
   const [submitError, setSubmitError] = useState("");
   const { address, chainId, isConnected } = useConnection();
   const connectors = useConnectors();
-  const { mutate: connect, isPending: isConnecting } = useConnect();
+  const {
+    mutate: connect,
+    isPending: isConnecting,
+    isError: connectFailed,
+  } = useConnect();
   const { mutateAsync: signMessageAsync } = useSignMessage();
 
   const challengeMutation = useCreateWalletChallenge(organizationId);
@@ -129,9 +134,11 @@ export function ConnectWalletDialog({
             </span>
             <span className="block text-xs text-muted-foreground">
               Make sure your wallet is on{" "}
-              <strong>Anvil (chain ID 31337)</strong> or the chain shown in
-              settings. You&apos;ll sign a message to prove ownership — no
-              transaction, no gas.
+              <strong>
+                {activeChain.name} (chain ID {activeChain.id})
+              </strong>
+              . You&apos;ll sign a message to prove ownership — no transaction,
+              no gas.
             </span>
           </DialogDescription>
         </DialogHeader>
@@ -196,15 +203,27 @@ export function ConnectWalletDialog({
             </FieldGroup>
           </form>
         ) : (
-          <Button
-            type="button"
-            disabled={!primaryConnector || isConnecting}
-            onClick={() =>
-              primaryConnector && connect({ connector: primaryConnector })
-            }
-          >
-            {isConnecting ? "Connecting…" : "Connect browser wallet"}
-          </Button>
+          <div className="space-y-2">
+            <Button
+              type="button"
+              disabled={!primaryConnector || isConnecting}
+              onClick={() =>
+                primaryConnector &&
+                connect({
+                  connector: primaryConnector,
+                  chainId: activeChain.id,
+                })
+              }
+            >
+              {isConnecting ? "Connecting…" : "Connect browser wallet"}
+            </Button>
+            {connectFailed ? (
+              <p role="alert" className="text-sm text-destructive">
+                Could not connect. Check that a wallet extension such as
+                MetaMask is installed and unlocked, then try again.
+              </p>
+            ) : null}
+          </div>
         )}
 
         <DialogFooter>

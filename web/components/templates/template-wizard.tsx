@@ -14,6 +14,7 @@ import {
   templateFieldSchemaObject,
   type TemplateField,
 } from "@/lib/schemas/template";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 const STEPS = [
   {
@@ -72,6 +73,89 @@ interface TemplateWizardProps {
   versionNumber?: number;
 }
 
+function getSteps(mode: TemplateWizardProps["mode"], submitLabel?: string) {
+  const definitions = mode === "edit" ? EDIT_STEPS : STEPS;
+  if (!submitLabel) {
+    return definitions;
+  }
+
+  return definitions.map((step, index) =>
+    index === definitions.length - 1
+      ? { ...step, nextButtonText: submitLabel }
+      : step
+  );
+}
+
+function hasTemplateChanges(
+  name: string,
+  description: string,
+  layout: string,
+  initialValues: TemplateWizardProps["initialValues"]
+) {
+  return (
+    name !== (initialValues?.name ?? "") ||
+    description !== (initialValues?.description ?? "") ||
+    layout !== (initialValues?.layout ?? "")
+  );
+}
+
+interface TemplateWizardStepContentProps {
+  current: number;
+  name: string;
+  setName: (name: string) => void;
+  description: string;
+  setDescription: (description: string) => void;
+  layout: string;
+  setLayout: (layout: string, keys: string[]) => void;
+  fields: TemplateField[];
+  setFields: (fields: TemplateField[]) => void;
+  versionNumber: number;
+}
+
+function TemplateWizardStepContent({
+  current,
+  name,
+  setName,
+  description,
+  setDescription,
+  layout,
+  setLayout,
+  fields,
+  setFields,
+  versionNumber,
+}: TemplateWizardStepContentProps) {
+  if (current === 0) {
+    return (
+      <UploadStep
+        name={name}
+        onChangeName={setName}
+        description={description}
+        onChangeDescription={setDescription}
+        layout={layout}
+        onChangeLayout={setLayout}
+      />
+    );
+  }
+
+  if (current === 1) {
+    return <FieldsStep fields={fields} onFieldsChange={setFields} />;
+  }
+
+  if (current === 2) {
+    return (
+      <FinalizeStep
+        name={name}
+        description={description}
+        layout={layout}
+        fields={fields}
+        version={versionNumber}
+      />
+    );
+  }
+
+  return null;
+}
+
 export function TemplateWizard({
   mode = "create",
   initialValues,
@@ -80,10 +164,10 @@ export function TemplateWizard({
   startStep = 0,
   versionNumber = 1,
 }: TemplateWizardProps) {
-  const stepDefinitions = mode === "edit" ? EDIT_STEPS : STEPS;
+  const steps = getSteps(mode, submitLabel);
 
   const [current, setCurrent] = useState(() =>
-    Math.min(Math.max(startStep, 0), stepDefinitions.length - 1)
+    Math.min(Math.max(startStep, 0), steps.length - 1)
   );
   const [name, setName] = useState(initialValues?.name ?? "");
   const [description, setDescription] = useState(
@@ -95,13 +179,8 @@ export function TemplateWizard({
   );
   const isSubmitting = useRef(false);
 
-  const steps = submitLabel
-    ? stepDefinitions.map((step, i) =>
-        i === stepDefinitions.length - 1
-          ? { ...step, nextButtonText: submitLabel }
-          : step
-      )
-    : stepDefinitions;
+  const dirty = hasTemplateChanges(name, description, layout, initialValues);
+  useUnsavedChanges(dirty);
 
   const handleSubmit = useCallback(async () => {
     if (isSubmitting.current) {
@@ -157,30 +236,18 @@ export function TemplateWizard({
           setCurrent(next);
         }}
       >
-        {current === 0 ? (
-          <UploadStep
-            name={name}
-            onChangeName={setName}
-            description={description}
-            onChangeDescription={setDescription}
-            layout={layout}
-            onChangeLayout={handleLayoutChange}
-          />
-        ) : null}
-
-        {current === 1 ? (
-          <FieldsStep fields={fields} onFieldsChange={setFields} />
-        ) : null}
-
-        {current === 2 ? (
-          <FinalizeStep
-            name={name}
-            description={description}
-            layout={layout}
-            fields={fields}
-            version={versionNumber}
-          />
-        ) : null}
+        <TemplateWizardStepContent
+          current={current}
+          name={name}
+          setName={setName}
+          description={description}
+          setDescription={setDescription}
+          layout={layout}
+          setLayout={handleLayoutChange}
+          fields={fields}
+          setFields={setFields}
+          versionNumber={versionNumber}
+        />
       </StepperLayout>
     </StepperProvider>
   );

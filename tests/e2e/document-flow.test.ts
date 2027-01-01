@@ -307,6 +307,17 @@ describe("document flow end-to-end (HTTP only)", () => {
     };
     batchId = batch.id;
 
+    const preview = await request(
+      "GET",
+      `/organizations/${orgId}/documents/${documentId}/pdf`,
+      { cookie: ownerCookie, query: { preview: "true" } }
+    );
+    expect(preview.status).toBe(200);
+    expect(preview.headers.get("content-type")).toContain("application/pdf");
+    expect(new Uint8Array(await preview.arrayBuffer()).slice(0, 4)).toEqual(
+      new Uint8Array([0x25, 0x50, 0x44, 0x46])
+    );
+
     const signature = await createWalletClient({
       account: issuerAccount,
       transport: http(node.rpcUrl),

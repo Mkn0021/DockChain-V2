@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
+import { ActionRow } from "@/components/dashboard/action-row";
 import { MaskedDivider } from "@/components/dashboard/detail-item";
 import { RecentActivity } from "@/components/dashboard/home/recent-activity";
 import { RecentDocuments } from "@/components/dashboard/home/recent-documents";
@@ -25,9 +26,9 @@ export default function DashboardPage() {
   useTemplates(organization.id, 1, 0);
 
   return (
-    <div className="mx-auto max-w-6xl pb-6">
+    <main className="mx-auto max-w-6xl">
       <div className="flex flex-col gap-8">
-        <div className="flex flex-wrap items-center justify-end gap-3">
+        <ActionRow className="justify-end">
           {canCreateTemplate && (
             <Link
               href={`/${organization.slug}/templates/new`}
@@ -45,7 +46,7 @@ export default function DashboardPage() {
               Issue Document
             </Link>
           )}
-        </div>
+        </ActionRow>
 
         <StatsRow
           organizationId={organization.id}
@@ -57,7 +58,7 @@ export default function DashboardPage() {
           organizationSlug={organization.slug}
         />
 
-        <div className="grid gap-8 pt-2 lg:grid-cols-[1.2fr_auto_1fr] lg:items-start">
+        <div className="grid grid-cols-1 gap-8 pt-2 lg:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] lg:items-start">
           <div className="w-full">
             <RecentDocuments
               organizationId={organization.id}
@@ -75,6 +76,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

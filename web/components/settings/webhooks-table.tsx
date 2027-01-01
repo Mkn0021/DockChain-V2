@@ -27,6 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -75,6 +76,7 @@ export function WebhooksTable({
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [secretToReveal, setSecretToReveal] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [rotateId, setRotateId] = useState<string | null>(null);
 
   const rows = query.data ?? [];
 
@@ -107,6 +109,7 @@ export function WebhooksTable({
     {
       id: "status",
       accessorFn: (row: WebhookRow) => row.status,
+      meta: { label: "Status" },
       header: ({
         column,
       }: {
@@ -165,14 +168,7 @@ export function WebhooksTable({
                 icon={RotateCcw}
                 label="Rotate secret"
                 disabled={rotate.isPending}
-                onClick={() =>
-                  rotate.mutate(row.original.id, {
-                    onSuccess: (res) => {
-                      setSecretToReveal(res.secret);
-                    },
-                    onError: (e) => toast.error(e.message),
-                  })
-                }
+                onClick={() => setRotateId(row.original.id)}
               />
 
               <DropdownMenuSeparator />
@@ -212,11 +208,30 @@ export function WebhooksTable({
           errorMessage={
             query.error instanceof Error ? query.error.message : undefined
           }
+          onRetry={() => query.refetch()}
           emptyMessage="No webhook endpoints configured."
           skeletonRows={3}
           skeletonWidths={["w-48", "w-64", "w-20", "w-8"]}
         />
       </DataTableProvider>
+
+      <ConfirmDialog
+        open={!!rotateId}
+        onOpenChange={(open) => !open && setRotateId(null)}
+        title="Rotate webhook secret?"
+        consequence="The old secret will stop working immediately. Update your endpoint before rotating."
+        confirmLabel="Rotate secret"
+        destructive
+        pending={rotate.isPending}
+        onConfirm={async () => {
+          if (rotateId) {
+            await rotate.mutateAsync(rotateId, {
+              onSuccess: (res) => setSecretToReveal(res.secret),
+              onError: (e) => toast.error(e.message),
+            });
+          }
+        }}
+      />
 
       <WebhookDialog
         organizationId={organizationId}

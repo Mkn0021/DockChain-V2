@@ -3,21 +3,19 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useRef,
   useState,
-  type Dispatch,
   type FC,
   type ReactNode,
-  type SetStateAction,
 } from "react";
 import { BsCheck } from "react-icons/bs";
 import { MdNavigateNext } from "react-icons/md";
 
 import { Button } from "@/components/ui/button";
-
-const EASE = [0.4, 0, 0.2, 1] as const;
+import { EASE_STANDARD } from "@/lib/utils";
 
 interface Step {
   title: string;
@@ -28,10 +26,10 @@ interface Step {
 type OnNext = (() => Promise<boolean>) | null;
 
 interface StepperContextValue {
-  canGoToNextStep: boolean;
-  setCanGoToNextStep: (value: boolean) => void;
   onNext: OnNext;
-  setOnNext: Dispatch<SetStateAction<OnNext>>;
+  setOnNext: (handler: OnNext) => void;
+  headerContent: ReactNode;
+  setHeaderContent: (content: ReactNode) => void;
   middleContent: ReactNode;
   setMiddleContent: (content: ReactNode) => void;
 }
@@ -49,20 +47,24 @@ export const useStepper = () => {
 };
 
 export const StepperProvider: FC<{ children: ReactNode }> = ({ children }) => {
-  const [canGoToNextStep, setCanGoToNextStep] = useState(true);
-  const [onNext, setOnNext] = useState<OnNext>(null);
+  const [onNext, setOnNextState] = useState<OnNext>(null);
+  const setOnNext = useCallback(
+    (handler: OnNext) => setOnNextState(() => handler),
+    []
+  );
+  const [headerContent, setHeaderContent] = useState<ReactNode>(null);
   const [middleContent, setMiddleContent] = useState<ReactNode>(null);
 
   const value = useMemo<StepperContextValue>(
     () => ({
-      canGoToNextStep,
-      setCanGoToNextStep,
       onNext,
       setOnNext,
+      headerContent,
+      setHeaderContent,
       middleContent,
       setMiddleContent,
     }),
-    [canGoToNextStep, onNext, middleContent]
+    [onNext, setOnNext, headerContent, middleContent]
   );
 
   return (
@@ -117,11 +119,11 @@ export function StepIndicator({
   return (
     <div
       className={`flex items-center border-b border-border pb-4 ${
-        isLast ? "" : "flex-1"
+        isLast ? "" : "flex-1 max-sm:min-w-0"
       }`}
     >
       <div
-        className={`relative flex size-8 items-center justify-center rounded-full transition-colors duration-300 ${circleClass}`}
+        className={`relative flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${circleClass}`}
       >
         <AnimatePresence initial={false}>
           <motion.span
@@ -129,7 +131,7 @@ export function StepIndicator({
             initial={{ opacity: 0, filter: "blur(8px)" }}
             animate={{ opacity: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, filter: "blur(8px)" }}
-            transition={{ duration: 0.22, ease: EASE }}
+            transition={{ duration: 0.22, ease: EASE_STANDARD }}
             className="absolute inset-0 flex items-center justify-center"
           >
             {iconContent}
@@ -144,11 +146,9 @@ export function StepIndicator({
             initial={{ opacity: 0, filter: "blur(6px)" }}
             animate={{ opacity: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, filter: "blur(6px)" }}
-            transition={{ duration: 0.2, ease: EASE }}
-            className={`ml-2 whitespace-nowrap ${
-              isActive
-                ? "block text-foreground"
-                : "hidden text-muted-foreground sm:block"
+            transition={{ duration: 0.2, ease: EASE_STANDARD }}
+            className={`ml-2 hidden whitespace-nowrap sm:block ${
+              isActive ? "text-foreground" : "text-muted-foreground"
             }`}
           >
             {step.title}
@@ -157,11 +157,11 @@ export function StepIndicator({
       </AnimatePresence>
 
       {!isLast && (
-        <div className="relative mx-2 flex-1 border-t border-border">
+        <div className="relative mx-1 flex-1 border-t border-border sm:mx-2">
           <motion.div
             initial={false}
             animate={{ scaleX: isCompleted ? 1 : 0 }}
-            transition={{ duration: 0.45, ease: EASE }}
+            transition={{ duration: 0.45, ease: EASE_STANDARD }}
             style={{ transformOrigin: "left", willChange: "transform" }}
             className="absolute -top-px right-0 left-0 h-px bg-primary"
           />
@@ -179,32 +179,32 @@ export const StepperLayout: FC<StepperProps> = ({
   onFinalNext,
   headerAction,
 }) => {
-  const {
-    canGoToNextStep,
-    setCanGoToNextStep,
-    onNext,
-    setOnNext,
-    middleContent,
-  } = useStepper();
+  const { onNext, setOnNext, headerContent, middleContent } = useStepper();
   const [isLoading, setIsLoading] = useState(false);
   const isSubmitting = useRef(false);
 
+  const isFinal = current === steps.length - 1;
+
   const handleNext = async () => {
-    if (!canGoToNextStep || isSubmitting.current) {
+    if (isSubmitting.current) {
       return;
     }
     isSubmitting.current = true;
     setIsLoading(true);
     try {
-      const isFinalStep = current === steps.length - 1;
-      const finalAction =
-        onFinalNext ??
-        (isFinalStep && typeof onNext === "function" ? onNext : null);
-      const ok = isFinalStep && finalAction ? await finalAction() : true;
+      let ok = true;
+      if (isFinal) {
+        if (onFinalNext) {
+          ok = await onFinalNext();
+        } else if (typeof onNext === "function") {
+          ok = await onNext();
+        }
+      } else if (typeof onNext === "function") {
+        ok = await onNext();
+      }
       if (ok) {
-        if (isFinalStep) {
+        if (isFinal) {
           setOnNext(null);
-          setCanGoToNextStep(false);
         } else {
           setOnNext(null);
           setCurrent(Math.min(current + 1, steps.length - 1));
@@ -215,8 +215,6 @@ export const StepperLayout: FC<StepperProps> = ({
       setIsLoading(false);
     }
   };
-
-  const isFinal = current === steps.length - 1;
 
   let nextLabel: string;
   if (isLoading) {
@@ -239,14 +237,16 @@ export const StepperLayout: FC<StepperProps> = ({
         ))}
       </div>
 
-      <div className="flex h-stepper-title shrink-0 items-start justify-between gap-4 py-6">
+      <div className="flex min-h-stepper-title shrink-0 items-start justify-between gap-4 py-6">
         <div>
           <h3 className="text-left text-lg md:text-xl">
             {steps[current].title}
           </h3>
           <p className="text-muted-foreground">{steps[current].description}</p>
         </div>
-        {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
+        {(headerAction ?? headerContent) ? (
+          <div className="shrink-0">{headerAction ?? headerContent}</div>
+        ) : null}
       </div>
 
       <div className="flex-1 pb-6">
@@ -256,7 +256,7 @@ export const StepperLayout: FC<StepperProps> = ({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: EASE }}
+            transition={{ duration: 0.2, ease: EASE_STANDARD }}
             className="flex w-full flex-col items-center justify-start"
           >
             {children}
@@ -264,8 +264,8 @@ export const StepperLayout: FC<StepperProps> = ({
         </AnimatePresence>
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-4 shrink-0 border-t border-border bg-background/40 px-4 pt-4 pb-4 backdrop-blur md:-mx-8 md:px-8">
-        <div className="flex items-center justify-between">
+      <div className="sticky bottom-0 z-30 -mb-6 shrink-0 border-t border-border bg-background/90 py-4 backdrop-blur">
+        <div className="flex flex-wrap items-center justify-between gap-y-3">
           <Button
             type="button"
             variant="secondary"
@@ -274,11 +274,15 @@ export const StepperLayout: FC<StepperProps> = ({
           >
             <MdNavigateNext size={24} className="rotate-180" />
           </Button>
-          {middleContent}
+          {middleContent ? (
+            <div className="flex justify-center max-sm:order-first max-sm:w-full">
+              {middleContent}
+            </div>
+          ) : null}
           <Button
             type="button"
             onClick={handleNext}
-            disabled={isLoading || !canGoToNextStep}
+            disabled={isLoading}
             className="flex items-center gap-2"
           >
             {nextLabel}

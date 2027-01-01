@@ -1,12 +1,15 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { cn } from "cn";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { toast } from "@/components/providers/toast-provider";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { SkeletonButton, SkeletonText } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth/client";
 
 interface InvitationData {
@@ -23,8 +26,11 @@ interface InvitationData {
 
 function CenteredMessage({ message }: { message: string }) {
   return (
-    <Card className="w-full max-w-md p-8 text-center text-sm text-muted-foreground">
-      {message}
+    <Card className="w-full max-w-md items-center gap-4 p-8 text-center text-sm text-muted-foreground">
+      <p>{message}</p>
+      <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
+        Go to home page
+      </Link>
     </Card>
   );
 }
@@ -37,12 +43,12 @@ function InvitationCardSkeleton() {
       aria-label="Loading invitation"
     >
       <div className="space-y-2 text-center">
-        <Skeleton className="mx-auto h-8 w-56" />
-        <Skeleton className="mx-auto h-4 w-64" />
+        <SkeletonText className="mx-auto h-8 w-56" />
+        <SkeletonText className="mx-auto h-4 w-64" />
       </div>
-      <div className="mt-6 flex gap-2">
-        <Skeleton className="h-14 flex-1 rounded-full" />
-        <Skeleton className="h-14 flex-1 rounded-full" />
+      <div className="mt-6 flex flex-col gap-2 max-sm:*:w-full sm:flex-row">
+        <SkeletonButton className="flex-1" />
+        <SkeletonButton className="flex-1" />
       </div>
     </Card>
   );
@@ -140,9 +146,9 @@ export function AcceptInvitationCard({
   const busy = acceptMutation.isPending || declineMutation.isPending;
 
   return (
-    <Card className="w-full max-w-md p-8">
+    <Card className="w-full max-w-md p-6 wrap-anywhere sm:p-8">
       <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-xl font-semibold text-balance sm:text-2xl">
           Join {invitation.organizationName}
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -154,7 +160,7 @@ export function AcceptInvitationCard({
         </p>
       </div>
 
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 flex flex-col gap-2 max-sm:*:w-full sm:flex-row">
         <Button
           className="flex-1"
           disabled={busy}
@@ -162,14 +168,20 @@ export function AcceptInvitationCard({
         >
           {acceptMutation.isPending ? "Accepting…" : "Accept"}
         </Button>
-        <Button
-          variant="outline"
-          className="flex-1"
-          disabled={busy}
-          onClick={() => declineMutation.mutate()}
-        >
-          {declineMutation.isPending ? "Declining…" : "Decline"}
-        </Button>
+        <ConfirmDialog
+          trigger={
+            <Button variant="outline" className="flex-1" disabled={busy}>
+              Decline
+            </Button>
+          }
+          title="Decline invitation?"
+          consequence="You will need a new invitation to join this organization."
+          confirmLabel="Decline"
+          destructive
+          onConfirm={async () => {
+            await declineMutation.mutateAsync();
+          }}
+        />
       </div>
     </Card>
   );

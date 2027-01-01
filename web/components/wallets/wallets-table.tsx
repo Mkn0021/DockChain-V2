@@ -19,6 +19,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Identifier } from "@/components/ui/identifier";
 import { MenuItem } from "@/components/ui/menu-item";
 import { StatusBadge, type BadgeTone } from "@/components/ui/status-badge";
 import { useSettings, useUpdateSettings } from "@/lib/api/queries/settings";
@@ -27,6 +28,7 @@ import {
   useVerifyWalletDomain,
   useWallets,
 } from "@/lib/api/queries/wallets";
+import { useTableParams } from "@/lib/use-table-params";
 
 const WALLET_STATUS_TONE: Record<string, BadgeTone> = {
   active: "success",
@@ -49,15 +51,22 @@ function WalletActionsMenu({
   const updateSettings = useUpdateSettings(organizationId);
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(wallet.address);
-    setCopied(true);
-    toast.success("Address copied.");
-    setTimeout(() => setCopied(false), 1500);
+    try {
+      await navigator.clipboard.writeText(wallet.address);
+      setCopied(true);
+      toast.success("Address copied.");
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast.error("Could not copy the address.");
+    }
   }
 
   function handleVerify() {
     verify.mutate(wallet.id, {
-      onSuccess: () => toast.success("Domain verified."),
+      onSuccess: (result) =>
+        result.wallet.domainVerifiedAt
+          ? toast.success("Domain verified.")
+          : toast.error("Record not found yet. DNS changes can take a while."),
       onError: (err: unknown) =>
         toast.error(
           err instanceof Error ? err.message : "Domain verification failed."
@@ -143,15 +152,23 @@ export function WalletsTable({
 }) {
   const query = useWallets(organizationId);
   const settings = useSettings(organizationId);
-  const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const { page, pageSize, search, setPage, setPageSize, setSearch } =
+    useTableParams({ defaultPageSize: 10 });
 
   const allRows = (query.data ?? []) as WalletRow[];
-  const total = allRows.length;
+  const needle = search.trim().toLowerCase();
+  const filtered = needle
+    ? allRows.filter(
+        (w) =>
+          w.label.toLowerCase().includes(needle) ||
+          w.address.toLowerCase().includes(needle)
+      )
+    : allRows;
+
+  const total = filtered.length;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const offset = (page - 1) * pageSize;
-  const rows = allRows.slice(offset, offset + pageSize);
+  const rows = filtered.slice(offset, offset + pageSize);
   const firstRow = total === 0 ? 0 : offset + 1;
   const lastRow = Math.min(offset + rows.length, total);
 
@@ -162,6 +179,7 @@ export function WalletsTable({
       {
         id: "label",
         accessorFn: (row: WalletRow) => row.label,
+        meta: { label: "Label" },
         header: ({
           column,
         }: {
@@ -184,14 +202,17 @@ export function WalletsTable({
         accessorFn: (row: WalletRow) => row.address,
         header: "Address",
         cell: ({ row }: { row: { original: WalletRow } }) => (
-          <span className="font-mono text-xs text-muted-foreground">
-            {row.original.address}
-          </span>
+          <Identifier
+            value={row.original.address}
+            label="wallet address"
+            className="text-xs text-muted-foreground"
+          />
         ),
       },
       {
         id: "status",
         accessorFn: (row: WalletRow) => row.status,
+        meta: { label: "Status" },
         header: ({
           column,
         }: {
@@ -252,10 +273,7 @@ export function WalletsTable({
   return (
     <DataTableProvider
       search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      onSearchChange={setSearch}
       isPending={query.isPending}
     >
       <DataTableToolbar>
@@ -271,7 +289,12 @@ export function WalletsTable({
         errorMessage={
           query.error instanceof Error ? query.error.message : undefined
         }
-        emptyMessage="No wallets yet. Connect one to start issuing."
+        onRetry={() => query.refetch()}
+        emptyMessage={
+          needle
+            ? "No wallets match your search."
+            : "No wallets yet. Connect one to start issuing."
+        }
         skeletonRows={Math.min(pageSize, 10)}
         skeletonWidths={["w-32", "w-24", "w-16", "w-12", "w-24", "w-12", "w-8"]}
       />
@@ -282,10 +305,7 @@ export function WalletsTable({
           last: lastRow,
           total,
           pageSize,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setPage(1);
-          },
+          onPageSizeChange: setPageSize,
           currentPage: page,
           totalPages,
           onPageChange: setPage,

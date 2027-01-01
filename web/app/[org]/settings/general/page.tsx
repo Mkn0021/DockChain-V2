@@ -83,7 +83,7 @@ export default function SettingsGeneralPage() {
   const canDelete = can(role, "organization", "delete");
 
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+    <main className="grid grid-cols-1 gap-8 md:grid-cols-2">
       <GeneralForm
         organizationId={org.id}
         initialName={org.name}
@@ -96,6 +96,6 @@ export default function SettingsGeneralPage() {
         organizationName={org.name}
         canDelete={canDelete}
       />
-    </div>
+    </main>
   );
 }

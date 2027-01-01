@@ -1,7 +1,9 @@
 "use client";
 
 import { cn } from "cn";
-import { ChevronDown, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useConnection } from "wagmi";
 
@@ -18,27 +20,29 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { MenuItem } from "@/components/ui/menu-item";
+import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useSealBatch } from "@/lib/api/queries/batches";
+import { useDocuments } from "@/lib/api/queries/documents";
 import { useSettings } from "@/lib/api/queries/settings";
 import { useWallets } from "@/lib/api/queries/wallets";
 
+function describeReady(count: number | undefined): string {
+  return count === undefined ? "" : ` Ready across all wallets: ${count}.`;
+}
+
 export function SealBatchDialog({
   organizationId,
+  organizationSlug,
   variant = "default",
 }: {
   organizationId: string;
+  organizationSlug: string;
   variant?: "default" | "outline";
 }) {
   const [open, setOpen] = useState(false);
@@ -48,6 +52,9 @@ export function SealBatchDialog({
   const wallets = useWallets(organizationId);
   const settings = useSettings(organizationId);
   const { address } = useConnection();
+  const router = useRouter();
+  const ready = useDocuments(organizationId, { status: "ready", limit: 1 });
+  const readySummary = describeReady(ready.data?.meta.total);
 
   const activeWallets = (wallets.data ?? []).filter(
     (w) => w.status === "active"
@@ -89,13 +96,20 @@ export function SealBatchDialog({
   } else if (activeWallets.length === 0 && !wallets.isPending) {
     walletHint = (
       <FieldDescription>
-        Register an active issuer wallet before sealing a batch.
+        Register an active issuer wallet before sealing a batch.{" "}
+        <Link
+          href={`/${organizationSlug}/wallets`}
+          className="text-primary hover:underline"
+        >
+          Go to Wallets
+        </Link>
       </FieldDescription>
     );
   } else {
     walletHint = (
       <FieldDescription>
         All ready documents assigned to this wallet will be included.
+        {readySummary}
       </FieldDescription>
     );
   }
@@ -118,9 +132,12 @@ export function SealBatchDialog({
 
     setSubmitError("");
     try {
-      await seal.mutateAsync({ issuerWalletId: selectedWalletId });
-      toast.success("Batch sealed.");
-      handleOpenChange(false);
+      const batch = await seal.mutateAsync({
+        issuerWalletId: selectedWalletId,
+      });
+      toast.success("Batch sealed. Sign it to submit it on-chain.");
+      setOpen(false);
+      router.push(`/${organizationSlug}/batches/${batch.id}`);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Could not seal batch.";
@@ -134,10 +151,7 @@ export function SealBatchDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        className={cn(buttonVariants({ variant: variant }))}
-        disabled={wallets.isPending || activeWallets.length === 0}
-      >
+      <DialogTrigger className={cn(buttonVariants({ variant: variant }))}>
         <PlusIcon className="size-5" />
         Seal batch
       </DialogTrigger>
@@ -154,36 +168,21 @@ export function SealBatchDialog({
 
           <FieldGroup>
             <Field>
-              <FieldLabel>Issuer wallet</FieldLabel>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  disabled={
-                    wallets.isPending || activeWallets.length === 0 || busy
-                  }
-                  className={cn(
-                    buttonVariants({ variant: "outline" }),
-                    "h-11 w-full justify-between font-normal"
-                  )}
-                >
-                  <span className="truncate">{triggerLabel}</span>
-                  <ChevronDown className="size-4 opacity-50" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  matchTriggerWidth
-                  align="start"
-                  className="[&>*:first-child]:rounded-t-2xl"
-                >
-                  {activeWallets.map((wallet) => (
-                    <MenuItem
-                      key={wallet.id}
-                      size="sm"
-                      label={`${wallet.label} · ${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`}
-                      isActive={selectedWalletId === wallet.id}
-                      onClick={() => setWalletId(wallet.id)}
-                    />
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <FieldLabel htmlFor="issuer-wallet">Issuer wallet</FieldLabel>
+              <Select
+                id="issuer-wallet"
+                value={selectedWalletId}
+                options={activeWallets.map((wallet) => ({
+                  value: wallet.id,
+                  label: `${wallet.label} · ${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`,
+                }))}
+                onValueChange={setWalletId}
+                placeholder={triggerLabel}
+                disabled={
+                  wallets.isPending || activeWallets.length === 0 || busy
+                }
+                className="h-11 w-full"
+              />
               {walletHint}
             </Field>
           </FieldGroup>
